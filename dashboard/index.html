@@ -5624,6 +5624,334 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
   .trades-page-step { min-width: 38px; padding: 0; }
   .trades-page-step span { display: none; }
 }
+    /* =====================================================================
+   EXECUTION CHECKLIST · dashboard widget, playbook manager, editor
+   ===================================================================== */
+/* Shared checklist body (the /checklist pop-out uses the same rules) */
+.xc-body { display: grid; gap: 16px; min-width: 0; }
+.xc-summary { display: grid; gap: 14px; min-width: 0; align-content: start; }
+
+.xc-status {
+  --xc-tone: var(--warn);
+  --xc-soft: var(--warn-soft);
+  --xc-line: var(--warn-line);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 14px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--xc-line);
+  background: var(--xc-soft);
+  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.xc-status.is-valid { --xc-tone: var(--success); --xc-soft: var(--pos-soft); --xc-line: var(--pos-line); }
+.xc-status.is-disqualified { --xc-tone: var(--danger); --xc-soft: var(--neg-soft); --xc-line: var(--neg-line); }
+
+.xc-status-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--xc-tone);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--xc-soft);
+}
+
+.xc-status.is-waiting .xc-status-icon { color: #2a1c04; }
+.xc-status-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xc-status-copy { min-width: 0; }
+.xc-status-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: color-mix(in srgb, var(--xc-tone) 82%, var(--text)); }
+.xc-status-text { font-size: var(--fs-md); color: var(--text); line-height: 1.5; margin-top: 3px; overflow-wrap: anywhere; }
+.xc-status.is-changed { animation: xcStatusIn 320ms var(--ease) both; }
+.xc-status.is-changed .xc-status-icon { animation: xcIconPop 360ms var(--ease) both; }
+
+@keyframes xcStatusIn { from { transform: scale(0.985); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@keyframes xcIconPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+
+.xc-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); font-weight: 500; color: var(--text2); margin-bottom: 7px; }
+.xc-progress-head b { font-family: var(--font-num); font-size: var(--fs-base); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.xc-progress-track { height: 8px; background: var(--inset); border: 1px solid var(--line-soft); border-radius: 999px; overflow: hidden; }
+.xc-progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--warn); transition: width 260ms var(--ease), background 200ms var(--ease); }
+.xc-progress-fill.is-valid { background: var(--success); }
+.xc-progress-fill.is-disqualified { background: var(--danger); }
+
+.xc-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.xc-counter { padding: 9px 10px 10px; min-width: 0; box-shadow: 1px 0 0 var(--line-soft); }
+.xc-counter:last-child { box-shadow: none; }
+.xc-counter-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-counter-value { font-family: var(--font-num); font-size: 19px; font-weight: 600; line-height: 1.2; margin-top: 3px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xc-counter-sub { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-counter.is-done .xc-counter-value { color: var(--success); }
+.xc-counter.is-alert .xc-counter-value { color: var(--danger); }
+
+.xc-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.xc-dot.is-optional { background: transparent; border: 1.5px solid var(--accent); }
+.xc-dot.is-disqualifying { background: var(--danger); }
+
+.xc-meta { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.xc-desc { font-size: var(--fs-sm); color: var(--text2); line-height: 1.5; overflow-wrap: anywhere; }
+
+.xc-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--inset);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xc-pill.is-strategy { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-softer); }
+.xc-pill.is-active { color: var(--success); border-color: var(--pos-line); background: var(--pos-soft); }
+
+.xc-actions { display: flex; gap: 8px; }
+.xc-actions .btn-secondary { flex: 1 1 auto; }
+.xc-reset-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.xc-groups { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.xc-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.xc-group-name { font-size: var(--fs-md); font-weight: 600; color: var(--text); white-space: nowrap; }
+.xc-group-rule { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.xc-group-count { margin-left: auto; font-family: var(--font-num); font-size: var(--fs-sm); font-weight: 600; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.xc-cond-list { display: grid; gap: 6px; }
+
+.xc-cond {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.xc-cond:hover { border-color: var(--line-strong); }
+.xc-cond:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-md); }
+.xc-cond:active { transform: translateY(1px); }
+.xc-cond.is-checked { border-color: var(--accent-line); background: var(--accent-softer); }
+.xc-cond.is-disqualifying.is-checked { border-color: var(--neg-line); background: var(--neg-soft); }
+
+.xc-box {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 1px;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.xc-box svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
+.xc-cond.is-checked .xc-box { background: var(--accent); border-color: var(--accent); }
+.xc-cond.is-disqualifying.is-checked .xc-box { background: var(--danger); border-color: var(--danger); }
+.xc-cond.is-checked .xc-box svg { opacity: 1; transform: none; }
+.xc-cond-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xc-status.is-changed, .xc-status.is-changed .xc-status-icon { animation: none; }
+  .xc-progress-fill, .xc-box svg { transition: none; }
+}
+
+/* Dashboard widget */
+.xc-widget .dashboard-panel-heading { flex-wrap: wrap; }
+.xc-widget-tools { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; }
+.xc-widget-tools .tp-select { min-width: 220px; max-width: 300px; }
+.xc-widget-tools .tp-select-btn { min-height: 32px; font-size: var(--fs-md); }
+.xc-widget-tools .tp-select-menu { left: auto; right: 0; }
+.xc-widget-tools.is-empty .tp-select { display: none; }
+
+.xc-icon-btn {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.xc-icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.xc-icon-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.xc-body.is-wide { grid-template-columns: minmax(260px, 310px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.xc-body.is-wide .xc-cond-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+
+.xc-widget-empty { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 4px 0; }
+.xc-widget-empty-title { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.xc-widget-empty-sub { font-size: var(--fs-md); color: var(--text2); line-height: 1.5; margin-top: 3px; max-width: 620px; }
+.xc-widget-empty .btn-primary svg, .xc-manager-panel .btn-primary svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+
+/* Strategy Playbook: checklist manager */
+.xc-manager-head-actions { display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0; }
+.xc-manager-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+.xc-card {
+  min-width: 0;
+  background: var(--inset);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+  padding: 13px 12px 13px 16px;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.xc-card:hover { border-color: var(--line-strong); }
+.xc-card:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-md); }
+.xc-card:hover .strategy-actions, .xc-card:focus-within .strategy-actions { opacity: 1; }
+.xc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xc-card-name { font-size: 15px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xc-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.xc-card-desc { font-size: var(--fs-md); color: var(--text2); line-height: 1.5; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.xc-card-counts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: var(--fs-sm); color: var(--text2); }
+.xc-card-count { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+.xc-manager-empty { display: grid; justify-items: center; gap: 8px; padding: 18px 8px 10px; text-align: center; color: var(--text2); font-size: var(--fs-md); line-height: 1.55; }
+.xc-manager-empty > div:not(.xc-manager-empty-title) { max-width: 520px; }
+.xc-manager-empty-title { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.xc-manager-empty .btn-primary, .xc-manager-empty .btn-secondary { margin-top: 6px; }
+
+/* Checklist editor */
+.modal-box.xc-editor-box { max-width: 680px; }
+.xc-edit-groups { display: grid; gap: 12px; }
+.xc-edit-group { background: var(--inset); border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 12px 12px 2px; min-width: 0; }
+.xc-edit-group-head { margin-bottom: 10px; }
+.xc-edit-group-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.xc-edit-group-count { font-family: var(--font-num); font-size: var(--fs-xs); font-weight: 600; color: var(--text2); background: var(--raised); border: 1px solid var(--line-soft); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.xc-edit-group-hint { font-size: var(--fs-sm); color: var(--text2); line-height: 1.45; margin-top: 3px; }
+.xc-edit-list { display: grid; gap: 6px; margin-bottom: 8px; }
+.xc-edit-list:empty { display: none; }
+
+.xc-edit-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 140px auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: var(--r-md);
+}
+
+.xc-edit-row.is-dragging { opacity: 0.45; }
+.form-field .xc-edit-row input, .form-field .xc-edit-add input { background: var(--surface); }
+.form-field .xc-edit-row input { min-height: 36px; padding: 7px 10px; font-size: var(--fs-md); }
+.xc-edit-row .tp-select { min-width: 0; width: 100%; }
+.xc-edit-row .tp-select-btn { min-height: 36px; font-size: var(--fs-md); background: var(--surface); }
+.xc-edit-row .tp-select-menu { min-width: 170px; left: auto; right: 0; }
+
+.xc-edit-type {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.xc-drag {
+  width: 22px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+}
+
+.xc-drag:hover { color: var(--text); background: var(--hover); }
+.xc-drag:active { cursor: grabbing; }
+.xc-drag svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+
+.xc-edit-row-actions, .xc-edit-min-input { display: flex; align-items: center; gap: 2px; }
+
+.xc-row-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.xc-row-btn:hover { background: var(--accent-soft); color: var(--accent-text); }
+.xc-row-btn.is-remove:hover { background: var(--neg-soft); color: var(--danger); }
+.xc-row-btn:disabled { opacity: 0.3; cursor: default; background: transparent; color: var(--text2); }
+.xc-row-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.xc-edit-add { margin-bottom: 10px; }
+.xc-edit-min { display: grid; gap: 6px; padding: 10px 0 12px; border-top: 1px solid var(--line-soft); }
+.form-field .xc-edit-min-label { margin: 0; color: var(--text); font-weight: 500; }
+.xc-edit-min-input { gap: 6px; font-size: var(--fs-sm); color: var(--text2); }
+.xc-edit-min-input .xc-row-btn { border-color: var(--line); background: var(--surface); }
+.form-field .xc-edit-min-input input { width: 64px; min-height: 32px; padding: 4px 6px; text-align: center; background: var(--surface); -moz-appearance: textfield; appearance: textfield; }
+.xc-edit-min-input input::-webkit-inner-spin-button, .xc-edit-min-input input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.xc-edit-footnote { font-size: var(--fs-sm); color: var(--text-3); }
+
+@media (max-width: 1080px) {
+  .xc-body.is-wide { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .xc-widget-tools { width: 100%; margin-left: 0; }
+  .xc-widget-tools .tp-select { flex: 1 1 auto; min-width: 0; max-width: none; }
+  .xc-body.is-wide .xc-cond-list { grid-template-columns: 1fr; }
+  .xc-manager-head-actions { width: 100%; }
+  .xc-manager-head-actions .btn-primary { flex: 1 1 auto; }
+}
+
+@media (max-width: 560px) {
+  .xc-edit-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
+  .xc-edit-row > .xc-drag { grid-row: 1 / span 2; }
+  .xc-edit-row > input { grid-column: 2 / -1; }
+  .xc-edit-row > .xc-edit-type, .xc-edit-row > .tp-select { grid-column: 2; }
+  .xc-edit-row > .xc-edit-row-actions { grid-column: 3; }
+}
   </style>
 </head>
 <body id="body">
@@ -5664,6 +5992,37 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
     </div>
   </div>
 
+  <!-- EXECUTION CHECKLIST EDITOR -->
+  <div class="modal" id="xcEditorModal" onmousedown="xcEditorBackdropDown(event)" onclick="xcEditorBackdropClick(event)">
+    <div class="modal-box xc-editor-box" role="dialog" aria-modal="true" aria-labelledby="xcEditorTitle">
+      <div class="modal-header">
+        <div class="modal-title" id="xcEditorTitle">New Execution Checklist</div>
+        <button class="modal-close" type="button" onclick="xcCloseEditor()" aria-label="Close">×</button>
+      </div>
+      <div class="form-field">
+        <label for="xcName">Checklist Name</label>
+        <input type="text" id="xcName" maxlength="80" placeholder="e.g. NY Open Liquidity Sweep" oninput="xcDraftSet('name', this.value)"/>
+      </div>
+      <div class="form-field">
+        <label for="xcDesc">Description (optional)</label>
+        <textarea id="xcDesc" maxlength="500" placeholder="When do you use this checklist?" oninput="xcDraftSet('description', this.value)"></textarea>
+      </div>
+      <div class="form-field">
+        <label for="xcStrategy">Strategy (optional)</label>
+        <select id="xcStrategy" onchange="xcDraftSet('strategy_id', this.value)"><option value="">No strategy</option></select>
+      </div>
+      <div class="form-field">
+        <label>Conditions</label>
+        <div class="xc-edit-groups" id="xcEditorGroups"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-msg" id="xcEditorMsg" aria-live="polite"></div>
+        <button class="btn-secondary" type="button" onclick="xcCloseEditor()">Cancel</button>
+        <button class="btn-primary" type="button" id="xcEditorSave" onclick="xcSaveEditor()">Save Checklist</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- ACCOUNT MODAL -->
 <div class="modal" id="accountModal" onclick="handleAccountModalClick(event)">
   <div class="modal-box" onclick="event.stopPropagation()">
@@ -6434,6 +6793,24 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
         </div>
       </div>
 
+            <div class="dash-row">
+        <div class="dashboard-panel xc-widget" id="xcWidget">
+          <div class="dashboard-panel-heading">
+            <div class="dashboard-panel-title">Execution Checklist</div>
+            <div class="xc-widget-tools" id="xcWidgetTools">
+              <select class="dashboard-range-select" id="xcWidgetSelect" aria-label="Execution checklist" onchange="xcSelectChecklist(this.value)"></select>
+              <button class="xc-icon-btn" type="button" onclick="xcOpenManager()" title="Manage checklists" aria-label="Manage checklists">
+                <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </button>
+              <button class="xc-icon-btn" type="button" onclick="xcOpenPopout()" title="Pop out checklist" aria-label="Pop out checklist into its own window">
+                <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="xcWidgetBody"><div class="dashboard-empty">Loading your checklists...</div></div>
+        </div>
+      </div>
+      
       <div class="dash-row dash-row-3">
         <div class="dashboard-panel">
           <div class="dashboard-panel-title">Performance Profile</div>
@@ -6591,6 +6968,7 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
   <div class="empty-strategies"><span>⚡</span>No strategies yet. Hit "New Strategy" to get started.</div>
 </div>
             <div class="strategy-playbook" id="strategyPlaybook"></div>
+            <div class="strategy-playbook" id="executionChecklistManager"></div>
     </div>
 
 <div class="page" id="page-calendar">
@@ -11556,7 +11934,8 @@ if (name === 'mentor-dashboard') {
       }
 
       ['tp_token', 'tp_refresh_token', 'tp_session', 'tp_user'].forEach(key => localStorage.removeItem(key));
-
+      if (typeof xcClearLocalData === 'function') xcClearLocalData();
+          
       try {
         sessionStorage.removeItem(STRIPE_RETURN_STORAGE_KEY);
       } catch (err) {}
@@ -27213,6 +27592,1466 @@ initStripeCheckoutReturn();
     document.addEventListener('DOMContentLoaded', enhanceAllSelects);
 setTimeout(enhanceAllSelects, 0);
     
+  </script>
+      <script>
+/* =====================================================================
+   EXECUTION CHECKLIST
+   Saved checklists live in Supabase (execution_checklists, owner-only RLS).
+   Live checkbox progress and the selected checklist live in localStorage,
+   so they survive refreshes and sync instantly with the pop-out window
+   (/checklist) through the browser's storage event.
+   ===================================================================== */
+const XC_TABLE = 'execution_checklists';
+const XC_TYPES = ['required', 'optional', 'disqualifying'];
+const XC_TYPE_LABELS = { required: 'Required', optional: 'Optional', disqualifying: 'Disqualifying' };
+const XC_TYPE_HINTS = {
+  required: 'Every required condition must be checked.',
+  optional: 'Extra confluence. Set below how many of these must be checked.',
+  disqualifying: 'If any of these is checked, the setup is invalid.'
+};
+const XC_ADD_PLACEHOLDERS = {
+  required: 'e.g. Liquidity sweep of a session high or low',
+  optional: 'e.g. SMT divergence with ES',
+  disqualifying: 'e.g. Red folder news within 5 minutes'
+};
+const XC_MAX_CHECKLISTS = 50;
+const XC_MAX_CONDITIONS = 60;
+const XC_MAX_NAME = 80;
+const XC_MAX_DESCRIPTION = 500;
+const XC_MAX_CONDITION_TEXT = 200;
+const XC_POPOUT_WINDOW = 'tp_execution_checklist';
+
+const XC_ICONS = {
+  check: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+  ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3"/></svg>',
+  grip: '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  minus: '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  reset: '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+};
+
+let xcChecklists = [];
+let xcLoaded = false;
+let xcLoadPromise = null;
+let xcLoadError = '';
+let xcLastCacheSig = '';
+let xcLastOptionsSig = '';
+let xcLastStatus = { id: null, status: null };
+let xcDraft = null;
+let xcDraftSnapshot = '';
+let xcEditorOrigin = 'manager';
+let xcEditorSaving = false;
+let xcBackdropDown = false;
+let xcDragId = null;
+let xcDragCommitted = false;
+
+// ── storage ──────────────────────────────────────────────────────────
+function xcStorageKey(kind) {
+  return `tp_xc_${kind}_v1:${user?.id || 'anon'}`;
+}
+
+function xcReadJson(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function xcWriteJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (err) {
+    console.warn('[Execution Checklist] Could not save to this browser:', err);
+    return false;
+  }
+}
+
+function xcReadState() {
+  const raw = xcReadJson(xcStorageKey('state'));
+  const progress = raw && raw.progress && typeof raw.progress === 'object' && !Array.isArray(raw.progress) ? raw.progress : {};
+  return { activeId: typeof raw?.activeId === 'string' ? raw.activeId : null, progress };
+}
+
+function xcUpdateState(mutator) {
+  const state = xcReadState();
+  mutator(state);
+  state.at = Date.now();
+  xcWriteJson(xcStorageKey('state'), state);
+  return state;
+}
+
+function xcGetChecked(state, checklistId) {
+  const entry = state.progress[checklistId];
+  return new Set(Array.isArray(entry?.checked) ? entry.checked.filter(id => typeof id === 'string') : []);
+}
+
+function xcReadCache() {
+  const raw = xcReadJson(xcStorageKey('cache'));
+  return Array.isArray(raw?.checklists) ? raw.checklists.map(xcNormalizeChecklist).filter(Boolean) : null;
+}
+
+function xcCachePayload() {
+  const checklists = xcChecklists.map(c => ({ ...c, strategy_name: xcStrategyName(c) }));
+  return { checklists, sig: JSON.stringify(checklists) };
+}
+
+function xcWriteCache() {
+  const { checklists, sig } = xcCachePayload();
+  if (sig === xcLastCacheSig) return;
+  xcLastCacheSig = sig;
+  xcWriteJson(xcStorageKey('cache'), { at: Date.now(), checklists });
+}
+
+// Called by logout(): removes cached checklists and progress from this browser.
+function xcClearLocalData() {
+  try {
+    Object.keys(localStorage)
+      .filter(key => key.startsWith('tp_xc_'))
+      .forEach(key => localStorage.removeItem(key));
+  } catch (err) {}
+}
+
+// Drops progress for checklists or conditions that no longer exist.
+function xcPruneState() {
+  const state = xcReadState();
+  let changed = false;
+
+  Object.keys(state.progress).forEach(id => {
+    const checklist = xcChecklists.find(c => c.id === id);
+
+    if (!checklist) {
+      delete state.progress[id];
+      changed = true;
+      return;
+    }
+
+    const valid = new Set(checklist.conditions.map(c => c.id));
+    const checked = Array.from(xcGetChecked(state, id));
+    const kept = checked.filter(condId => valid.has(condId));
+
+    if (kept.length !== checked.length || !Array.isArray(state.progress[id]?.checked)) {
+      state.progress[id] = { checked: kept, at: Date.now() };
+      changed = true;
+    }
+  });
+
+  if (state.activeId && !xcChecklists.some(c => c.id === state.activeId)) {
+    state.activeId = null;
+    changed = true;
+  }
+
+  if (changed) {
+    state.at = Date.now();
+    xcWriteJson(xcStorageKey('state'), state);
+  }
+}
+
+// ── data shape ───────────────────────────────────────────────────────
+function xcSanitizeConditions(list) {
+  const seen = new Set();
+
+  return (Array.isArray(list) ? list : []).map(c => {
+    if (!c || typeof c !== 'object') return null;
+
+    const id = String(c.id ?? '');
+    const text = String(c.text ?? '').trim();
+    const type = XC_TYPES.includes(c.type) ? c.type : null;
+
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !text || !type || seen.has(id)) return null;
+
+    seen.add(id);
+    return { id, text: text.slice(0, XC_MAX_CONDITION_TEXT), type };
+  }).filter(Boolean);
+}
+
+function xcNormalizeChecklist(row) {
+  if (!row || typeof row !== 'object' || row.id === undefined || row.id === null) return null;
+
+  const conditions = xcSanitizeConditions(row.conditions);
+  const optionalCount = conditions.filter(c => c.type === 'optional').length;
+  const minOptional = Math.min(Math.max(0, parseInt(row.min_optional, 10) || 0), optionalCount);
+
+  return {
+    id: String(row.id),
+    name: String(row.name || 'Untitled checklist'),
+    description: row.description ? String(row.description) : '',
+    strategy_id: row.strategy_id ?? null,
+    strategy_name: row.strategies?.name || row.strategy_name || '',
+    conditions,
+    min_optional: minOptional,
+    created_at: row.created_at || null,
+    updated_at: row.updated_at || null
+  };
+}
+
+function xcOrderConditions(list) {
+  return XC_TYPES.flatMap(type => list.filter(c => c.type === type));
+}
+
+function xcStrategyName(checklist) {
+  const id = checklist?.strategy_id;
+  if (id === null || id === undefined || id === '') return '';
+
+  const live = (Array.isArray(allStrategies) ? allStrategies : []).find(s => String(s.id) === String(id));
+  if (live) return live.name || '';
+
+  // Strategies loaded and this one is gone: it was deleted, so it is unlinked.
+  if (strategiesLoaded) return '';
+
+  return checklist.strategy_name || '';
+}
+
+function xcActiveChecklist(state = xcReadState()) {
+  if (!xcChecklists.length) return null;
+  return xcChecklists.find(c => c.id === state.activeId) || xcChecklists[0];
+}
+
+// ── qualification logic (same rules in /checklist) ───────────────────
+function xcEvaluate(checklist, checked) {
+  const groups = { required: [], optional: [], disqualifying: [] };
+  (checklist?.conditions || []).forEach(c => groups[c.type]?.push(c));
+
+  const requiredDone = groups.required.filter(c => checked.has(c.id)).length;
+  const optionalDone = groups.optional.filter(c => checked.has(c.id)).length;
+  const disqualifiersActive = groups.disqualifying.filter(c => checked.has(c.id));
+  const minOptional = Math.min(Math.max(0, parseInt(checklist?.min_optional, 10) || 0), groups.optional.length);
+  const needed = groups.required.length + minOptional;
+  const met = requiredDone + Math.min(optionalDone, minOptional);
+  const percent = needed ? Math.round((met / needed) * 100) : 0;
+  const qualified = needed > 0 && requiredDone === groups.required.length && optionalDone >= minOptional;
+
+  return {
+    groups,
+    requiredDone,
+    optionalDone,
+    minOptional,
+    disqualifiersActive,
+    needed,
+    met,
+    percent,
+    requiredLeft: groups.required.length - requiredDone,
+    optionalLeft: Math.max(0, minOptional - optionalDone),
+    checkedCount: requiredDone + optionalDone + disqualifiersActive.length,
+    status: disqualifiersActive.length ? 'disqualified' : qualified ? 'valid' : 'waiting'
+  };
+}
+
+function xcStatusCopy(ev) {
+  if (ev.status === 'disqualified') {
+    const count = ev.disqualifiersActive.length;
+    return {
+      title: 'Setup disqualified',
+      text: count === 1
+        ? `"${ev.disqualifiersActive[0].text}" is active. Stand aside and wait for the next valid setup.`
+        : `${count} disqualifying conditions are active. Stand aside and wait for the next valid setup.`
+    };
+  }
+
+  if (ev.status === 'valid') {
+    return {
+      title: 'Valid setup',
+      text: 'Your conditions are met. Trust your plan and execute it as written, as long as the setup stays valid and within your risk limits.'
+    };
+  }
+
+  const parts = [];
+  if (ev.requiredLeft) parts.push(`${ev.requiredLeft} required`);
+  if (ev.optionalLeft) parts.push(`${ev.optionalLeft} optional`);
+
+  return {
+    title: 'Waiting for confirmation',
+    text: parts.length ? `Still needed: ${parts.join(', ')}. Let the setup come to you.` : 'Check each condition as it confirms.'
+  };
+}
+
+// Shared checklist body. /checklist builds the same markup.
+function xcBodyHtml(checklist, checked, options = {}) {
+  const { wide = false, strategyName = '' } = options;
+  const ev = xcEvaluate(checklist, checked);
+  const copy = xcStatusCopy(ev);
+  const g = ev.groups;
+  const statusIcon = ev.status === 'valid' ? XC_ICONS.check : ev.status === 'disqualified' ? XC_ICONS.ban : XC_ICONS.clock;
+
+  const counter = (type, label, value, sub, tone = '') => `
+    <div class="xc-counter${tone ? ` ${tone}` : ''}">
+      <div class="xc-counter-label"><span class="xc-dot is-${type}"></span>${label}</div>
+      <div class="xc-counter-value">${value}</div>
+      <div class="xc-counter-sub">${sub}</div>
+    </div>`;
+
+  const counters = [
+    g.required.length
+      ? counter('required', 'Required', `${ev.requiredDone}/${g.required.length}`, ev.requiredLeft ? `${ev.requiredLeft} to go` : 'Complete', ev.requiredLeft ? '' : 'is-done')
+      : counter('required', 'Required', '0', 'None set'),
+    g.optional.length
+      ? counter('optional', 'Optional', `${ev.optionalDone}/${g.optional.length}`, ev.minOptional ? `Need ${ev.minOptional}` : 'None needed', ev.minOptional && !ev.optionalLeft ? 'is-done' : '')
+      : counter('optional', 'Optional', '0', 'None set'),
+    g.disqualifying.length
+      ? counter('disqualifying', 'Disqualifiers', String(ev.disqualifiersActive.length), `of ${g.disqualifying.length} active`, ev.disqualifiersActive.length ? 'is-alert' : '')
+      : counter('disqualifying', 'Disqualifiers', '0', 'None set')
+  ].join('');
+
+  const rules = {
+    required: 'All must be checked',
+    optional: ev.minOptional ? `${ev.minOptional} of ${g.optional.length} needed` : 'Tracked only',
+    disqualifying: 'Any one invalidates'
+  };
+
+  const counts = {
+    required: `${ev.requiredDone}/${g.required.length}`,
+    optional: `${ev.optionalDone}/${g.optional.length}`,
+    disqualifying: `${ev.disqualifiersActive.length} active`
+  };
+
+  const groupsHtml = XC_TYPES.filter(type => g[type].length).map(type => `
+    <section class="xc-group is-${type}">
+      <div class="xc-group-head">
+        <span class="xc-dot is-${type}"></span>
+        <span class="xc-group-name">${XC_TYPE_LABELS[type]}</span>
+        <span class="xc-group-rule">${rules[type]}</span>
+        <span class="xc-group-count">${counts[type]}</span>
+      </div>
+      <div class="xc-cond-list">
+        ${g[type].map(c => {
+          const on = checked.has(c.id);
+          return `
+            <button type="button" class="xc-cond is-${type}${on ? ' is-checked' : ''}" role="checkbox" aria-checked="${on}" data-xc-cond="${escapeHtml(c.id)}">
+              <span class="xc-box" aria-hidden="true">${type === 'disqualifying' ? XC_ICONS.x : XC_ICONS.check}</span>
+              <span class="xc-cond-text">${escapeHtml(c.text)}</span>
+            </button>`;
+        }).join('')}
+      </div>
+    </section>`).join('');
+
+  const meta = strategyName || checklist.description
+    ? `<div class="xc-meta">
+        ${strategyName ? `<span class="xc-pill is-strategy" title="Strategy">${escapeHtml(strategyName)}</span>` : ''}
+        ${checklist.description ? `<div class="xc-desc">${escapeHtml(checklist.description)}</div>` : ''}
+      </div>`
+    : '';
+
+  return `
+    <div class="xc-body${wide ? ' is-wide' : ''}" data-xc-id="${escapeHtml(checklist.id)}">
+      <div class="xc-summary">
+        <div class="xc-status is-${ev.status}" role="status" aria-live="polite">
+          <span class="xc-status-icon" aria-hidden="true">${statusIcon}</span>
+          <div class="xc-status-copy">
+            <div class="xc-status-title">${copy.title}</div>
+            <div class="xc-status-text">${escapeHtml(copy.text)}</div>
+          </div>
+        </div>
+        <div class="xc-progress">
+          <div class="xc-progress-head"><span>Qualification</span><b>${ev.percent}%</b></div>
+          <div class="xc-progress-track" role="progressbar" aria-label="Qualification progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ev.percent}">
+            <div class="xc-progress-fill is-${ev.status}" style="width:${ev.percent}%"></div>
+          </div>
+        </div>
+        <div class="xc-counters">${counters}</div>
+        ${meta}
+        <div class="xc-actions">
+          <button class="btn-secondary xc-reset-btn" type="button" data-xc-action="reset"${ev.checkedCount ? '' : ' disabled'}>${XC_ICONS.reset}Reset checklist</button>
+        </div>
+      </div>
+      <div class="xc-groups">${groupsHtml}</div>
+    </div>`;
+}
+
+// ── loading ──────────────────────────────────────────────────────────
+function xcHeaders(extra = {}) {
+  return {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${token}`,
+    ...extra
+  };
+}
+
+async function xcResponseError(res, action) {
+  let data = null;
+  try { data = await res.json(); } catch (err) {}
+
+  const message = String(data?.message || '');
+  const code = String(data?.code || '');
+
+  if (res.status === 404 || code === '42P01' || code === 'PGRST205') {
+    return 'Execution checklists are not set up in the database yet.';
+  }
+
+  if (/^Checklist /.test(message)) return message;
+  if (res.status === 401) return 'Your session expired. Refresh the page and sign in again.';
+  if (code === '42501') return 'This checklist could not be saved to your account. Refresh and try again.';
+
+  return action === 'load'
+    ? 'Could not load your checklists.'
+    : 'Could not save your checklist. Check your connection and try again.';
+}
+
+async function xcLoadChecklists({ force = false } = {}) {
+  if (!user?.id) return xcChecklists;
+  if (xcLoadPromise) return xcLoadPromise;
+  if (xcLoaded && !force) return xcChecklists;
+
+  xcLoadError = '';
+
+  xcLoadPromise = (async () => {
+    const base = `${SUPABASE_URL}/rest/v1/${XC_TABLE}?user_id=eq.${encodeURIComponent(user.id)}&order=created_at.asc,id.asc`;
+    let res = await fetch(`${base}&select=*,strategies(name)`, { headers: xcHeaders() });
+
+    // Falls back to plain rows if the strategy relationship can't be embedded.
+    if (!res.ok && res.status !== 404) {
+      res = await fetch(`${base}&select=*`, { headers: xcHeaders() });
+    }
+
+    if (!res.ok) throw new Error(await xcResponseError(res, 'load'));
+
+    const rows = await res.json();
+    xcChecklists = (Array.isArray(rows) ? rows : []).map(xcNormalizeChecklist).filter(Boolean);
+    xcLoaded = true;
+    xcWriteCache();
+    xcPruneState();
+    return xcChecklists;
+  })()
+    .catch(err => {
+      console.warn('[Execution Checklist] Load failed:', err);
+      xcLoadError = err?.message || 'Could not load your checklists.';
+      return xcChecklists;
+    })
+    .finally(() => {
+      xcLoadPromise = null;
+      xcRenderAll();
+    });
+
+  xcRenderAll();
+  return xcLoadPromise;
+}
+
+// ── rendering ────────────────────────────────────────────────────────
+function xcRenderAll() {
+  xcRenderWidget();
+  xcRenderManager();
+}
+
+function xcRenderWidget() {
+  const body = document.getElementById('xcWidgetBody');
+  if (!body) return;
+
+  const select = document.getElementById('xcWidgetSelect');
+  const tools = document.getElementById('xcWidgetTools');
+  const state = xcReadState();
+  const active = xcActiveChecklist(state);
+
+  if (select) {
+    const optionsHtml = xcChecklists.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+
+    if (optionsHtml !== xcLastOptionsSig) {
+      select.innerHTML = optionsHtml;
+      xcLastOptionsSig = optionsHtml;
+    }
+
+    if (active && select.value !== active.id) select.value = active.id;
+    select._syncPrettySelect?.();
+  }
+
+  tools?.classList.toggle('is-empty', !xcChecklists.length);
+
+  if (!active) {
+    xcLastStatus = { id: null, status: null };
+
+    if (xcLoadError && !xcLoaded) {
+      body.innerHTML = `
+        <div class="xc-widget-empty">
+          <div>
+            <div class="xc-widget-empty-title">Checklists unavailable</div>
+            <div class="xc-widget-empty-sub">${escapeHtml(xcLoadError)}</div>
+          </div>
+          <button class="btn-secondary" type="button" data-xc-action="retry">Try again</button>
+        </div>`;
+      return;
+    }
+
+    if (!xcLoaded) {
+      body.innerHTML = '<div class="dashboard-empty">Loading your checklists...</div>';
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="xc-widget-empty">
+        <div>
+          <div class="xc-widget-empty-title">Build your first execution checklist</div>
+          <div class="xc-widget-empty-sub">List the conditions your setup needs. Check them off live and Tradeprint confirms when the setup is valid.</div>
+        </div>
+        <button class="btn-primary" type="button" data-xc-action="create">${XC_ICONS.plus}Create checklist</button>
+      </div>`;
+    return;
+  }
+
+  // Keep keyboard focus on the same control across the re-render.
+  const focused = document.activeElement;
+  const focusCond = body.contains(focused) ? focused.closest('[data-xc-cond]')?.dataset.xcCond : null;
+  const focusReset = body.contains(focused) && !!focused.closest('[data-xc-action="reset"]');
+
+  body.innerHTML = xcBodyHtml(active, xcGetChecked(state, active.id), {
+    wide: true,
+    strategyName: xcStrategyName(active)
+  });
+
+  if (focusCond) {
+    Array.from(body.querySelectorAll('[data-xc-cond]')).find(el => el.dataset.xcCond === focusCond)?.focus();
+  } else if (focusReset) {
+    const resetBtn = body.querySelector('[data-xc-action="reset"]');
+    (resetBtn && !resetBtn.disabled ? resetBtn : body.querySelector('[data-xc-cond]'))?.focus();
+  }
+
+  const status = body.querySelector('.xc-status');
+  const nextStatus = status?.classList.contains('is-valid') ? 'valid' : status?.classList.contains('is-disqualified') ? 'disqualified' : 'waiting';
+
+  if (xcLastStatus.id === active.id && xcLastStatus.status && xcLastStatus.status !== nextStatus) {
+    status?.classList.add('is-changed');
+  }
+
+  xcLastStatus = { id: active.id, status: nextStatus };
+}
+
+function xcCardHtml(checklist, isActive) {
+  const id = escapeHtml(checklist.id);
+  const strategy = xcStrategyName(checklist);
+  const required = checklist.conditions.filter(c => c.type === 'required').length;
+  const optional = checklist.conditions.filter(c => c.type === 'optional').length;
+  const disqualifying = checklist.conditions.filter(c => c.type === 'disqualifying').length;
+  const counts = [];
+
+  if (required) counts.push(`<span class="xc-card-count"><span class="xc-dot is-required"></span>${required} required</span>`);
+  if (optional) counts.push(`<span class="xc-card-count"><span class="xc-dot is-optional"></span>${checklist.min_optional ? `${checklist.min_optional} of ${optional}` : optional} optional</span>`);
+  if (disqualifying) counts.push(`<span class="xc-card-count"><span class="xc-dot is-disqualifying"></span>${disqualifying} disqualifier${disqualifying === 1 ? '' : 's'}</span>`);
+
+  return `
+    <div class="xc-card" role="button" tabindex="0" data-xc-edit="${id}" aria-label="Edit ${escapeHtml(checklist.name)}">
+      <div class="xc-card-head">
+        <div class="xc-card-name">${escapeHtml(checklist.name)}</div>
+        <div class="strategy-actions">
+          <button class="strategy-action-btn" type="button" data-xc-action="edit" data-xc-id="${id}" title="Edit" aria-label="Edit checklist">${XC_ICONS.edit}</button>
+          <button class="strategy-action-btn" type="button" data-xc-action="duplicate" data-xc-id="${id}" title="Duplicate" aria-label="Duplicate checklist">${XC_ICONS.copy}</button>
+          <button class="strategy-action-btn delete" type="button" data-xc-action="delete" data-xc-id="${id}" title="Delete" aria-label="Delete checklist">${XC_ICONS.trash}</button>
+        </div>
+      </div>
+      ${strategy || isActive ? `
+        <div class="xc-card-meta">
+          ${isActive ? '<span class="xc-pill is-active">On dashboard</span>' : ''}
+          ${strategy ? `<span class="xc-pill is-strategy">${escapeHtml(strategy)}</span>` : ''}
+        </div>` : ''}
+      ${checklist.description ? `<div class="xc-card-desc">${escapeHtml(checklist.description)}</div>` : ''}
+      <div class="xc-card-counts">${counts.join('')}</div>
+    </div>`;
+}
+
+function xcRenderManager() {
+  const el = document.getElementById('executionChecklistManager');
+  if (!el) return;
+
+  const active = xcActiveChecklist();
+  const atLimit = xcChecklists.length >= XC_MAX_CHECKLISTS;
+  let content;
+
+  if (xcChecklists.length) {
+    content = `<div class="xc-manager-list">${xcChecklists.map(c => xcCardHtml(c, active?.id === c.id)).join('')}</div>`;
+  } else if (xcLoadError && !xcLoaded) {
+    content = `
+      <div class="xc-manager-empty">
+        <div class="xc-manager-empty-title">Checklists unavailable</div>
+        <div>${escapeHtml(xcLoadError)}</div>
+        <button class="btn-secondary" type="button" data-xc-action="retry">Try again</button>
+      </div>`;
+  } else if (!xcLoaded) {
+    content = '<div class="xc-manager-empty">Loading your checklists...</div>';
+  } else {
+    content = `
+      <div class="xc-manager-empty">
+        <div class="xc-manager-empty-title">No execution checklists yet</div>
+        <div>Turn your entry rules into Required, Optional and Disqualifying conditions, then check them off live from the dashboard or a pop-out window.</div>
+        <button class="btn-primary" type="button" data-xc-action="create">${XC_ICONS.plus}Create checklist</button>
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="strategy-playbook-panel xc-manager-panel">
+      <div class="strategy-playbook-head">
+        <div>
+          <div class="strategy-playbook-kicker">Strategy Playbook</div>
+          <div class="strategy-playbook-title">Execution Checklists</div>
+          <div class="strategy-playbook-sub">Define what a valid setup looks like. Tradeprint confirms it live once your conditions are met.</div>
+        </div>
+        ${xcChecklists.length ? `
+          <div class="xc-manager-head-actions">
+            <button class="btn-primary" type="button" data-xc-action="create"${atLimit ? ` disabled title="You can save up to ${XC_MAX_CHECKLISTS} checklists."` : ''}>${XC_ICONS.plus}New Checklist</button>
+          </div>` : ''}
+      </div>
+      <div class="strategy-playbook-section">${content}</div>
+    </div>`;
+}
+
+// ── live checking ────────────────────────────────────────────────────
+function xcSelectChecklist(id) {
+  if (!xcChecklists.some(c => c.id === id)) return;
+  xcUpdateState(state => { state.activeId = id; });
+  xcRenderAll();
+}
+
+function xcToggleCondition(condId) {
+  const active = xcActiveChecklist();
+  if (!active || !active.conditions.some(c => c.id === condId)) return;
+
+  xcUpdateState(state => {
+    const checked = xcGetChecked(state, active.id);
+    if (checked.has(condId)) checked.delete(condId);
+    else checked.add(condId);
+
+    const valid = new Set(active.conditions.map(c => c.id));
+    state.progress[active.id] = { checked: Array.from(checked).filter(id => valid.has(id)), at: Date.now() };
+    state.activeId = active.id;
+  });
+
+  xcRenderWidget();
+}
+
+function xcResetActive() {
+  const state = xcReadState();
+  const active = xcActiveChecklist(state);
+  if (!active) return;
+
+  const previous = Array.from(xcGetChecked(state, active.id));
+  if (!previous.length) return;
+
+  xcUpdateState(next => {
+    delete next.progress[active.id];
+    next.activeId = active.id;
+  });
+
+  xcRenderWidget();
+
+  showTpToast('Checklist reset.', {
+    label: 'Undo',
+    run: () => {
+      if (!xcChecklists.some(c => c.id === active.id)) return;
+      xcUpdateState(next => { next.progress[active.id] = { checked: previous, at: Date.now() }; });
+      xcRenderWidget();
+    }
+  });
+}
+
+// ── navigation + pop-out ─────────────────────────────────────────────
+async function xcOpenManager() {
+  await showPage('strategies', findNavItemForPage('strategies'));
+  requestAnimationFrame(() => {
+    document.getElementById('executionChecklistManager')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+function xcOpenPopout() {
+  const url = location.protocol === 'file:' ? '../checklist/index.html' : '/checklist';
+  const width = 380;
+  const height = 720;
+  const left = Math.max(0, Math.round((window.screenX || 0) + (window.outerWidth || screen.availWidth || width) - width - 24));
+  const top = Math.max(0, Math.round((window.screenY || 0) + 72));
+  let popup = null;
+
+  try {
+    // An empty URL returns the existing pop-out (if open) without reloading it.
+    popup = window.open('', XC_POPOUT_WINDOW, `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+  } catch (err) {
+    popup = null;
+  }
+
+  if (!popup) {
+    showTpToast('Your browser blocked the pop-out. Allow pop-ups for Tradeprint and try again.');
+    return;
+  }
+
+  let needsLoad = true;
+
+  try {
+    needsLoad = !/\/checklist(\/|\/index\.html)?$/.test(popup.location.pathname);
+  } catch (err) {
+    needsLoad = true;
+  }
+
+  if (needsLoad) popup.location.replace(url);
+
+  try { popup.focus(); } catch (err) {}
+}
+
+// ── editor ───────────────────────────────────────────────────────────
+function xcNewConditionId() {
+  const used = new Set((xcDraft?.conditions || []).map(c => c.id));
+  let id = '';
+
+  do {
+    id = (window.crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 12) : Math.random().toString(36).slice(2, 14)) || String(Date.now());
+  } while (used.has(id));
+
+  return id;
+}
+
+function xcDraftSignature() {
+  if (!xcDraft) return '';
+
+  return JSON.stringify({
+    name: xcDraft.name,
+    description: xcDraft.description,
+    strategy_id: xcDraft.strategy_id,
+    min_optional: xcDraft.min_optional,
+    conditions: xcDraft.conditions
+  });
+}
+
+function xcSetEditorMsg(text, type = 'error') {
+  const msg = document.getElementById('xcEditorMsg');
+  if (!msg) return;
+  msg.textContent = text || '';
+  msg.className = text ? `modal-msg ${type}` : 'modal-msg';
+}
+
+function xcPopulateStrategySelect() {
+  const select = document.getElementById('xcStrategy');
+  if (!select || !xcDraft) return;
+
+  const strategies = typeof getOrderedStrategies === 'function' ? getOrderedStrategies(allStrategies) : (allStrategies || []);
+  const current = xcDraft.strategy_id;
+  const options = ['<option value="">No strategy</option>'].concat(
+    strategies.map(s => `<option value="${escapeHtml(String(s.id))}">${escapeHtml(s.name || 'Untitled strategy')}</option>`)
+  );
+
+  if (current && !strategies.some(s => String(s.id) === current)) {
+    if (strategiesLoaded) {
+      xcDraft.strategy_id = '';
+    } else {
+      const saved = xcChecklists.find(c => c.id === xcDraft.id);
+      options.push(`<option value="${escapeHtml(current)}">${escapeHtml(saved?.strategy_name || 'Linked strategy')}</option>`);
+    }
+  }
+
+  select.innerHTML = options.join('');
+  select.value = xcDraft.strategy_id;
+
+  if (typeof enhanceSelect === 'function') enhanceSelect(select);
+  select._syncPrettySelect?.();
+}
+
+async function xcOpenEditor(id = null, origin = 'manager') {
+  const existing = id ? xcChecklists.find(c => c.id === String(id)) : null;
+  if (id && !existing) return;
+
+  if (!existing && xcChecklists.length >= XC_MAX_CHECKLISTS) {
+    showTpToast(`You can save up to ${XC_MAX_CHECKLISTS} checklists. Delete one to add another.`);
+    return;
+  }
+
+  xcEditorOrigin = origin;
+  xcDraft = existing
+    ? {
+        id: existing.id,
+        name: existing.name,
+        description: existing.description || '',
+        strategy_id: existing.strategy_id === null || existing.strategy_id === undefined ? '' : String(existing.strategy_id),
+        min_optional: existing.min_optional,
+        conditions: existing.conditions.map(c => ({ ...c }))
+      }
+    : { id: null, name: '', description: '', strategy_id: '', min_optional: 0, conditions: [] };
+
+  document.getElementById('xcEditorTitle').textContent = existing ? 'Edit Execution Checklist' : 'New Execution Checklist';
+  document.getElementById('xcName').value = xcDraft.name;
+  document.getElementById('xcDesc').value = xcDraft.description;
+
+  const saveBtn = document.getElementById('xcEditorSave');
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save Checklist';
+
+  xcSetEditorMsg('');
+  xcPopulateStrategySelect();
+  xcRenderEditorGroups();
+  xcDraftSnapshot = xcDraftSignature();
+
+  document.getElementById('xcEditorModal').classList.add('active');
+  document.addEventListener('keydown', xcEditorKeydown);
+  setTimeout(() => document.getElementById('xcName')?.focus(), 60);
+
+  // The strategy list may still be loading on first open.
+  if (!strategiesLoaded && !allStrategies.length && typeof loadStrategies === 'function') {
+    loadStrategies({ renderLoading: false })
+      .then(() => {
+        if (!xcDraft) return;
+        const dirty = xcDraftSignature() !== xcDraftSnapshot;
+        xcPopulateStrategySelect();
+        if (!dirty) xcDraftSnapshot = xcDraftSignature();
+      })
+      .catch(() => {});
+  }
+}
+
+function xcCloseEditor(force = false) {
+  if (!force && xcEditorSaving) return false;
+
+  if (!force && xcDraft && xcDraftSignature() !== xcDraftSnapshot && !confirm('Discard your unsaved checklist changes?')) {
+    return false;
+  }
+
+  document.getElementById('xcEditorModal')?.classList.remove('active');
+  document.removeEventListener('keydown', xcEditorKeydown);
+  xcDraft = null;
+  xcDraftSnapshot = '';
+  return true;
+}
+
+function xcEditorKeydown(event) {
+  if (event.key !== 'Escape' || !xcDraft) return;
+
+  const openMenu = document.querySelector('#xcEditorModal .tp-select.open');
+  if (openMenu) {
+    closePrettySelects();
+    return;
+  }
+
+  event.preventDefault();
+  xcCloseEditor();
+}
+
+function xcEditorBackdropDown(event) {
+  xcBackdropDown = event.target === event.currentTarget;
+}
+
+function xcEditorBackdropClick(event) {
+  if (xcBackdropDown && event.target === event.currentTarget) xcCloseEditor();
+  xcBackdropDown = false;
+}
+
+function xcDraftSet(field, value) {
+  if (!xcDraft) return;
+  xcDraft[field] = String(value ?? '');
+}
+
+function xcCaptureEditorFocus(host) {
+  const el = document.activeElement;
+  if (!el || !host.contains(el)) return null;
+  if (el.dataset.xcAddInput) return `add:${el.dataset.xcAddInput}`;
+  if (el.dataset.xcText) return `text:${el.dataset.xcText}`;
+  if (el.dataset.xcMin !== undefined) return 'min';
+  if (el.dataset.xcMinStep) return `step:${el.dataset.xcMinStep}`;
+  return null;
+}
+
+function xcRestoreEditorFocus(host, key) {
+  if (!key) return;
+
+  const [kind, value] = key.split(':');
+  let el = null;
+
+  if (kind === 'add') el = host.querySelector(`[data-xc-add-input="${value}"]`);
+  if (kind === 'text') el = Array.from(host.querySelectorAll('[data-xc-text]')).find(node => node.dataset.xcText === value);
+  if (kind === 'min') el = host.querySelector('[data-xc-min]');
+  if (kind === 'step') {
+    const stepBtn = host.querySelector(`[data-xc-min-step="${value}"]`);
+    el = stepBtn && !stepBtn.disabled ? stepBtn : host.querySelector('[data-xc-min]');
+  }
+  if (kind === 'row') {
+    const row = Array.from(host.querySelectorAll('.xc-edit-row')).find(node => node.dataset.id === value);
+    el = row?.querySelector(`[data-xc-move="${key.split(':')[2]}"]:not(:disabled)`) || row?.querySelector('[data-xc-text]');
+  }
+
+  el?.focus();
+}
+
+function xcRenderEditorGroups(focusKey) {
+  const host = document.getElementById('xcEditorGroups');
+  if (!host || !xcDraft) return;
+
+  const keepFocus = focusKey === undefined ? xcCaptureEditorFocus(host) : focusKey;
+  const pendingAdds = {};
+  host.querySelectorAll('[data-xc-add-input]').forEach(input => { pendingAdds[input.dataset.xcAddInput] = input.value; });
+
+  const total = xcDraft.conditions.length;
+  const optionalCount = xcDraft.conditions.filter(c => c.type === 'optional').length;
+  xcDraft.min_optional = Math.min(Math.max(0, parseInt(xcDraft.min_optional, 10) || 0), optionalCount);
+
+  host.innerHTML = XC_TYPES.map(type => {
+    const items = xcDraft.conditions.filter(c => c.type === type);
+
+    const rows = items.map((c, index) => `
+      <div class="xc-edit-row" data-id="${escapeHtml(c.id)}" data-type="${type}">
+        <span class="xc-drag" aria-hidden="true" title="Drag to reorder">${XC_ICONS.grip}</span>
+        <input type="text" maxlength="${XC_MAX_CONDITION_TEXT}" value="${escapeHtml(c.text)}" data-xc-text="${escapeHtml(c.id)}" aria-label="${XC_TYPE_LABELS[type]} condition"/>
+        <select class="xc-edit-type" data-xc-type="${escapeHtml(c.id)}" aria-label="Condition category">
+          ${XC_TYPES.map(t => `<option value="${t}"${t === type ? ' selected' : ''}>${XC_TYPE_LABELS[t]}</option>`).join('')}
+        </select>
+        <div class="xc-edit-row-actions">
+          <button class="xc-row-btn" type="button" data-xc-move="up" data-id="${escapeHtml(c.id)}"${index === 0 ? ' disabled' : ''} title="Move up" aria-label="Move up">${XC_ICONS.up}</button>
+          <button class="xc-row-btn" type="button" data-xc-move="down" data-id="${escapeHtml(c.id)}"${index === items.length - 1 ? ' disabled' : ''} title="Move down" aria-label="Move down">${XC_ICONS.down}</button>
+          <button class="xc-row-btn is-remove" type="button" data-xc-remove="${escapeHtml(c.id)}" title="Remove" aria-label="Remove condition">${XC_ICONS.trash}</button>
+        </div>
+      </div>`).join('');
+
+    const minControl = type !== 'optional'
+      ? ''
+      : optionalCount
+        ? `
+          <div class="xc-edit-min">
+            <label class="xc-edit-min-label" for="xcMinOptional">Minimum optional conditions to confirm</label>
+            <div class="xc-edit-min-input">
+              <button class="xc-row-btn" type="button" data-xc-min-step="-1"${xcDraft.min_optional <= 0 ? ' disabled' : ''} aria-label="Decrease minimum">${XC_ICONS.minus}</button>
+              <input type="number" id="xcMinOptional" inputmode="numeric" min="0" max="${optionalCount}" step="1" value="${xcDraft.min_optional}" data-xc-min/>
+              <button class="xc-row-btn" type="button" data-xc-min-step="1"${xcDraft.min_optional >= optionalCount ? ' disabled' : ''} aria-label="Increase minimum">${XC_ICONS.plus}</button>
+              <span>of ${optionalCount}</span>
+            </div>
+            <div class="xc-edit-group-hint">${xcDraft.min_optional ? `At least ${xcDraft.min_optional} optional condition${xcDraft.min_optional === 1 ? '' : 's'} must be checked.` : 'Optional conditions are tracked but not needed for a valid setup.'}</div>
+          </div>`
+        : '<div class="xc-edit-min"><div class="xc-edit-group-hint">Add optional conditions to set how many must be checked.</div></div>';
+
+    return `
+      <section class="xc-edit-group is-${type}">
+        <div class="xc-edit-group-head">
+          <div class="xc-edit-group-title"><span class="xc-dot is-${type}"></span>${XC_TYPE_LABELS[type]}<span class="xc-edit-group-count">${items.length}</span></div>
+          <div class="xc-edit-group-hint">${XC_TYPE_HINTS[type]}</div>
+        </div>
+        <div class="xc-edit-list" data-type="${type}">${rows}</div>
+        <div class="confluence-input-row xc-edit-add">
+          <input type="text" maxlength="${XC_MAX_CONDITION_TEXT}" placeholder="${escapeHtml(XC_ADD_PLACEHOLDERS[type])}" data-xc-add-input="${type}" aria-label="New ${XC_TYPE_LABELS[type].toLowerCase()} condition" value="${escapeHtml(pendingAdds[type] || '')}"/>
+          <button class="add-confluence-btn" type="button" data-xc-add="${type}"${total >= XC_MAX_CONDITIONS ? ' disabled' : ''}>Add</button>
+        </div>
+        ${minControl}
+      </section>`;
+  }).join('') + `<div class="xc-edit-footnote">${total} of ${XC_MAX_CONDITIONS} conditions. Drag the handle or use the arrows to reorder.</div>`;
+
+  host.querySelectorAll('select.xc-edit-type').forEach(select => {
+    if (typeof enhanceSelect === 'function') enhanceSelect(select);
+  });
+
+  xcBindEditorDrag(host);
+  xcRestoreEditorFocus(host, keepFocus);
+}
+
+function xcDraftAdd(type, input) {
+  if (!xcDraft || !XC_TYPES.includes(type)) return;
+
+  const text = String(input?.value || '').trim();
+
+  if (!text) {
+    input?.focus();
+    return;
+  }
+
+  if (xcDraft.conditions.length >= XC_MAX_CONDITIONS) {
+    xcSetEditorMsg(`A checklist can have up to ${XC_MAX_CONDITIONS} conditions.`);
+    return;
+  }
+
+  if (text.length > XC_MAX_CONDITION_TEXT) {
+    xcSetEditorMsg(`Conditions can be up to ${XC_MAX_CONDITION_TEXT} characters.`);
+    return;
+  }
+
+  if (xcDraft.conditions.some(c => c.text.trim().toLowerCase() === text.toLowerCase())) {
+    xcSetEditorMsg('That condition is already on this checklist.');
+    input?.focus();
+    return;
+  }
+
+  const optionalBefore = xcDraft.conditions.filter(c => c.type === 'optional').length;
+
+  xcDraft.conditions = xcOrderConditions([...xcDraft.conditions, { id: xcNewConditionId(), text, type }]);
+  if (type === 'optional' && optionalBefore === 0 && !xcDraft.min_optional) xcDraft.min_optional = 1;
+
+  if (input) input.value = '';
+  xcSetEditorMsg('');
+  xcRenderEditorGroups(`add:${type}`);
+}
+
+function xcDraftRemove(condId) {
+  if (!xcDraft) return;
+  const removed = xcDraft.conditions.find(c => c.id === condId);
+  xcDraft.conditions = xcDraft.conditions.filter(c => c.id !== condId);
+  xcSetEditorMsg('');
+  xcRenderEditorGroups(removed ? `add:${removed.type}` : null);
+}
+
+function xcDraftMove(condId, direction) {
+  if (!xcDraft) return;
+
+  const cond = xcDraft.conditions.find(c => c.id === condId);
+  if (!cond) return;
+
+  const items = xcDraft.conditions.filter(c => c.type === cond.type);
+  const from = items.indexOf(cond);
+  const to = direction === 'up' ? from - 1 : from + 1;
+  if (to < 0 || to >= items.length) return;
+
+  [items[from], items[to]] = [items[to], items[from]];
+  xcDraft.conditions = XC_TYPES.flatMap(type => (type === cond.type ? items : xcDraft.conditions.filter(c => c.type === type)));
+  xcRenderEditorGroups(`row:${condId}:${direction}`);
+}
+
+function xcDraftSetType(condId, type) {
+  if (!xcDraft || !XC_TYPES.includes(type)) return;
+
+  const cond = xcDraft.conditions.find(c => c.id === condId);
+  if (!cond || cond.type === type) return;
+
+  const optionalBefore = xcDraft.conditions.filter(c => c.type === 'optional').length;
+
+  xcDraft.conditions = xcOrderConditions([...xcDraft.conditions.filter(c => c.id !== condId), { ...cond, type }]);
+  if (type === 'optional' && optionalBefore === 0 && !xcDraft.min_optional) xcDraft.min_optional = 1;
+
+  xcRenderEditorGroups(`text:${condId}`);
+}
+
+function xcDraftSetMin(value, rerender = false) {
+  if (!xcDraft) return;
+
+  const optionalCount = xcDraft.conditions.filter(c => c.type === 'optional').length;
+  const parsed = parseInt(value, 10);
+  xcDraft.min_optional = Math.min(Math.max(0, Number.isFinite(parsed) ? parsed : 0), optionalCount);
+
+  if (rerender) xcRenderEditorGroups();
+}
+
+// Native drag and drop, limited to rows inside the same category.
+function xcBindEditorDrag(host) {
+  host.querySelectorAll('.xc-edit-row').forEach(row => {
+    const handle = row.querySelector('.xc-drag');
+
+    handle?.addEventListener('pointerdown', () => { row.draggable = true; });
+
+    row.addEventListener('dragstart', (event) => {
+      if (!row.draggable) {
+        event.preventDefault();
+        return;
+      }
+
+      xcDragId = row.dataset.id;
+      xcDragCommitted = false;
+      row.classList.add('is-dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      try { event.dataTransfer.setData('text/plain', row.dataset.id); } catch (err) {}
+    });
+
+    row.addEventListener('dragend', () => {
+      row.draggable = false;
+      row.classList.remove('is-dragging');
+      const committed = xcDragCommitted;
+      xcDragId = null;
+      xcDragCommitted = false;
+      if (!committed) xcRenderEditorGroups(null);
+    });
+  });
+
+  host.querySelectorAll('.xc-edit-list').forEach(list => {
+    list.addEventListener('dragover', (event) => {
+      if (!xcDragId) return;
+
+      const dragging = Array.from(list.querySelectorAll('.xc-edit-row')).find(node => node.dataset.id === xcDragId);
+      if (!dragging) return;
+
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+
+      const after = Array.from(list.querySelectorAll('.xc-edit-row:not(.is-dragging)')).find(node => {
+        const box = node.getBoundingClientRect();
+        return event.clientY < box.top + box.height / 2;
+      });
+
+      if (after) {
+        if (dragging.nextElementSibling !== after) list.insertBefore(dragging, after);
+      } else if (list.lastElementChild !== dragging) {
+        list.appendChild(dragging);
+      }
+    });
+
+    list.addEventListener('drop', (event) => {
+      if (!xcDragId || !xcDraft) return;
+      event.preventDefault();
+
+      const type = list.dataset.type;
+      const order = Array.from(list.querySelectorAll('.xc-edit-row')).map(node => node.dataset.id);
+      const byId = new Map(xcDraft.conditions.map(c => [c.id, c]));
+      const reordered = order.map(id => byId.get(id)).filter(c => c && c.type === type);
+
+      if (reordered.length === xcDraft.conditions.filter(c => c.type === type).length) {
+        xcDraft.conditions = XC_TYPES.flatMap(t => (t === type ? reordered : xcDraft.conditions.filter(c => c.type === t)));
+      }
+
+      xcDragCommitted = true;
+      const movedId = xcDragId;
+      setTimeout(() => xcRenderEditorGroups(`text:${movedId}`), 0);
+    });
+  });
+}
+
+function xcHandleEditorClick(event) {
+  const add = event.target.closest('[data-xc-add]');
+  if (add) {
+    xcDraftAdd(add.dataset.xcAdd, add.parentElement.querySelector('[data-xc-add-input]'));
+    return;
+  }
+
+  const move = event.target.closest('[data-xc-move]');
+  if (move) {
+    xcDraftMove(move.dataset.id, move.dataset.xcMove);
+    return;
+  }
+
+  const remove = event.target.closest('[data-xc-remove]');
+  if (remove) {
+    xcDraftRemove(remove.dataset.xcRemove);
+    return;
+  }
+
+  const step = event.target.closest('[data-xc-min-step]');
+  if (step && xcDraft) {
+    xcDraftSetMin(xcDraft.min_optional + Number(step.dataset.xcMinStep), true);
+  }
+}
+
+function xcHandleEditorInput(event) {
+  const textInput = event.target.closest('[data-xc-text]');
+  if (textInput && xcDraft) {
+    const cond = xcDraft.conditions.find(c => c.id === textInput.dataset.xcText);
+    if (cond) cond.text = textInput.value;
+    return;
+  }
+
+  if (event.target.matches('[data-xc-min]')) xcDraftSetMin(event.target.value, false);
+
+  // A new entry replaces any earlier "already on this checklist" style warning.
+  if (event.target.matches('[data-xc-add-input]')) xcSetEditorMsg('');
+}
+
+function xcHandleEditorChange(event) {
+  const typeSelect = event.target.closest('[data-xc-type]');
+  if (typeSelect) {
+    xcDraftSetType(typeSelect.dataset.xcType, typeSelect.value);
+    return;
+  }
+
+  if (event.target.matches('[data-xc-min]')) xcDraftSetMin(event.target.value, true);
+}
+
+function xcHandleEditorKeydown(event) {
+  if (event.key !== 'Enter') return;
+
+  const addInput = event.target.closest('[data-xc-add-input]');
+  if (addInput) {
+    event.preventDefault();
+    xcDraftAdd(addInput.dataset.xcAddInput, addInput);
+  }
+}
+
+function xcCollectDraft() {
+  const name = xcDraft.name.trim();
+  const description = xcDraft.description.trim();
+
+  if (!name) return { error: 'Please enter a checklist name.', focus: 'xcName' };
+  if (name.length > XC_MAX_NAME) return { error: `Checklist names can be up to ${XC_MAX_NAME} characters.`, focus: 'xcName' };
+  if (description.length > XC_MAX_DESCRIPTION) return { error: `Descriptions can be up to ${XC_MAX_DESCRIPTION} characters.`, focus: 'xcDesc' };
+
+  const conditions = xcOrderConditions(xcDraft.conditions.map(c => ({ id: c.id, text: c.text.trim(), type: c.type })));
+
+  if (!conditions.length) return { error: 'Add at least one condition.', focus: 'add:required' };
+
+  const blank = conditions.find(c => !c.text);
+  if (blank) return { error: 'A condition is empty. Fill it in or remove it.', focus: `text:${blank.id}` };
+
+  const tooLong = conditions.find(c => c.text.length > XC_MAX_CONDITION_TEXT);
+  if (tooLong) return { error: `Conditions can be up to ${XC_MAX_CONDITION_TEXT} characters.`, focus: `text:${tooLong.id}` };
+
+  const seen = new Set();
+  const duplicate = conditions.find(c => {
+    const key = c.text.toLowerCase();
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+  if (duplicate) return { error: `Each condition must be unique. "${duplicate.text}" is listed more than once.`, focus: `text:${duplicate.id}` };
+
+  const requiredCount = conditions.filter(c => c.type === 'required').length;
+  const optionalCount = conditions.filter(c => c.type === 'optional').length;
+  const minOptional = Math.min(Math.max(0, parseInt(xcDraft.min_optional, 10) || 0), optionalCount);
+
+  if (requiredCount + minOptional < 1) {
+    return {
+      error: optionalCount
+        ? 'Add a required condition or set the optional minimum to at least 1, so the setup can\'t read Valid with nothing checked.'
+        : 'Add at least one required condition, so the setup can\'t read Valid with nothing checked.',
+      focus: optionalCount ? 'min' : 'add:required'
+    };
+  }
+
+  let strategyId = null;
+  if (xcDraft.strategy_id) {
+    const match = (allStrategies || []).find(s => String(s.id) === xcDraft.strategy_id);
+    strategyId = match ? match.id : xcDraft.strategy_id;
+  }
+
+  return {
+    payload: {
+      name,
+      description: description || null,
+      strategy_id: strategyId,
+      conditions,
+      min_optional: minOptional
+    }
+  };
+}
+
+async function xcSaveEditor() {
+  if (!xcDraft || xcEditorSaving) return;
+
+  const result = xcCollectDraft();
+
+  if (result.error) {
+    xcSetEditorMsg(result.error);
+
+    if (result.focus === 'xcName' || result.focus === 'xcDesc') {
+      document.getElementById(result.focus)?.focus();
+    } else {
+      xcRestoreEditorFocus(document.getElementById('xcEditorGroups'), result.focus);
+    }
+
+    return;
+  }
+
+  const saveBtn = document.getElementById('xcEditorSave');
+  const editingId = xcDraft.id;
+  xcEditorSaving = true;
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving...';
+  xcSetEditorMsg('');
+
+  try {
+    const url = editingId
+      ? `${SUPABASE_URL}/rest/v1/${XC_TABLE}?id=eq.${encodeURIComponent(editingId)}&user_id=eq.${encodeURIComponent(user.id)}&select=*`
+      : `${SUPABASE_URL}/rest/v1/${XC_TABLE}?select=*`;
+
+    const res = await fetch(url, {
+      method: editingId ? 'PATCH' : 'POST',
+      headers: xcHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+      body: JSON.stringify(editingId ? result.payload : { ...result.payload, user_id: user.id })
+    });
+
+    if (!res.ok) throw new Error(await xcResponseError(res, 'save'));
+
+    const rows = await res.json();
+    const saved = xcNormalizeChecklist(Array.isArray(rows) ? rows[0] : rows);
+    if (!saved) throw new Error('This checklist no longer exists. Refresh and try again.');
+
+    const index = xcChecklists.findIndex(c => c.id === saved.id);
+    if (index >= 0) xcChecklists[index] = saved;
+    else xcChecklists.push(saved);
+
+    xcWriteCache();
+    xcPruneState();
+
+    if (!editingId && (xcEditorOrigin === 'widget' || xcChecklists.length === 1)) {
+      xcUpdateState(state => { state.activeId = saved.id; });
+    }
+
+    xcEditorSaving = false;
+    xcCloseEditor(true);
+    xcRenderAll();
+    showTpToast(editingId ? 'Checklist saved.' : 'Checklist created.');
+  } catch (err) {
+    console.warn('[Execution Checklist] Save failed:', err);
+    xcSetEditorMsg(err?.message || 'Could not save your checklist. Check your connection and try again.');
+  } finally {
+    xcEditorSaving = false;
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save Checklist';
+  }
+}
+
+// ── duplicate + delete ───────────────────────────────────────────────
+function xcCopyName(name) {
+  const base = `${name} (copy)`.slice(0, XC_MAX_NAME);
+  const names = new Set(xcChecklists.map(c => c.name.toLowerCase()));
+  if (!names.has(base.toLowerCase())) return base;
+
+  for (let i = 2; i < 100; i++) {
+    const candidate = `${name}`.slice(0, XC_MAX_NAME - 10) + ` (copy ${i})`;
+    if (!names.has(candidate.toLowerCase())) return candidate;
+  }
+
+  return base;
+}
+
+async function xcDuplicateChecklist(id) {
+  const source = xcChecklists.find(c => c.id === id);
+  if (!source) return;
+
+  if (xcChecklists.length >= XC_MAX_CHECKLISTS) {
+    showTpToast(`You can save up to ${XC_MAX_CHECKLISTS} checklists. Delete one to add another.`);
+    return;
+  }
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${XC_TABLE}?select=*`, {
+      method: 'POST',
+      headers: xcHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+      body: JSON.stringify({
+        user_id: user.id,
+        name: xcCopyName(source.name),
+        description: source.description || null,
+        strategy_id: xcStrategyName(source) ? source.strategy_id : null,
+        conditions: source.conditions,
+        min_optional: source.min_optional
+      })
+    });
+
+    if (!res.ok) throw new Error(await xcResponseError(res, 'save'));
+
+    const rows = await res.json();
+    const copy = xcNormalizeChecklist(Array.isArray(rows) ? rows[0] : rows);
+    if (!copy) throw new Error('Could not duplicate this checklist.');
+
+    xcChecklists.push(copy);
+    xcWriteCache();
+    xcRenderAll();
+    showTpToast('Checklist duplicated.', { label: 'Edit', run: () => xcOpenEditor(copy.id) });
+  } catch (err) {
+    console.warn('[Execution Checklist] Duplicate failed:', err);
+    showTpToast(err?.message || 'Could not duplicate this checklist. Try again.');
+  }
+}
+
+async function xcDeleteChecklist(id) {
+  const checklist = xcChecklists.find(c => c.id === id);
+  if (!checklist) return;
+
+  if (!confirm(`Delete "${checklist.name}"?\nThis removes the checklist and its progress. This can't be undone.`)) return;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${XC_TABLE}?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(user.id)}`, {
+      method: 'DELETE',
+      headers: xcHeaders({ 'Prefer': 'return=minimal' })
+    });
+
+    if (!res.ok) throw new Error(await xcResponseError(res, 'delete'));
+
+    xcChecklists = xcChecklists.filter(c => c.id !== id);
+    xcWriteCache();
+    xcPruneState();
+    xcRenderAll();
+    showTpToast('Checklist deleted.');
+  } catch (err) {
+    console.warn('[Execution Checklist] Delete failed:', err);
+    showTpToast('Could not delete this checklist. Try again.');
+  }
+}
+
+// ── event wiring ─────────────────────────────────────────────────────
+function xcHandleWidgetClick(event) {
+  const cond = event.target.closest('[data-xc-cond]');
+  if (cond) {
+    xcToggleCondition(cond.dataset.xcCond);
+    return;
+  }
+
+  const action = event.target.closest('[data-xc-action]')?.dataset.xcAction;
+  if (action === 'reset') xcResetActive();
+  if (action === 'create') xcOpenEditor(null, 'widget');
+  if (action === 'retry') xcLoadChecklists({ force: true });
+}
+
+function xcHandleManagerClick(event) {
+  const actionBtn = event.target.closest('[data-xc-action]');
+
+  if (actionBtn) {
+    event.stopPropagation();
+    const id = actionBtn.dataset.xcId;
+    const action = actionBtn.dataset.xcAction;
+
+    if (action === 'create') xcOpenEditor(null, 'manager');
+    if (action === 'edit') xcOpenEditor(id, 'manager');
+    if (action === 'duplicate') xcDuplicateChecklist(id);
+    if (action === 'delete') xcDeleteChecklist(id);
+    if (action === 'retry') xcLoadChecklists({ force: true });
+    return;
+  }
+
+  const card = event.target.closest('[data-xc-edit]');
+  if (card) xcOpenEditor(card.dataset.xcEdit, 'manager');
+}
+
+function xcHandleManagerKeydown(event) {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+
+  const card = event.target.closest('[data-xc-edit]');
+  if (!card || event.target !== card) return;
+
+  event.preventDefault();
+  xcOpenEditor(card.dataset.xcEdit, 'manager');
+}
+
+window.addEventListener('storage', (event) => {
+  if (!user?.id || !event.key) return;
+
+  if (event.key === xcStorageKey('state')) {
+    xcRenderAll();
+    return;
+  }
+
+  // Another tab (or the pop-out) refreshed the saved checklists.
+  if (event.key === xcStorageKey('cache') && !xcDraft) {
+    const cached = xcReadCache();
+    if (!cached) return;
+    xcChecklists = cached;
+    xcLastCacheSig = xcCachePayload().sig;
+    xcRenderAll();
+  }
+});
+
+(function initExecutionChecklist() {
+  if (!user?.id) return;
+
+  const cached = xcReadCache();
+  if (cached) xcChecklists = cached;
+
+  const select = document.getElementById('xcWidgetSelect');
+  if (select && typeof enhanceSelect === 'function') enhanceSelect(select);
+
+  document.getElementById('xcWidgetBody')?.addEventListener('click', xcHandleWidgetClick);
+
+  const manager = document.getElementById('executionChecklistManager');
+  manager?.addEventListener('click', xcHandleManagerClick);
+  manager?.addEventListener('keydown', xcHandleManagerKeydown);
+
+  const editorHost = document.getElementById('xcEditorGroups');
+  editorHost?.addEventListener('click', xcHandleEditorClick);
+  editorHost?.addEventListener('input', xcHandleEditorInput);
+  editorHost?.addEventListener('change', xcHandleEditorChange);
+  editorHost?.addEventListener('keydown', xcHandleEditorKeydown);
+
+  window.addEventListener('pointerup', () => {
+    if (xcDragId) return;
+    document.querySelectorAll('#xcEditorGroups .xc-edit-row[draggable="true"]').forEach(row => { row.draggable = false; });
+  });
+
+  // Strategy renames and deletes show up on checklist cards and the widget.
+  const strategiesGrid = document.getElementById('strategiesGrid');
+  if (strategiesGrid) {
+    new MutationObserver(() => {
+      xcRenderAll();
+      if (xcLoaded) xcWriteCache();
+    }).observe(strategiesGrid, { childList: true });
+  }
+
+  xcRenderAll();
+  setTimeout(() => { xcLoadChecklists().catch(() => {}); }, 350);
+})();
   </script>
   <script>
 /* =====================================================================
