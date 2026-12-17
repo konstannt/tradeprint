@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
+  <meta name="theme-color" content="#0c0e14"/>
+  <title>Execution Checklist | Tradeprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"/>
+
+  <style>
+/* =====================================================================
+   TRADEPRINT · EXECUTION CHECKLIST POP-OUT
+   A compact window for trading next to TradingView or a broker.
+   Design tokens below are copied from the dashboard (dark + light).
+   ===================================================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  color-scheme: dark;
+
+  /* Core tokens. These names are also read by JavaScript (inline styles and
+     the share-card canvas), so they stay as plain hex values. */
+  --bg: #12141c;
+  --bg2: #171a24;
+  --border: #262a38;
+  --text: #e9ebf2;
+  --text2: #979db1;
+  --accent: #6366f1;
+  --accent-hover: #5458e8;
+  --danger: #ef4444;
+  --success: #22c55e;
+
+  /* Surfaces */
+  --nav: #0c0e14;
+  --canvas: #10121a;
+  --inset: var(--bg);
+  --surface: var(--bg2);
+  --raised: #1d2130;
+  --overlay: #1a1d29;
+
+  /* Lines */
+  --line: var(--border);
+  --line-soft: #1f2330;
+  --line-strong: #353b4f;
+
+  /* Text */
+  --text-3: #6d7388;
+  --accent-text: #a3a6fb;
+
+  /* Signal tints */
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-softer: rgba(99, 102, 241, 0.08);
+  --accent-line: rgba(99, 102, 241, 0.5);
+  --pos-soft: rgba(34, 197, 94, 0.12);
+  --pos-line: rgba(34, 197, 94, 0.36);
+  --neg-soft: rgba(239, 68, 68, 0.12);
+  --neg-line: rgba(239, 68, 68, 0.38);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.11);
+  --warn-line: rgba(245, 158, 11, 0.4);
+
+  /* Interaction */
+  --hover: rgba(255, 255, 255, 0.04);
+  --press: rgba(255, 255, 255, 0.07);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px rgba(99, 102, 241, 0.7);
+  --scrim: rgba(5, 6, 10, 0.72);
+  --shadow-pop: 0 18px 44px rgba(2, 3, 7, 0.55), 0 2px 8px rgba(2, 3, 7, 0.35);
+  --shadow-modal: 0 32px 90px rgba(2, 3, 7, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --btn-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Shape */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  /* Type */
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-num: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 13.5px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 140ms;
+}
+
+body.light {
+  color-scheme: light;
+  --bg: #f4f5f8;
+  --bg2: #ffffff;
+  --border: #e1e4eb;
+  /* aliases are re-declared here so they resolve against the light values */
+  --inset: var(--bg);
+  --surface: var(--bg2);
+  --line: var(--border);
+  --text: #12141b;
+  --text2: #5c6374;
+  --nav: #f7f8fa;
+  --canvas: #eef0f4;
+  --raised: #f1f3f7;
+  --overlay: #ffffff;
+  --line-soft: #edeff3;
+  --line-strong: #ccd1dc;
+  --text-3: #8a90a0;
+  --accent-text: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.1);
+  --accent-softer: rgba(99, 102, 241, 0.06);
+  --hover: rgba(16, 20, 34, 0.04);
+  --press: rgba(16, 20, 34, 0.07);
+  --scrim: rgba(18, 22, 34, 0.42);
+  --shadow-pop: 0 16px 40px rgba(18, 22, 40, 0.14), 0 2px 6px rgba(18, 22, 40, 0.08);
+  --shadow-modal: 0 30px 80px rgba(18, 22, 40, 0.22), 0 0 0 1px rgba(18, 22, 40, 0.04);
+  --focus-ring: 0 0 0 2px var(--canvas), 0 0 0 4px rgba(99, 102, 241, 0.55);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+button, input, select, textarea { font-family: inherit; }
+a { color: var(--accent-text); }
+::selection { background: rgba(99, 102, 241, 0.35); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+:focus { outline: none; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
+svg { flex-shrink: 0; }
+
+/* Buttons (same as the dashboard) */
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform 80ms var(--ease);
+}
+
+.btn-primary:active, .btn-secondary:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: var(--btn-sheen), 0 1px 2px rgba(10, 12, 40, 0.35); }
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary { background: var(--raised); border-color: var(--line); color: var(--text); }
+.btn-secondary:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--raised) 70%, var(--text) 6%); }
+.btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* Dropdown (same look as the dashboard's .tp-select) */
+.tp-native-select { display: none !important; }
+.tp-select { position: relative; min-width: 0; width: 100%; }
+
+.tp-select-btn {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 34px 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.tp-select-btn::after {
+  content: '';
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid var(--text2);
+  border-bottom: 1.6px solid var(--text2);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform var(--dur) var(--ease);
+}
+
+.tp-select-btn:hover { border-color: var(--line-strong); }
+.tp-select.open .tp-select-btn { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tp-select.open .tp-select-btn::after { transform: translateY(-25%) rotate(-135deg); }
+
+.tp-select-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-height: min(300px, 60vh);
+  overflow-y: auto;
+  padding: 5px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--overlay);
+  box-shadow: var(--shadow-pop);
+  z-index: 60;
+}
+
+.tp-select.open .tp-select-menu { display: block; animation: tpMenuIn 120ms var(--ease) both; }
+@keyframes tpMenuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.tp-select-option {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+}
+
+.tp-select-option:hover { background: var(--hover); }
+.tp-select-option.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+/* Shared checklist body (the /checklist pop-out uses the same rules) */
+.xc-body { display: grid; gap: 16px; min-width: 0; }
+.xc-summary { display: grid; gap: 14px; min-width: 0; align-content: start; }
+
+.xc-status {
+  --xc-tone: var(--warn);
+  --xc-soft: var(--warn-soft);
+  --xc-line: var(--warn-line);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 14px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--xc-line);
+  background: var(--xc-soft);
+  transition: background 200ms var(--ease), border-color 200ms var(--ease);
+}
+
+.xc-status.is-valid { --xc-tone: var(--success); --xc-soft: var(--pos-soft); --xc-line: var(--pos-line); }
+.xc-status.is-disqualified { --xc-tone: var(--danger); --xc-soft: var(--neg-soft); --xc-line: var(--neg-line); }
+
+.xc-status-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--xc-tone);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--xc-soft);
+}
+
+.xc-status.is-waiting .xc-status-icon { color: #2a1c04; }
+.xc-status-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.xc-status-copy { min-width: 0; }
+.xc-status-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: color-mix(in srgb, var(--xc-tone) 82%, var(--text)); }
+.xc-status-text { font-size: var(--fs-md); color: var(--text); line-height: 1.5; margin-top: 3px; overflow-wrap: anywhere; }
+.xc-status.is-changed { animation: xcStatusIn 320ms var(--ease) both; }
+.xc-status.is-changed .xc-status-icon { animation: xcIconPop 360ms var(--ease) both; }
+
+@keyframes xcStatusIn { from { transform: scale(0.985); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@keyframes xcIconPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+
+.xc-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); font-weight: 500; color: var(--text2); margin-bottom: 7px; }
+.xc-progress-head b { font-family: var(--font-num); font-size: var(--fs-base); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.xc-progress-track { height: 8px; background: var(--inset); border: 1px solid var(--line-soft); border-radius: 999px; overflow: hidden; }
+.xc-progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--warn); transition: width 260ms var(--ease), background 200ms var(--ease); }
+.xc-progress-fill.is-valid { background: var(--success); }
+.xc-progress-fill.is-disqualified { background: var(--danger); }
+
+.xc-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.xc-counter { padding: 9px 10px 10px; min-width: 0; box-shadow: 1px 0 0 var(--line-soft); }
+.xc-counter:last-child { box-shadow: none; }
+.xc-counter-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-counter-value { font-family: var(--font-num); font-size: 19px; font-weight: 600; line-height: 1.2; margin-top: 3px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xc-counter-sub { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xc-counter.is-done .xc-counter-value { color: var(--success); }
+.xc-counter.is-alert .xc-counter-value { color: var(--danger); }
+
+.xc-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.xc-dot.is-optional { background: transparent; border: 1.5px solid var(--accent); }
+.xc-dot.is-disqualifying { background: var(--danger); }
+
+.xc-meta { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.xc-desc { font-size: var(--fs-sm); color: var(--text2); line-height: 1.5; overflow-wrap: anywhere; }
+
+.xc-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-soft);
+  background: var(--inset);
+  color: var(--text2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xc-pill.is-strategy { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-softer); }
+.xc-pill.is-active { color: var(--success); border-color: var(--pos-line); background: var(--pos-soft); }
+
+.xc-actions { display: flex; gap: 8px; }
+.xc-actions .btn-secondary { flex: 1 1 auto; }
+.xc-reset-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.xc-groups { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.xc-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.xc-group-name { font-size: var(--fs-md); font-weight: 600; color: var(--text); white-space: nowrap; }
+.xc-group-rule { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.xc-group-count { margin-left: auto; font-family: var(--font-num); font-size: var(--fs-sm); font-weight: 600; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.xc-cond-list { display: grid; gap: 6px; }
+
+.xc-cond {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.xc-cond:hover { border-color: var(--line-strong); }
+.xc-cond:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-md); }
+.xc-cond:active { transform: translateY(1px); }
+.xc-cond.is-checked { border-color: var(--accent-line); background: var(--accent-softer); }
+.xc-cond.is-disqualifying.is-checked { border-color: var(--neg-line); background: var(--neg-soft); }
+
+.xc-box {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 1px;
+  border-radius: var(--r-xs);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.xc-box svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 120ms var(--ease), transform 120ms var(--ease); }
+.xc-cond.is-checked .xc-box { background: var(--accent); border-color: var(--accent); }
+.xc-cond.is-disqualifying.is-checked .xc-box { background: var(--danger); border-color: var(--danger); }
+.xc-cond.is-checked .xc-box svg { opacity: 1; transform: none; }
+.xc-cond-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xc-status.is-changed, .xc-status.is-changed .xc-status-icon { animation: none; }
+  .xc-progress-fill, .xc-box svg { transition: none; }
+}
+
+
+/* Pop-out layout */
+.xp-app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+.xp-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  background: var(--nav);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.xp-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.xp-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.xp-logo { font-size: 16px; font-weight: 700; letter-spacing: -0.03em; color: var(--text); white-space: nowrap; }
+.xp-logo span { color: var(--accent); }
+.xp-label { font-size: var(--fs-sm); font-weight: 500; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 9px; border-left: 1px solid var(--line); }
+
+.xp-icon-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.xp-icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.xp-icon-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.xp-picker[hidden] { display: none; }
+.xp-main { flex: 1; padding: 14px 14px 18px; min-width: 0; }
+.xp-main .xc-actions { display: none; }
+.xp-main .xc-status { padding: 13px 12px 13px 11px; }
+
+.xp-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--nav);
+  border-top: 1px solid var(--line-soft);
+}
+
+.xp-foot[hidden] { display: none; }
+.xp-foot-status { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; font-size: var(--fs-md); font-weight: 600; }
+.xp-foot-status span:not(.xp-foot-dot) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.xp-foot-status b { font-family: var(--font-num); font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 4px; }
+.xp-foot-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.xp-foot-status.is-valid .xp-foot-dot { background: var(--success); box-shadow: 0 0 0 3px var(--pos-soft); }
+.xp-foot-status.is-disqualified .xp-foot-dot { background: var(--danger); box-shadow: 0 0 0 3px var(--neg-soft); }
+.xp-foot-status.is-waiting { color: color-mix(in srgb, var(--warn) 82%, var(--text)); }
+.xp-foot-status.is-valid { color: color-mix(in srgb, var(--success) 82%, var(--text)); }
+.xp-foot-status.is-disqualified { color: color-mix(in srgb, var(--danger) 82%, var(--text)); }
+.xp-foot .btn-secondary { flex: 0 0 auto; min-height: 34px; padding: 0 12px; }
+.xp-foot .btn-secondary svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.xp-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 10px; text-align: center; color: var(--text2); font-size: var(--fs-md); line-height: 1.55; }
+.xp-empty-title { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
+.xp-empty .btn-primary, .xp-empty .btn-secondary { margin-top: 6px; }
+
+.xp-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 64px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--overlay);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.xp-toast.show { opacity: 1; transform: none; pointer-events: auto; }
+.xp-toast span { flex: 1; min-width: 0; }
+.xp-toast .btn-secondary { min-height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
+
+@media (max-width: 340px) {
+  .xp-top, .xp-main, .xp-foot { padding-left: 10px; padding-right: 10px; }
+  .xc-counter { padding: 8px 7px 9px; }
+  .xc-counter-label .xc-dot { display: none; }
+  .xc-counter-value { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-toast { transition: none; }
+}
+  </style>
+</head>
+<body id="body">
+  <script>
+    try { if (localStorage.getItem('tp_theme') === 'light') document.body.classList.add('light'); } catch (err) {}
+  </script>
+
+  <div class="xp-app">
+    <header class="xp-top">
+      <div class="xp-brand-row">
+        <div class="xp-brand">
+          <span class="xp-logo">trade<span>print</span></span>
+          <span class="xp-label">Execution Checklist</span>
+        </div>
+        <button class="xp-icon-btn" type="button" id="xpManage" title="Manage checklists in Tradeprint" aria-label="Manage checklists in Tradeprint">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+      </div>
+      <div class="xp-picker" id="xpPicker" hidden>
+        <select id="xpSelect" aria-label="Execution checklist"></select>
+      </div>
+    </header>
+
+    <main class="xp-main" id="xpMain">
+      <div class="xp-empty">Loading your checklist...</div>
+    </main>
+
+    <footer class="xp-foot" id="xpFoot" hidden>
+      <div class="xp-foot-status" id="xpFootStatus" aria-hidden="true"><span class="xp-foot-dot"></span><span id="xpFootLabel">Waiting</span><b id="xpFootPct">0%</b></div>
+      <button class="btn-secondary" type="button" id="xpReset">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </footer>
+  </div>
+
+  <div class="xp-toast" id="xpToast" role="status" aria-live="polite">
+    <span>Checklist reset.</span>
+    <button class="btn-secondary" type="button" id="xpUndo">Undo</button>
+  </div>
+
+  <script>
+(function () {
+  'use strict';
+
+  // Same project and publishable key as the dashboard. This window never
+  // refreshes the session itself: it only reads the token the dashboard keeps
+  // fresh, and falls back to the copy of your checklists saved in this browser.
+  const SUPABASE_URL = 'https://fpdedufotkmvjsvxdcmk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_1Q8yInISuuD3HDWI7mVesQ_A-DSkCM7';
+  const XC_TABLE = 'execution_checklists';
+  const XC_TYPES = ['required', 'optional', 'disqualifying'];
+  const XC_TYPE_LABELS = { required: 'Required', optional: 'Optional', disqualifying: 'Disqualifying' };
+  const XC_MAX_CONDITION_TEXT = 200;
+  const XC_REFRESH_GAP_MS = 60000;
+
+  const XC_ICONS = {
+    check: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+    ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.7" y1="5.7" x2="18.3" y2="18.3"/></svg>',
+    reset: '<svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  let userId = null;
+  let checklists = [];
+  let fetching = null;
+  let fetchedAt = 0;
+  let lastOptionsSig = '';
+  let lastStatus = { id: null, status: null };
+  let toastTimer = null;
+  let undo = null;
+  let serverChecked = false;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // ── storage (same keys as the dashboard) ─────────────────────────────
+  function readUserId() {
+    try {
+      const u = JSON.parse(localStorage.getItem('tp_user') || 'null');
+      return u && u.id ? String(u.id) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function storageKey(kind) {
+    return `tp_xc_${kind}_v1:${userId || 'anon'}`;
+  }
+
+  function readJson(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function readState() {
+    const raw = readJson(storageKey('state'));
+    const progress = raw && raw.progress && typeof raw.progress === 'object' && !Array.isArray(raw.progress) ? raw.progress : {};
+    return { activeId: typeof raw?.activeId === 'string' ? raw.activeId : null, progress };
+  }
+
+  function updateState(mutator) {
+    const state = readState();
+    mutator(state);
+    state.at = Date.now();
+    writeJson(storageKey('state'), state);
+    return state;
+  }
+
+  function getChecked(state, checklistId) {
+    const entry = state.progress[checklistId];
+    return new Set(Array.isArray(entry?.checked) ? entry.checked.filter(id => typeof id === 'string') : []);
+  }
+
+  function readCache() {
+    const raw = readJson(storageKey('cache'));
+    return Array.isArray(raw?.checklists) ? raw.checklists.map(normalizeChecklist).filter(Boolean) : null;
+  }
+
+  // ── data shape + rules (same as the dashboard) ───────────────────────
+  function sanitizeConditions(list) {
+    const seen = new Set();
+
+    return (Array.isArray(list) ? list : []).map(c => {
+      if (!c || typeof c !== 'object') return null;
+
+      const id = String(c.id ?? '');
+      const text = String(c.text ?? '').trim();
+      const type = XC_TYPES.includes(c.type) ? c.type : null;
+
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !text || !type || seen.has(id)) return null;
+
+      seen.add(id);
+      return { id, text: text.slice(0, XC_MAX_CONDITION_TEXT), type };
+    }).filter(Boolean);
+  }
+
+  function normalizeChecklist(row) {
+    if (!row || typeof row !== 'object' || row.id === undefined || row.id === null) return null;
+
+    const conditions = sanitizeConditions(row.conditions);
+    const optionalCount = conditions.filter(c => c.type === 'optional').length;
+
+    return {
+      id: String(row.id),
+      name: String(row.name || 'Untitled checklist'),
+      description: row.description ? String(row.description) : '',
+      strategy_id: row.strategy_id ?? null,
+      strategy_name: row.strategies?.name || row.strategy_name || '',
+      conditions,
+      min_optional: Math.min(Math.max(0, parseInt(row.min_optional, 10) || 0), optionalCount),
+      created_at: row.created_at || null,
+      updated_at: row.updated_at || null
+    };
+  }
+
+  function activeChecklist(state) {
+    if (!checklists.length) return null;
+    return checklists.find(c => c.id === state.activeId) || checklists[0];
+  }
+
+  function evaluate(checklist, checked) {
+    const groups = { required: [], optional: [], disqualifying: [] };
+    (checklist?.conditions || []).forEach(c => groups[c.type]?.push(c));
+
+    const requiredDone = groups.required.filter(c => checked.has(c.id)).length;
+    const optionalDone = groups.optional.filter(c => checked.has(c.id)).length;
+    const disqualifiersActive = groups.disqualifying.filter(c => checked.has(c.id));
+    const minOptional = Math.min(Math.max(0, parseInt(checklist?.min_optional, 10) || 0), groups.optional.length);
+    const needed = groups.required.length + minOptional;
+    const met = requiredDone + Math.min(optionalDone, minOptional);
+    const percent = needed ? Math.round((met / needed) * 100) : 0;
+    const qualified = needed > 0 && requiredDone === groups.required.length && optionalDone >= minOptional;
+
+    return {
+      groups,
+      requiredDone,
+      optionalDone,
+      minOptional,
+      disqualifiersActive,
+      needed,
+      met,
+      percent,
+      requiredLeft: groups.required.length - requiredDone,
+      optionalLeft: Math.max(0, minOptional - optionalDone),
+      checkedCount: requiredDone + optionalDone + disqualifiersActive.length,
+      status: disqualifiersActive.length ? 'disqualified' : qualified ? 'valid' : 'waiting'
+    };
+  }
+
+  function statusCopy(ev) {
+    if (ev.status === 'disqualified') {
+      const count = ev.disqualifiersActive.length;
+      return {
+        title: 'Setup disqualified',
+        text: count === 1
+          ? `"${ev.disqualifiersActive[0].text}" is active. Stand aside and wait for the next valid setup.`
+          : `${count} disqualifying conditions are active. Stand aside and wait for the next valid setup.`
+      };
+    }
+
+    if (ev.status === 'valid') {
+      return {
+        title: 'Valid setup',
+        text: 'Your conditions are met. Trust your plan and execute it as written, as long as the setup stays valid and within your risk limits.'
+      };
+    }
+
+    const parts = [];
+    if (ev.requiredLeft) parts.push(`${ev.requiredLeft} required`);
+    if (ev.optionalLeft) parts.push(`${ev.optionalLeft} optional`);
+
+    return {
+      title: 'Waiting for confirmation',
+      text: parts.length ? `Still needed: ${parts.join(', ')}. Let the setup come to you.` : 'Check each condition as it confirms.'
+    };
+  }
+
+  function bodyHtml(checklist, checked) {
+    const ev = evaluate(checklist, checked);
+    const copy = statusCopy(ev);
+    const g = ev.groups;
+    const statusIcon = ev.status === 'valid' ? XC_ICONS.check : ev.status === 'disqualified' ? XC_ICONS.ban : XC_ICONS.clock;
+
+    const counter = (type, label, value, sub, tone = '') => `
+      <div class="xc-counter${tone ? ` ${tone}` : ''}">
+        <div class="xc-counter-label"><span class="xc-dot is-${type}"></span>${label}</div>
+        <div class="xc-counter-value">${value}</div>
+        <div class="xc-counter-sub">${sub}</div>
+      </div>`;
+
+    const counters = [
+      g.required.length
+        ? counter('required', 'Required', `${ev.requiredDone}/${g.required.length}`, ev.requiredLeft ? `${ev.requiredLeft} to go` : 'Complete', ev.requiredLeft ? '' : 'is-done')
+        : counter('required', 'Required', '0', 'None set'),
+      g.optional.length
+        ? counter('optional', 'Optional', `${ev.optionalDone}/${g.optional.length}`, ev.minOptional ? `Need ${ev.minOptional}` : 'None needed', ev.minOptional && !ev.optionalLeft ? 'is-done' : '')
+        : counter('optional', 'Optional', '0', 'None set'),
+      g.disqualifying.length
+        ? counter('disqualifying', 'Disqualifiers', String(ev.disqualifiersActive.length), `of ${g.disqualifying.length} active`, ev.disqualifiersActive.length ? 'is-alert' : '')
+        : counter('disqualifying', 'Disqualifiers', '0', 'None set')
+    ].join('');
+
+    const rules = {
+      required: 'All must be checked',
+      optional: ev.minOptional ? `${ev.minOptional} of ${g.optional.length} needed` : 'Tracked only',
+      disqualifying: 'Any one invalidates'
+    };
+
+    const counts = {
+      required: `${ev.requiredDone}/${g.required.length}`,
+      optional: `${ev.optionalDone}/${g.optional.length}`,
+      disqualifying: `${ev.disqualifiersActive.length} active`
+    };
+
+    const groupsHtml = XC_TYPES.filter(type => g[type].length).map(type => `
+      <section class="xc-group is-${type}">
+        <div class="xc-group-head">
+          <span class="xc-dot is-${type}"></span>
+          <span class="xc-group-name">${XC_TYPE_LABELS[type]}</span>
+          <span class="xc-group-rule">${rules[type]}</span>
+          <span class="xc-group-count">${counts[type]}</span>
+        </div>
+        <div class="xc-cond-list">
+          ${g[type].map(c => {
+            const on = checked.has(c.id);
+            return `
+              <button type="button" class="xc-cond is-${type}${on ? ' is-checked' : ''}" role="checkbox" aria-checked="${on}" data-xc-cond="${escapeHtml(c.id)}">
+                <span class="xc-box" aria-hidden="true">${type === 'disqualifying' ? XC_ICONS.x : XC_ICONS.check}</span>
+                <span class="xc-cond-text">${escapeHtml(c.text)}</span>
+              </button>`;
+          }).join('')}
+        </div>
+      </section>`).join('');
+
+    const strategyName = checklist.strategy_name || '';
+    const meta = strategyName || checklist.description
+      ? `<div class="xc-meta">
+          ${strategyName ? `<span class="xc-pill is-strategy" title="Strategy">${escapeHtml(strategyName)}</span>` : ''}
+          ${checklist.description ? `<div class="xc-desc">${escapeHtml(checklist.description)}</div>` : ''}
+        </div>`
+      : '';
+
+    return {
+      ev,
+      html: `
+        <div class="xc-body" data-xc-id="${escapeHtml(checklist.id)}">
+          <div class="xc-summary">
+            <div class="xc-status is-${ev.status}" role="status" aria-live="polite">
+              <span class="xc-status-icon" aria-hidden="true">${statusIcon}</span>
+              <div class="xc-status-copy">
+                <div class="xc-status-title">${copy.title}</div>
+                <div class="xc-status-text">${escapeHtml(copy.text)}</div>
+              </div>
+            </div>
+            <div class="xc-progress">
+              <div class="xc-progress-head"><span>Qualification</span><b>${ev.percent}%</b></div>
+              <div class="xc-progress-track" role="progressbar" aria-label="Qualification progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ev.percent}">
+                <div class="xc-progress-fill is-${ev.status}" style="width:${ev.percent}%"></div>
+              </div>
+            </div>
+            <div class="xc-counters">${counters}</div>
+            ${meta}
+          </div>
+          <div class="xc-groups">${groupsHtml}</div>
+        </div>`
+    };
+  }
+
+  // ── dropdown (same behavior as the dashboard's custom select) ────────
+  function closeSelects() {
+    document.querySelectorAll('.tp-select.open').forEach(el => el.classList.remove('open'));
+  }
+
+  function enhanceSelect(select) {
+    if (!select || select.dataset.enhanced === 'true') return;
+    select.dataset.enhanced = 'true';
+    select.classList.add('tp-native-select');
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'tp-select';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tp-select-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-label', select.getAttribute('aria-label') || 'Select');
+    const menu = document.createElement('div');
+    menu.className = 'tp-select-menu';
+    menu.setAttribute('role', 'listbox');
+    wrapper.append(btn, menu);
+    select.after(wrapper);
+
+    function sync() {
+      const selected = select.options[select.selectedIndex];
+      btn.textContent = selected ? selected.textContent : '';
+      menu.innerHTML = Array.from(select.options).map(option => `
+        <button type="button" role="option" aria-selected="${option.value === select.value}" class="tp-select-option${option.value === select.value ? ' active' : ''}" data-value="${escapeHtml(option.value)}">${escapeHtml(option.textContent)}</button>
+      `).join('');
+
+      menu.querySelectorAll('.tp-select-option').forEach(optionBtn => {
+        optionBtn.onclick = (event) => {
+          event.stopPropagation();
+          select.value = optionBtn.dataset.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+          closeSelects();
+          btn.focus();
+        };
+      });
+    }
+
+    btn.onclick = (event) => {
+      event.stopPropagation();
+      const wasOpen = wrapper.classList.contains('open');
+      closeSelects();
+      sync();
+      if (!wasOpen) wrapper.classList.add('open');
+    };
+
+    select._sync = sync;
+    sync();
+  }
+
+  // ── session (read only) ──────────────────────────────────────────────
+  function readToken() {
+    try {
+      const session = JSON.parse(localStorage.getItem('tp_session') || 'null');
+      if (session?.access_token) return session.access_token;
+    } catch (err) {}
+
+    try {
+      return localStorage.getItem('tp_token') || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function tokenExpiryMs(accessToken) {
+    if (!accessToken || !accessToken.includes('.')) return 0;
+
+    try {
+      const payload = JSON.parse(atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return payload.exp ? payload.exp * 1000 : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  async function refreshFromServer(force = false) {
+    if (!userId || fetching) return fetching;
+    if (!force && Date.now() - fetchedAt < XC_REFRESH_GAP_MS) return null;
+
+    const accessToken = readToken();
+    const expiry = tokenExpiryMs(accessToken);
+
+    // Expired or about to expire: the dashboard refreshes sessions, not this window.
+    if (!accessToken || (expiry && expiry - Date.now() < 15000)) return null;
+
+    const requestUser = userId;
+
+    fetching = (async () => {
+      const base = `${SUPABASE_URL}/rest/v1/${XC_TABLE}?user_id=eq.${encodeURIComponent(requestUser)}&order=created_at.asc,id.asc`;
+      const headers = { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${accessToken}` };
+      let res = await fetch(`${base}&select=*,strategies(name)`, { headers });
+
+      if (!res.ok && res.status !== 401 && res.status !== 404) {
+        res = await fetch(`${base}&select=*`, { headers });
+      }
+
+      if (!res.ok || requestUser !== userId) return;
+
+      const rows = await res.json();
+      const next = (Array.isArray(rows) ? rows : []).map(normalizeChecklist).filter(Boolean);
+      fetchedAt = Date.now();
+      serverChecked = true;
+
+      if (JSON.stringify(next) !== JSON.stringify(checklists)) {
+        checklists = next;
+        writeJson(storageKey('cache'), { at: Date.now(), checklists: next });
+      }
+    })()
+      .catch(err => console.warn('[Execution Checklist] Refresh failed:', err))
+      .finally(() => {
+        fetching = null;
+        render();
+      });
+
+    return fetching;
+  }
+
+  // ── rendering ────────────────────────────────────────────────────────
+  function setFoot(ev, hasChecked) {
+    const foot = $('xpFoot');
+
+    if (!ev) {
+      foot.hidden = true;
+      return;
+    }
+
+    const labels = { waiting: 'Waiting', valid: 'Valid setup', disqualified: 'Disqualified' };
+    foot.hidden = false;
+    $('xpFootStatus').className = `xp-foot-status is-${ev.status}`;
+    $('xpFootLabel').textContent = labels[ev.status];
+    $('xpFootPct').textContent = `${ev.percent}%`;
+    $('xpReset').disabled = !hasChecked;
+  }
+
+  function render() {
+    const main = $('xpMain');
+    const picker = $('xpPicker');
+    const select = $('xpSelect');
+
+    if (!userId) {
+      picker.hidden = true;
+      setFoot(null);
+      main.innerHTML = `
+        <div class="xp-empty">
+          <div class="xp-empty-title">You're signed out</div>
+          <div>Sign in to Tradeprint to use your execution checklist.</div>
+          <a class="btn-primary" href="/app" target="_blank" rel="noopener">Sign in</a>
+        </div>`;
+      return;
+    }
+
+    const state = readState();
+    const active = activeChecklist(state);
+
+    const optionsHtml = checklists.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+    if (optionsHtml !== lastOptionsSig) {
+      select.innerHTML = optionsHtml;
+      lastOptionsSig = optionsHtml;
+    }
+    if (active && select.value !== active.id) select.value = active.id;
+    select._sync?.();
+    picker.hidden = !checklists.length;
+
+    if (!active) {
+      lastStatus = { id: null, status: null };
+      setFoot(null);
+      if (fetching) {
+        main.innerHTML = '<div class="xp-empty">Loading your checklist...</div>';
+      } else if (!serverChecked) {
+        main.innerHTML = `
+          <div class="xp-empty">
+            <div class="xp-empty-title">Checklist not loaded</div>
+            <div>Open Tradeprint in this browser to load your checklists here.</div>
+            <button class="btn-primary" type="button" data-xp-action="manage">Open Tradeprint</button>
+          </div>`;
+      } else {
+        main.innerHTML = `
+          <div class="xp-empty">
+            <div class="xp-empty-title">No checklists yet</div>
+            <div>Create one in Tradeprint under Strategies, then pick it here.</div>
+            <button class="btn-primary" type="button" data-xp-action="manage">Open Tradeprint</button>
+          </div>`;
+      }
+      return;
+    }
+
+    const focused = document.activeElement;
+    const focusCond = main.contains(focused) ? focused.closest('[data-xc-cond]')?.dataset.xcCond : null;
+    const checked = getChecked(state, active.id);
+    const { ev, html } = bodyHtml(active, checked);
+
+    main.innerHTML = html;
+
+    if (focusCond) {
+      Array.from(main.querySelectorAll('[data-xc-cond]')).find(el => el.dataset.xcCond === focusCond)?.focus();
+    }
+
+    if (lastStatus.id === active.id && lastStatus.status && lastStatus.status !== ev.status) {
+      main.querySelector('.xc-status')?.classList.add('is-changed');
+    }
+
+    lastStatus = { id: active.id, status: ev.status };
+    setFoot(ev, ev.checkedCount > 0);
+  }
+
+  // ── actions ──────────────────────────────────────────────────────────
+  function toggleCondition(condId) {
+    const active = activeChecklist(readState());
+    if (!active || !active.conditions.some(c => c.id === condId)) return;
+
+    updateState(state => {
+      const checked = getChecked(state, active.id);
+      if (checked.has(condId)) checked.delete(condId);
+      else checked.add(condId);
+
+      const valid = new Set(active.conditions.map(c => c.id));
+      state.progress[active.id] = { checked: Array.from(checked).filter(id => valid.has(id)), at: Date.now() };
+      state.activeId = active.id;
+    });
+
+    render();
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $('xpToast').classList.remove('show');
+    undo = null;
+  }
+
+  function resetActive() {
+    const state = readState();
+    const active = activeChecklist(state);
+    if (!active) return;
+
+    const previous = Array.from(getChecked(state, active.id));
+    if (!previous.length) return;
+
+    updateState(next => {
+      delete next.progress[active.id];
+      next.activeId = active.id;
+    });
+
+    render();
+
+    undo = { id: active.id, checked: previous };
+    $('xpToast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+  }
+
+  function undoReset() {
+    if (!undo || !checklists.some(c => c.id === undo.id)) {
+      hideToast();
+      return;
+    }
+
+    const { id, checked } = undo;
+    updateState(next => { next.progress[id] = { checked, at: Date.now() }; });
+    hideToast();
+    render();
+  }
+
+  function openManager() {
+    const opener = window.opener;
+
+    try {
+      if (opener && !opener.closed && typeof opener.xcOpenManager === 'function') {
+        opener.xcOpenManager();
+        opener.focus();
+        return;
+      }
+    } catch (err) {}
+
+    window.open(location.protocol === 'file:' ? '../dashboard/index.html' : '/dashboard', '_blank', 'noopener');
+  }
+
+  function applyTheme() {
+    let light = false;
+    try { light = localStorage.getItem('tp_theme') === 'light'; } catch (err) {}
+    document.body.classList.toggle('light', light);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f7f8fa' : '#0c0e14');
+  }
+
+  function init() {
+    userId = readUserId();
+    checklists = userId ? (readCache() || []) : [];
+    fetchedAt = 0;
+    serverChecked = false;
+    lastOptionsSig = '';
+    hideToast();
+    if (userId) refreshFromServer(true);
+    render();
+  }
+
+  // ── wiring ───────────────────────────────────────────────────────────
+  enhanceSelect($('xpSelect'));
+
+  $('xpSelect').addEventListener('change', (event) => {
+    const id = event.target.value;
+    if (!checklists.some(c => c.id === id)) return;
+    updateState(state => { state.activeId = id; });
+    render();
+  });
+
+  $('xpMain').addEventListener('click', (event) => {
+    const cond = event.target.closest('[data-xc-cond]');
+    if (cond) {
+      toggleCondition(cond.dataset.xcCond);
+      return;
+    }
+
+    if (event.target.closest('[data-xp-action="manage"]')) openManager();
+  });
+
+  $('xpReset').addEventListener('click', resetActive);
+  $('xpUndo').addEventListener('click', undoReset);
+  $('xpManage').addEventListener('click', openManager);
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.tp-select')) closeSelects();
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeSelects();
+  });
+
+  // Live sync with the dashboard (and any other Tradeprint tab).
+  window.addEventListener('storage', (event) => {
+    if (event.key === null) {
+      applyTheme();
+      init();
+      return;
+    }
+
+    if (event.key === 'tp_theme') {
+      applyTheme();
+      return;
+    }
+
+    if (event.key === 'tp_user') {
+      init();
+      return;
+    }
+
+    if (!userId) return;
+
+    if (event.key === storageKey('state')) {
+      render();
+      return;
+    }
+
+    if (event.key === storageKey('cache')) {
+      checklists = readCache() || [];
+      render();
+      return;
+    }
+
+    if ((event.key === 'tp_session' || event.key === 'tp_token') && !checklists.length) {
+      refreshFromServer(true);
+    }
+  });
+
+  window.addEventListener('focus', () => refreshFromServer(false));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshFromServer(false);
+  });
+
+  applyTheme();
+  init();
+})();
+  </script>
+</body>
+</html>
