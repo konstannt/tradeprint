@@ -2985,6 +2985,138 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 #logTradeModal .direction-btn.long.active { color: var(--success); border-color: var(--pos-line); background: var(--pos-soft); }
 #logTradeModal .direction-btn.short.active { color: var(--danger); border-color: var(--neg-line); background: var(--neg-soft); }
 
+/* =====================================================================
+   LOG TRADE · several accounts
+   With one account selected none of this is visible and the form looks and
+   works as before. #logTradeModal.multi-account swaps the P&L box, Result and
+   the advanced boxes for their per-account versions.
+   ===================================================================== */
+.trade-account-picker { position: relative; width: 100%; }
+.trade-account-picker .account-picker-btn { padding-left: 12px; background: var(--inset); font-weight: 400; font-size: var(--fs-base); }
+.trade-account-picker .account-picker-btn::before { display: none; }
+.trade-account-picker .account-menu { left: 0; right: 0; width: 100%; z-index: 2; }
+.trade-account-picker.open .account-menu { display: block; animation: tpMenuIn 120ms var(--ease) both; }
+.trade-account-picker.open .account-picker-btn { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.trade-account-picker.open .account-picker-btn::after { transform: translateY(-25%) rotate(-135deg); }
+.trade-account-actions { display: flex; justify-content: space-between; gap: 12px; padding: 5px 9px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.trade-account-actions button { padding: 2px 0; border: none; background: none; color: var(--accent-text); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.trade-account-actions button:hover { text-decoration: underline; }
+.trade-account-actions button:disabled { color: var(--text-3); text-decoration: none; cursor: default; }
+.trade-account-note { margin-top: 7px; color: var(--warn); font-size: var(--fs-sm); line-height: 1.5; }
+.trade-account-note:empty { display: none; }
+
+.trade-multi-btn, .trade-multi-result { display: none; }
+
+.trade-multi-btn {
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--inset);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-base);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.trade-multi-btn:hover { border-color: var(--line-strong); }
+.trade-multi-btn::after { content: ''; width: 7px; height: 7px; flex-shrink: 0; border-right: 1.6px solid var(--text2); border-bottom: 1.6px solid var(--text2); transform: rotate(-45deg); }
+.trade-multi-btn.is-missing { border-color: var(--neg-line); }
+.trade-multi-btn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trade-multi-btn small { flex-shrink: 0; color: var(--text2); font-size: var(--fs-sm); }
+.trade-multi-btn .is-empty { color: var(--text-3); }
+.trade-multi-btn .green, .account-pnl-total .green { color: var(--success); }
+.trade-multi-btn .red, .account-pnl-total .red { color: var(--danger); }
+.trade-multi-result { min-height: 38px; align-items: center; padding: 0 12px; border-radius: var(--r-md); border: 1px dashed var(--line); color: var(--text2); font-size: var(--fs-base); }
+
+#logTradeModal.multi-account #tradePnl,
+#logTradeModal.multi-account #tradeResult,
+#logTradeModal.multi-account #tradeResult + .tp-select,
+#logTradeModal.multi-account .advanced-trade-panel > .form-field:not(.advanced-mistakes-field),
+#logTradeModal.multi-account .advanced-trade-panel > .advanced-partials-head,
+#logTradeModal.multi-account .advanced-trade-panel > .advanced-partials-list { display: none; }
+#logTradeModal.multi-account .trade-multi-btn, #logTradeModal.multi-account .trade-multi-result { display: flex; }
+
+/* The two windows that open above Log Trade, and the linked trade window */
+.modal.account-values-modal, .modal.linked-trade-modal { z-index: 112; }
+.account-values-modal .modal-box { max-width: 560px; }
+.account-values-modal .modal-box.is-wide { max-width: 680px; }
+.linked-trade-modal .modal-box { max-width: 520px; }
+.account-values-copy { margin: -4px 0 14px; color: var(--text2); font-size: var(--fs-md); line-height: 1.55; }
+
+.account-pnl-list { display: grid; }
+.account-pnl-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 150px 44px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+.account-pnl-row label { color: var(--text); font-size: var(--fs-base); font-weight: 500; overflow-wrap: anywhere; }
+.account-pnl-row input { width: 100%; min-height: 38px; padding: 8px 12px; text-align: right; font: inherit; font-size: var(--fs-base); font-variant-numeric: tabular-nums; color: var(--text); background: var(--inset); border: 1px solid var(--line); border-radius: var(--r-md); outline: none; }
+.account-pnl-row input:hover { border-color: var(--line-strong); }
+.account-pnl-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.account-pnl-row input.green { color: var(--success); }
+.account-pnl-row input.red { color: var(--danger); }
+.account-pnl-row input.is-invalid { border-color: var(--neg-line); }
+
+.account-be-btn { min-height: 38px; border: 1px solid var(--line); border-radius: var(--r-md); background: transparent; color: var(--text-3); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.account-be-btn:hover:not(:disabled) { color: var(--text); border-color: var(--line-strong); }
+.account-be-btn[aria-pressed="true"] { color: var(--text); background: var(--raised); border-color: var(--line-strong); }
+.account-be-btn:disabled { cursor: default; }
+
+.account-done-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: inline-grid; place-items: center; flex-shrink: 0; }
+.account-done-dot.is-done { border-color: var(--success); background: var(--success); }
+.account-done-dot.is-done::after { content: ''; width: 7px; height: 4px; margin-top: -2px; border-left: 1.8px solid #fff; border-bottom: 1.8px solid #fff; transform: rotate(-45deg); }
+
+.account-pnl-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 16px; color: var(--text2); font-size: var(--fs-md); }
+.account-pnl-total b { font-family: var(--font-num); font-size: 24px; font-weight: 600; line-height: 1.2; color: var(--text); }
+
+.account-adv-list { display: grid; gap: 10px; }
+.account-adv { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.account-adv-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px 14px; border: none; border-radius: var(--r-lg); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.account-adv-head:hover { background: var(--hover); }
+.account-adv-head strong { flex: 1; min-width: 0; font-size: var(--fs-base); font-weight: 600; overflow-wrap: anywhere; }
+.account-adv-head small { color: var(--text2); font-size: var(--fs-sm); white-space: nowrap; }
+.account-adv-head i { width: 7px; height: 7px; margin: 0 4px; border-right: 1.6px solid var(--text2); border-bottom: 1.6px solid var(--text2); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); }
+.account-adv.is-open .account-adv-head i { transform: rotate(45deg); }
+.account-adv-body { display: none; padding: 4px 14px 14px; }
+.account-adv.is-open .account-adv-body { display: block; }
+.account-adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.account-adv-grid .form-field { margin-bottom: 0; }
+.account-adv .advanced-partials-head { margin-top: 16px; }
+.account-adv .advanced-partials-head .advanced-trade-title { margin-bottom: 0; }
+
+/* Linked trade tags in lists, and the linked trade window */
+.linked-trade-btn { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0; border: none; background: none; color: var(--accent-text); font: inherit; font-size: inherit; text-align: left; cursor: pointer; }
+.linked-trade-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.linked-trade-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.linked-trade-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+.linked-trade-row strong { font-size: var(--fs-base); font-weight: 600; overflow-wrap: anywhere; }
+.linked-trade-row b { font-family: var(--font-num); font-size: 17px; font-weight: 600; text-align: right; }
+.linked-trade-row small { grid-column: 1 / -1; color: var(--text2); font-size: var(--fs-sm); line-height: 1.5; }
+.linked-delete-option { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--inset); color: var(--text); font-size: var(--fs-base); cursor: pointer; }
+.linked-delete-option:hover { border-color: var(--line-strong); }
+.linked-delete-option:has(input:checked) { border-color: var(--neg-line); background: var(--neg-soft); }
+.linked-delete-option input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--danger); }
+.linked-delete-option span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.linked-delete-option b { font-family: var(--font-num); font-weight: 600; }
+.linked-delete-option.is-all { margin-top: 14px; }
+.linked-trade-modal .danger-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+@media (max-width: 768px) {
+  .trade-multi-btn, .trade-multi-result { min-height: 44px; font-size: 16px; }
+  .trade-multi-btn .is-empty { font-size: var(--fs-md); white-space: normal; }
+  .account-pnl-row input { font-size: 16px; min-height: 44px; }
+  .account-be-btn { min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .account-pnl-row { grid-template-columns: 18px minmax(0, 1fr) 118px 42px; gap: 8px; }
+  .account-adv-grid { grid-template-columns: 1fr; }
+}
+    
 /* Confluence checklist */
 .confluence-editor #confluenceChecklist { background: var(--inset); border: 1px solid var(--line-soft); border-radius: var(--r-md); padding: 4px; max-height: 240px; overflow-y: auto; }
 .confluence-editor #confluenceChecklist:empty { display: none; }
@@ -5956,10 +6088,12 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
         <input type="date" id="tradeDate" style="width:100%;padding:10px 14px;font-size:14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;"/>
       </div>
       <div class="form-field">
-  <label>Account*</label>
-  <select id="tradeAccount" style="width:100%;padding:10px 14px;font-size:14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;">
-    <option value="">Select an account...</option>
-  </select>
+    <label>Account*</label>
+  <div class="trade-account-picker" id="tradeAccountPicker">
+    <button class="account-picker-btn" id="tradeAccountBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleTradeAccountPicker(event)">Select an account...</button>
+    <div class="account-menu" id="tradeAccountMenu" role="group" aria-label="Accounts for this trade" onclick="event.stopPropagation()"></div>
+  </div>
+  <div class="trade-account-note" id="tradeAccountNote" aria-live="polite"></div>
 </div>
       <div class="form-field">
   <label>Strategy*</label>
@@ -6011,10 +6145,12 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
             <option value="loss">Loss</option>
             <option value="breakeven">Breakeven</option>
           </select>
+                    <div class="trade-multi-result" id="tradeResultMulti" title="Worked out from the P&amp;L of each account"></div>
         </div>
         <div class="form-field">
           <label>PNL ($)</label>
           <input type="number" id="tradePnl" placeholder="e.g. 540" step="0.01"/>
+                    <button class="trade-multi-btn" id="tradePnlMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('pnl')"></button>
         </div>
       </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
@@ -6079,6 +6215,7 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
               </div>
         <aside class="advanced-trade-panel" id="advancedTradePanel" aria-hidden="true">
           <div class="advanced-trade-title">Advanced Details</div>
+                    <button class="trade-multi-btn" id="advancedMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('advanced')"></button>
 
           <div class="form-field">
             <label>Entry Price</label>
@@ -6133,6 +6270,42 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
     </div>
   </div>
 
+<!-- LOG TRADE: P&L PER ACCOUNT / ADVANCED DETAILS PER ACCOUNT -->
+<div class="modal account-values-modal" id="accountValuesModal" onclick="handleAccountValuesBackdrop(event)">
+  <div class="modal-box" id="accountValuesBox" role="dialog" aria-modal="true" aria-labelledby="accountValuesTitle" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="accountValuesTitle"></div>
+      <button class="modal-close" type="button" onclick="closeAccountValues()" aria-label="Close without saving these values">×</button>
+    </div>
+    <div id="accountValuesBody"></div>
+    <div class="modal-footer log-trade-footer">
+      <div class="modal-msg" id="accountValuesMsg" aria-live="polite"></div>
+      <div class="log-trade-actions">
+        <button class="btn-secondary" type="button" onclick="closeAccountValues()">Cancel</button>
+        <button class="btn-primary" type="button" onclick="saveAccountValues()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LINKED TRADE: accounts and delete choices -->
+<div class="modal linked-trade-modal" id="linkedTradeModal" onclick="if (event.target === this) closeLinkedTradeModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="linkedTradeTitle" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="linkedTradeTitle"></div>
+        <div class="trade-recap-subtitle" id="linkedTradeSubtitle"></div>
+      </div>
+      <button class="modal-close" type="button" onclick="closeLinkedTradeModal()" aria-label="Close">×</button>
+    </div>
+    <div id="linkedTradeBody"></div>
+    <div class="modal-footer log-trade-footer">
+      <div class="modal-msg" id="linkedTradeMsg" aria-live="polite"></div>
+      <div class="log-trade-actions" id="linkedTradeActions"></div>
+    </div>
+  </div>
+</div>
+  
 <!-- INSERT TRADE MODAL -->
 <div class="modal" id="insertTradeModal" onclick="handleInsertTradeModalClick(event)">
   <div class="modal-box insert-trade-modal-box" onclick="event.stopPropagation()">
@@ -7399,6 +7572,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <div><dt>R-multiple</dt><dd>P&amp;L divided by Risk Amount when it is logged. Otherwise the R:R field, counted as negative on a loss. Trades with neither are left out.</dd></div>
         <div><dt>Drawdown</dt><dd>The largest drop from a peak in cumulative P&amp;L, measured trade by trade from $0 at the start of the period shown.</dd></div>
         <div><dt>Streaks</dt><dd>Consecutive wins or losses in date and time order. Breakevens neither extend nor end a streak.</dd></div>
+                <div><dt>Trades in several accounts</dt><dd>A trade logged in several accounts counts as one trade, with the P&amp;L of every account in view added up. If the accounts ended differently, the combined P&amp;L decides whether it was a win, a loss or breakeven. Choose a single account to see only its own results.</dd></div>
         <div><dt>Sample size</dt><dd>Categories need 5 trades to be ranked and are marked as small samples below 20. An insight needs at least 10 trades, unless it says otherwise, and a gap larger than the normal swing in your results.</dd></div>
         <div><dt>Cause and effect</dt><dd>These are patterns in what you logged. They show what happened alongside your results, not what caused them.</dd></div>
       </dl>
@@ -7667,14 +7841,29 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   function compareText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
+    // Accounts that share a linked trade on a date are traded together, so they
+  // are one trading day. Every other account has its own day.
+  function tradingDayIds(rows) {
+    const joined = new Map();
+    const root = id => { while (joined.has(id)) id = joined.get(id); return id; };
+    const idsOf = row => getTradeExecutions(row.t).map(t => `${t.account_id || ''}|${row.key}`);
+    rows.forEach(row => {
+      if (!row.key) return;
+      const [first, ...rest] = idsOf(row);
+      rest.forEach(id => { if (root(id) !== root(first)) joined.set(root(id), root(first)); });
+    });
+    return row => root(idsOf(row)[0]);
+  }
+
   // Order inside each account's day, worked out before any filter is applied
   // so that filtering to one strategy never renumbers a day. A day with a
   // missing Time of Trade has no reliable order and is left out.
   function linkDays(rows) {
     const days = new Map();
+    const dayIdOf = tradingDayIds(rows);
     rows.forEach(row => {
       if (!row.key) return;
-      const id = `${row.accountId}|${row.key}`;
+      const id = dayIdOf(row);
       if (!days.has(id)) days.set(id, []);
       days.get(id).push(row);
     });
@@ -7804,10 +7993,27 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   const dimById = id => DIMS.find(d => d.id === id) || DIMS[0];
 
+    // One row per account. A linked trade becomes a row for each account in it,
+  // with that account's own P&L, outcome and R.
+  function accountRows(rows) {
+    return rows.flatMap(row => {
+      const executions = getTradeExecutions(row.t);
+      if (executions.length < 2) return [row];
+      return executions.map(t => ({
+        ...row,
+        t,
+        pnl: getTradeNetPnl(t),
+        outcome: OUTCOMES.includes(t.result) ? t.result : '',
+        r: realizedR(t),
+        accountId: t.account_id || ''
+      }));
+    });
+  }
+
   function groupRows(rows, dim) {
     const map = new Map();
     let missing = 0;
-    rows.forEach(row => {
+    (dim.id === 'account' ? accountRows(rows) : rows).forEach(row => {
       const hit = dim.get(row);
       if (!hit) { missing += 1; return; }
       if (!map.has(hit.key)) map.set(hit.key, { ...hit, rows: [] });
@@ -7992,10 +8198,10 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   const drills = new Map();
   let drillCount = 0;
 
-  function drill(title, rows, filter) {
+    function drill(title, rows, filter, accountId) {
     drillCount += 1;
     const key = `d${drillCount}`;
-    drills.set(key, { title, ids: rows.map(row => row.id), filter: filter || null });
+    drills.set(key, { title, ids: rows.map(row => row.id), filter: filter || null, accountId: accountId || null });
     return key;
   }
 
@@ -8692,7 +8898,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     return `<table class="tpa-table">
       <thead><tr>${head('name', options.first)}${Object.keys(columns).map(col => head(col, columns[col].label)).join('')}</tr></thead>
       <tbody>${sorted.map(g => `
-        <tr class="${g.m.n < MIN_RANKED ? 'is-thin' : ''}" data-tpa-drill="${drill(options.title ? options.title(g) : g.name || g.label, g.rows, options.filter ? options.filter(g) : null)}">
+                <tr class="${g.m.n < MIN_RANKED ? 'is-thin' : ''}" data-tpa-drill="${drill(options.title ? options.title(g) : g.name || g.label, g.rows, options.filter ? options.filter(g) : null, id === 'dim-account' ? g.key : null)}">
           <td><button type="button" class="tpa-name">${esc(g.label)}</button>${sampleTag(g.m.n)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</td>
           ${Object.keys(columns).map(col => `<td data-label="${columns[col].label}">${columns[col].html(g, max)}</td>`).join('')}
         </tr>`).join('')}</tbody>
@@ -8701,7 +8907,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   // ── edge: performance breakdown ──────────────────────────────────
   function renderExplorer() {
-    const accounts = new Set(view.rows.map(row => row.accountId)).size;
+        const accounts = new Set(accountRows(view.rows).map(row => row.accountId)).size;
     const dims = DIMS.filter(d => d.id !== 'account' || accounts > 1);
     if (!dims.some(d => d.id === state.dim)) state.dim = 'strategy';
     const dim = dimById(state.dim);
@@ -8993,7 +9199,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       return { label, title: `Days with ${label}${label.includes('trade') ? '' : ' trades'}`, rows: list.flatMap(day => day.rows), n: list.length, noun: 'day', value: list.length ? total / list.length : null, tip: `${count(list.length, 'day')}, ${green} profitable, ${money(total)} in total.` };
     });
     const trades = days.reduce((sum, day) => sum + day.rows.length, 0);
-    host.innerHTML = columnsHtml(items) + `<div class="tpa-note tpa-foot">You average ${(trades / days.length).toFixed(1)} trades on a trading day, and ${most} at the most. Each account counts as its own day.</div>`;
+        host.innerHTML = columnsHtml(items) + `<div class="tpa-note tpa-foot">You average ${(trades / days.length).toFixed(1)} trades on a trading day, and ${most} at the most. Each account counts as its own day, and accounts that share a trade count as one.</div>`;
   }
 
   function renderAfter() {
@@ -9499,7 +9705,8 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   function renderDrawer() {
     const { item, sort, limit } = drawerState;
     const ids = new Set(item.ids);
-    const rows = getBase().rows.filter(row => ids.has(row.id)); // already in date and time order
+        const found = getBase().rows.filter(row => ids.has(row.id)); // already in date and time order
+    const rows = item.accountId ? accountRows(found).filter(row => row.accountId === item.accountId) : found;
     const m = measure(rows);
     const sorted = [...rows];
     if (sort === 'new') sorted.reverse();
@@ -9519,7 +9726,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     $('tpaDrawerList').innerHTML = sorted.slice(0, limit).map(row => {
       const meta = [row.strategy, formatTradeDirection(row.direction)].filter(v => v && v !== 'Unknown').join(', ');
       const right = [row.r === null ? '' : rText(row.r), OUTCOME_LABELS[row.outcome]].filter(Boolean).join(', ');
-      const tags = [row.grade ? `Grade ${row.grade}` : '', row.rules === 'no' ? 'Rules broken' : ''].filter(Boolean).map(text => `<span class="tpa-tag">${esc(text)}</span>`)
+            const tags = [getTradeExecutions(row.t).length > 1 ? `${row.t.executions.length} accounts` : '', row.grade ? `Grade ${row.grade}` : '', row.rules === 'no' ? 'Rules broken' : ''].filter(Boolean).map(text => `<span class="tpa-tag">${esc(text)}</span>`)
         .concat(row.mistakes.map(text => `<span class="tpa-tag weakness">${esc(text)}</span>`)).join('');
       return `<button type="button" class="tpa-trade" data-drawer="trade" data-id="${esc(row.id)}" title="Open this trade">
         <strong>${esc(row.asset || 'Trade')}${meta ? `, ${esc(meta)}` : ''}</strong><b class="${toneOf(row.pnl)}">${money(row.pnl)}</b>
@@ -9582,7 +9789,8 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const dated = view.rows.filter(row => row.key);
     const span = range ? range.label : dated.length ? formatDateRangeLabel(parseLocalDateKey(dated[0].key), parseLocalDateKey(dated[dated.length - 1].key)) : '';
     const parts = [`<span><b>${count(m.n, 'closed trade')}</b></span>`, `<span>${esc(span)}</span>`, `<span>${esc(getAccountPickerLabel())}</span>`];
-    if (prev) parts.push(`<span>Compared with ${esc(range.prev.label)} (${count(before.length, 'trade')})</span>`);
+        const executions = view.rows.reduce((sum, row) => sum + getTradeExecutions(row.t).length, 0);
+    if (executions > m.n) parts.push(`<span>${count(executions, 'execution')} across accounts</span>`);
     if (m.n < SMALL_SAMPLE) parts.push('<span class="tpa-caution">Few trades in view, so treat these figures as provisional</span>');
     if (undated) parts.push(`<span>${count(undated, 'trade')} without a date, counted in totals but not plotted</span>`);
     if (data.skipped) parts.push(`<span>${count(data.skipped, 'trade')} without a result or P&amp;L left out</span>`);
@@ -12696,9 +12904,266 @@ function getAccountFilterParam() {
   return `&account_id=in.(${activeAccountIds.join(',')})`;
 }
 
+// ─── LINKED TRADES (one trade, several accounts) ─────────────
+// public.trades keeps one row per account. Rows that share a trade_group_id
+// are the same trade. allLoadedTrades always holds those account rows as
+// saved. Everything that shows or counts trades goes through
+// mergeLinkedTrades(), so a linked trade is one trade with the combined P&L
+// of the accounts being viewed. With a single account selected there is only
+// one row per trade, and it passes through untouched.
+
+// The account rows behind a trade: itself, or each row of a combined trade.
+function getTradeExecutions(t) {
+  if (Array.isArray(t?.executions)) return t.executions;
+  return t ? [t] : [];
+}
+
+function getAccountOrderIndex(accountId) {
+  const index = allAccounts.findIndex(a => a.id === accountId);
+  return index < 0 ? 9999 : index;
+}
+
+// One trade from several account rows. Shared details are the same on every
+// row. Money is added up. Prices and percentages are kept only when every
+// account has the same value, because an average would be made up.
+//
+// Outcome: when every account ended the same way, that is the outcome. When
+// accounts disagree, the combined P&L decides: above 0 is a win, below 0 is
+// a loss, exactly 0 is breakeven.
+function combineTradeExecutions(rows) {
+  const byAge = [...rows].sort((a, b) =>
+    String(a.created_at || '').localeCompare(String(b.created_at || '')) || String(a.id).localeCompare(String(b.id)));
+  const executions = [...rows].sort((a, b) => getAccountOrderIndex(a.account_id) - getAccountOrderIndex(b.account_id) || String(a.id).localeCompare(String(b.id)));
+
+  const hasValue = v => v !== null && v !== undefined && v !== '';
+  const same = key => rows.every(r => JSON.stringify(r[key] ?? null) === JSON.stringify(rows[0][key] ?? null)) ? rows[0][key] : null;
+  const total = key => rows.every(r => Number.isFinite(parseFloat(r[key])))
+    ? Math.round(rows.reduce((sum, r) => sum + parseFloat(r[key]), 0) * 100) / 100
+    : null;
+
+  const pnl = rows.some(r => hasValue(r.pnl))
+    ? Math.round(rows.reduce((sum, r) => sum + (parseFloat(r.pnl) || 0), 0) * 100) / 100
+    : null;
+
+  return {
+    ...byAge[0],
+    account_id: null,
+    broker_accounts: { name: `${rows.length} accounts` },
+    pnl,
+    result: same('result') || (pnl > 0 ? 'win' : pnl < 0 ? 'loss' : 'breakeven'),
+    entry_price: same('entry_price'),
+    exit_price: same('exit_price'),
+    percent_gain_loss: same('percent_gain_loss'),
+    partials: same('partials') || [],
+    position_size: total('position_size'),
+    risk_amount: total('risk_amount'),
+    executions
+  };
+}
+
+function mergeLinkedTrades(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const groups = new Map();
+
+  list.forEach(t => {
+    if (!t?.trade_group_id) return;
+    if (!groups.has(t.trade_group_id)) groups.set(t.trade_group_id, []);
+    groups.get(t.trade_group_id).push(t);
+  });
+
+  if (![...groups.values()].some(group => group.length > 1)) return list;
+
+  const done = new Set();
+  return list.reduce((out, t) => {
+    const group = t?.trade_group_id ? groups.get(t.trade_group_id) : null;
+    if (!group || group.length < 2) {
+      out.push(t);
+    } else if (!done.has(t.trade_group_id)) {
+      done.add(t.trade_group_id);
+      out.push(combineTradeExecutions(group));
+    }
+    return out;
+  }, []);
+}
+
+// Every account row of the trade this id belongs to, whichever accounts are
+// being viewed. A trade in one account returns just itself.
+function getLinkedTradeRows(tradeId) {
+  const loaded = Array.isArray(allLoadedTrades) ? allLoadedTrades : [];
+  const row = loaded.find(t => t.id === tradeId) || null;
+  if (!row) return getTradeExecutions(findCachedTradeById(tradeId));
+  return row.trade_group_id ? loaded.filter(t => t.trade_group_id === row.trade_group_id) : [row];
+}
+
+function getTradeAccountNames(t) {
+  return getTradeExecutions(t).map(x => x.broker_accounts?.name || (x.account_id ? getAccountName(x.account_id) : '')).filter(Boolean);
+}
+
+const LINKED_TRADE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+
+// Button that opens the list of accounts. Empty for a trade in one account.
+function renderLinkedTradeButton(t, label = '') {
+  if (!t?.trade_group_id) return '';
+  const total = getLinkedTradeRows(t.id).length;
+  if (total < 2) return '';
+  const text = label || (Array.isArray(t.executions) ? 'View accounts' : `Linked to ${total - 1} other account${total === 2 ? '' : 's'}`);
+  return `<button class="linked-trade-btn" type="button" title="See this trade in each account" onclick="event.stopPropagation(); openLinkedTradeModal('${t.id}')">${LINKED_TRADE_ICON}${escapeHtml(text)}</button>`;
+}
+
+// Account column on the Trades tab.
+function renderTradeAccountCell(t) {
+  const name = t.broker_accounts?.name || (t.account_id ? getAccountName(t.account_id) : '');
+  if (!name) return '<span class="trade-cell-empty">—</span>';
+  return renderLinkedTradeButton(t, name) || escapeHtml(name);
+}
+
+// ── Linked trade window: accounts, and what to delete ─────────
+let linkedTradeView = { id: null, opener: null, busy: false };
+
+function openLinkedTradeModal(tradeId, mode = 'view') {
+  const rows = getLinkedTradeRows(tradeId);
+  if (!rows.length) return;
+
+  const trade = combineTradeExecutions(rows);
+  const accounts = trade.executions;
+  const pnlOf = t => parseFloat(t.pnl) || 0;
+  const color = pnl => pnl > 0 ? 'var(--success)' : pnl < 0 ? 'var(--danger)' : 'var(--text)';
+  const nameOf = t => t.broker_accounts?.name || getAccountName(t.account_id);
+  const deleting = mode === 'delete';
+  const modal = document.getElementById('linkedTradeModal');
+
+  linkedTradeView = { id: tradeId, opener: document.activeElement, busy: false };
+
+  document.getElementById('linkedTradeTitle').textContent = deleting ? 'Delete linked trade' : 'Accounts in this trade';
+  document.getElementById('linkedTradeSubtitle').textContent = [trade.strategies?.name, trade.asset, formatShareDateLabel(trade.date)].filter(Boolean).join(' · ');
+  document.getElementById('linkedTradeMsg').textContent = '';
+
+  if (deleting) {
+    // With one account being viewed, that account is the likely choice.
+    const viewed = isSingleAccountActive() ? accounts.find(t => t.account_id === activeAccountIds[0])?.id : null;
+    document.getElementById('linkedTradeBody').innerHTML = `
+      <div class="account-values-copy">This trade is logged in ${accounts.length} accounts. Choose what to delete.</div>
+      ${accounts.map(t => `<label class="linked-delete-option"><input type="radio" name="linkedDelete" value="${t.id}"${t.id === viewed ? ' checked' : ''} onchange="syncLinkedDeleteButton()"/><span>Only from ${escapeHtml(nameOf(t))}</span><b style="color:${color(pnlOf(t))}">${formatPnl(pnlOf(t))}</b></label>`).join('')}
+      <label class="linked-delete-option is-all"><input type="radio" name="linkedDelete" value="all" onchange="syncLinkedDeleteButton()"/><span>The whole trade, from ${accounts.length === 2 ? 'both' : `all ${accounts.length}`} accounts</span><b style="color:${color(pnlOf(trade))}">${formatPnl(pnlOf(trade))}</b></label>`;
+    document.getElementById('linkedTradeActions').innerHTML = `
+      <button class="btn-secondary" type="button" onclick="closeLinkedTradeModal()">Cancel</button>
+      <button class="danger-btn" id="linkedDeleteBtn" type="button" onclick="deleteLinkedTrade()"></button>`;
+    syncLinkedDeleteButton();
+  } else {
+    const money = v => `$${formatRecapNumber(v, 2, 2)}`;
+    const details = t => [
+      t.result === 'breakeven' ? 'Breakeven' : t.result === 'win' ? 'Win' : t.result === 'loss' ? 'Loss' : '',
+      t.entry_price !== null && t.entry_price !== undefined ? `Entry ${formatRecapNumber(t.entry_price)}` : '',
+      t.exit_price !== null && t.exit_price !== undefined ? `Exit ${formatRecapNumber(t.exit_price)}` : '',
+      t.position_size !== null && t.position_size !== undefined ? `Size ${formatRecapNumber(t.position_size)}` : '',
+      t.risk_amount !== null && t.risk_amount !== undefined ? `Risk ${money(t.risk_amount)}` : '',
+      t.percent_gain_loss ? String(t.percent_gain_loss) : '',
+      parseTradePartials(t.partials).length ? `${parseTradePartials(t.partials).length} partial${parseTradePartials(t.partials).length === 1 ? '' : 's'}` : ''
+    ].filter(Boolean).join(' · ');
+    document.getElementById('linkedTradeBody').innerHTML = `
+      ${accounts.map(t => `<div class="linked-trade-row"><strong>${escapeHtml(nameOf(t))}</strong><b style="color:${color(pnlOf(t))}">${formatPnl(pnlOf(t))}</b><small>${escapeHtml(details(t))}</small></div>`).join('')}
+      <div class="account-pnl-total"><span>Combined P&amp;L</span><b style="color:${color(pnlOf(trade))}">${formatPnl(pnlOf(trade))}</b></div>`;
+    document.getElementById('linkedTradeActions').innerHTML = `
+      <button class="btn-secondary" type="button" onclick="closeLinkedTradeModal()">Close</button>
+      <button class="btn-primary" type="button" onclick="editLinkedTrade()">Edit Trade</button>`;
+  }
+
+  modal.classList.add('active');
+  modal.querySelector(deleting ? 'input:checked, input' : '.log-trade-actions .btn-secondary')?.focus();
+}
+
+function closeLinkedTradeModal() {
+  if (linkedTradeView.busy) return;
+  document.getElementById('linkedTradeModal')?.classList.remove('active');
+  if (linkedTradeView.opener?.isConnected) linkedTradeView.opener.focus();
+  linkedTradeView = { id: null, opener: null, busy: false };
+}
+
+function editLinkedTrade() {
+  const id = linkedTradeView.id;
+  closeLinkedTradeModal();
+  if (!id) return;
+
+  // From a day window, edit it the way that window does, so it refreshes after.
+  if (document.getElementById('dayModal')?.classList.contains('active')) {
+    logFromPage = false;
+    openEditTrade(id);
+  } else {
+    openEditTradeFromList(id);
+  }
+}
+
+function getLinkedDeleteChoice() {
+  return document.querySelector('#linkedTradeBody input[name="linkedDelete"]:checked')?.value || '';
+}
+
+function syncLinkedDeleteButton() {
+  const btn = document.getElementById('linkedDeleteBtn');
+  if (!btn) return;
+  const choice = getLinkedDeleteChoice();
+  const rows = getLinkedTradeRows(linkedTradeView.id);
+  const row = rows.find(t => t.id === choice);
+  btn.disabled = !choice;
+  btn.textContent = choice === 'all' ? `Delete from ${rows.length === 2 ? 'both' : `all ${rows.length}`} accounts`
+    : row ? `Delete from ${row.broker_accounts?.name || getAccountName(row.account_id)}`
+    : 'Choose what to delete';
+}
+
+// One request either way, so the database deletes everything chosen or nothing.
+async function deleteLinkedTrade() {
+  const choice = getLinkedDeleteChoice();
+  const rows = getLinkedTradeRows(linkedTradeView.id);
+  const row = rows.find(t => t.id === choice);
+  const groupId = rows[0]?.trade_group_id;
+  const btn = document.getElementById('linkedDeleteBtn');
+  const msg = document.getElementById('linkedTradeMsg');
+  if (linkedTradeView.busy || (!row && !(choice === 'all' && groupId))) return;
+
+  linkedTradeView.busy = true;
+  btn.disabled = true;
+  btn.textContent = 'Deleting...';
+  msg.textContent = '';
+
+  let ok = false;
+  try {
+    const target = row ? `id=eq.${row.id}` : `trade_group_id=eq.${groupId}`;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/trades?user_id=eq.${user.id}&${target}`, {
+      method: 'DELETE',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
+    });
+    ok = res.ok;
+  } catch (err) {
+    console.warn('Linked trade delete failed:', err);
+  }
+
+  linkedTradeView.busy = false;
+
+  if (!ok) {
+    msg.textContent = 'Could not delete. Nothing was removed. Try again.';
+    msg.className = 'modal-msg error';
+    syncLinkedDeleteButton();
+    return;
+  }
+
+  closeLinkedTradeModal();
+  invalidateCalendarCacheForDate(rows[0].date);
+
+  await Promise.all([
+    loadTrades().then(() => { pageLoaded.trades = true; }),
+    loadCalendarData(),
+    document.getElementById('dayModal')?.classList.contains('active') ? loadDayTrades() : Promise.resolve()
+  ]).catch(err => console.warn('Refresh after delete failed:', err));
+
+  if (document.getElementById('insertTradeModal')?.classList.contains('active')) {
+    populateInsertTradeFilters();
+    renderInsertTradeList();
+  }
+}
+
+// Trades in the selected accounts, linked trades combined into one.
 function getActiveAccountTrades() {
-  if (isAllAccountsActive()) return allLoadedTrades;
-  return allLoadedTrades.filter(t => activeAccountIds.includes(t.account_id));
+  if (isAllAccountsActive()) return mergeLinkedTrades(allLoadedTrades);
+  return mergeLinkedTrades(allLoadedTrades.filter(t => activeAccountIds.includes(t.account_id)));
 }
 
 function getAccountName(accountId) {
@@ -12769,20 +13234,727 @@ document.addEventListener('click', () => {
   document.querySelectorAll('.account-picker.open').forEach(el => el.classList.remove('open'));
 });
 
-function populateTradeAccountSelect() {
-  const select = document.getElementById('tradeAccount');
-  if (!select) return;
+// ─── LOG TRADE · ACCOUNTS ────────────────────────────────────
+// Which accounts a trade is logged in, and the values that belong to each one.
+// Values are kept by account id, so they can never move to another account by
+// position or name. Nothing here is saved until Save Trade.
+//
+// With one account selected, the normal P&L, Result and advanced inputs hold
+// its values (tradeAccountForm.shown). With several, each account has a draft.
+const ADVANCED_NUMBER_FIELDS = [
+  ['entry_price', 'Entry price', 'Entry Price', 'e.g. 6951.25'],
+  ['exit_price', 'Exit price', 'Exit Price', 'e.g. 7010.75'],
+  ['position_size', 'Size', 'Size', 'e.g. 5'],
+  ['risk_amount', 'Risk amount', 'Risk Amount ($)', 'e.g. 250']
+];
 
-  select.innerHTML = '<option value="">Select an account...</option>' +
-    allAccounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+let tradeAccountForm = createTradeAccountForm();
 
-  if (isSingleAccountActive()) {
-    select.value = activeAccountIds[0];
-  } else if (allAccounts[0]) {
-    select.value = allAccounts[0].id;
+function createTradeAccountForm() {
+  return {
+    selected: [],       // account keys, in the order accounts are listed
+    shown: null,        // account whose values are in the normal inputs
+    drafts: new Map(),  // account key -> { pnl, breakeven, advanced }
+    saved: new Map(),   // account key -> id of its trades row, when editing
+    names: new Map(),   // account key -> name, for rows without an account of their own
+    askPnl: false,      // a blank P&L is an error once several accounts were used
+    groupId: crypto.randomUUID ? crypto.randomUUID() : null
+  };
+}
+
+function createAccountDraft() {
+  return {
+    pnl: '',
+    result: 'win',
+    breakeven: false,
+    advanced: { entry_price: '', exit_price: '', position_size: '', risk_amount: '', percent_gain_loss: '', partials: [] }
+  };
+}
+
+function copyAccountDraft(draft) {
+  return JSON.parse(JSON.stringify(draft || createAccountDraft()));
+}
+
+function isMultiAccountTrade() {
+  return tradeAccountForm.selected.length > 1;
+}
+
+// An account key is the account id. A linked trade can also hold a row whose
+// account was deleted; that row is keyed by its own id.
+function getTradeFormAccountId(key) {
+  return String(key || '').startsWith('row:') ? null : key || null;
+}
+
+function getTradeFormAccountName(key) {
+  return getTradeFormAccountId(key) ? getAccountName(key) : tradeAccountForm.names.get(key) || 'No account';
+}
+
+function getTradeFormAccountKeys() {
+  const saved = [...tradeAccountForm.saved.keys()];
+  const orphans = saved.length > 1 ? saved.filter(key => !allAccounts.some(a => a.id === key)) : [];
+  return [...allAccounts.map(a => a.id), ...orphans];
+}
+
+function isDraftPnlEntered(draft) {
+  const raw = String(draft?.pnl ?? '').trim();
+  return raw !== '' && Number.isFinite(Number(raw));
+}
+
+function getDraftResult(draft) {
+  const pnl = Number(draft?.pnl) || 0;
+  if (draft?.breakeven || pnl === 0) return 'breakeven';
+  return pnl > 0 ? 'win' : 'loss';
+}
+
+function countDraftAdvanced(draft) {
+  const a = draft?.advanced || {};
+  const filled = ['entry_price', 'exit_price', 'position_size', 'risk_amount', 'percent_gain_loss'].filter(key => String(a[key] ?? '').trim() !== '').length;
+  return filled + (a.partials || []).filter(p => ['exit_price', 'size_closed', 'percent_closed'].some(key => String(p[key] ?? '').trim() !== '')).length;
+}
+
+function getTradeFormPnl() {
+  const entered = tradeAccountForm.selected.map(key => tradeAccountForm.drafts.get(key)).filter(isDraftPnlEntered);
+  return {
+    entered: entered.length,
+    total: Math.round(entered.reduce((sum, draft) => sum + Number(draft.pnl), 0) * 100) / 100
+  };
+}
+
+// The outcome the combined trade will show (same rule as combineTradeExecutions).
+function getTradeFormResult() {
+  const results = [...new Set(tradeAccountForm.selected.map(key => getDraftResult(tradeAccountForm.drafts.get(key))))];
+  if (results.length === 1) return results[0];
+  const { total } = getTradeFormPnl();
+  return total > 0 ? 'win' : total < 0 ? 'loss' : 'breakeven';
+}
+
+// ── the normal inputs <-> one account's draft ─────────────────
+function readShownAccountDraft() {
+  const draft = createAccountDraft();
+  const result = document.getElementById('tradeResult').value;
+  const raw = document.getElementById('tradePnl').value.trim();
+
+  if (raw !== '') {
+    let pnl = parseFloat(raw) || 0;
+    if (result === 'loss' && pnl > 0) pnl = -pnl;
+    if (result === 'win' && pnl < 0) pnl = Math.abs(pnl);
+    draft.pnl = String(pnl);
+  } else if (result === 'breakeven') {
+    draft.pnl = '0';
   }
 
+  draft.result = result;
+  draft.breakeven = result === 'breakeven';
+  draft.advanced = {
+    entry_price: document.getElementById('advancedEntryPrice').value,
+    exit_price: document.getElementById('advancedExitPrice').value,
+    position_size: document.getElementById('advancedPositionSize').value,
+    risk_amount: document.getElementById('advancedRiskAmount').value,
+    percent_gain_loss: document.getElementById('advancedPercentGainLoss').value,
+    partials: tradePartials.map(p => ({ ...p }))
+  };
+  return draft;
+}
+
+function showAccountDraft(draft) {
+  const entered = isDraftPnlEntered(draft);
+  document.getElementById('tradePnl').value = entered ? draft.pnl : '';
+  document.getElementById('tradeResult').value = entered ? getDraftResult(draft) : draft.result;
+  populateAdvancedTradeFields(draft.advanced);
   syncPrettySelects();
+}
+
+// ── choosing accounts ─────────────────────────────────────────
+function setTradeFormAccounts(keys) {
+  const form = tradeAccountForm;
+  const order = getTradeFormAccountKeys();
+  const next = order.filter(key => keys.includes(key));
+  const wasMulti = form.selected.length > 1;
+
+  // Keep what is typed in the normal inputs with the account it belongs to.
+  if (!wasMulti && form.shown) form.drafts.set(form.shown, readShownAccountDraft());
+
+  if (next.length === 1) {
+    const key = next[0];
+    if (wasMulti || form.drafts.has(key)) {
+      if (key !== form.shown) showAccountDraft(copyAccountDraft(form.drafts.get(key)));
+    } else if (form.shown && form.shown !== key) {
+      // One account unchecked, then another checked: the trade was moved, as
+      // with the old dropdown. The values go along and leave the first account.
+      form.drafts.delete(form.shown);
+    }
+    form.shown = key;
+  } else if (next.length > 1) {
+    next.forEach(key => { if (!form.drafts.has(key)) form.drafts.set(key, createAccountDraft()); });
+    form.shown = null;
+  } else if (wasMulti) {
+    showAccountDraft(createAccountDraft());
+    form.shown = null;
+  }
+
+  form.selected = next;
+  if (next.length > 1) form.askPnl = true;
+  renderTradeAccountPicker();
+  syncTradeAccountFields();
+  updateTradeRuleWarning();
+}
+
+function toggleTradeFormAccount(key) {
+  const selected = tradeAccountForm.selected;
+  setTradeFormAccounts(selected.includes(key) ? selected.filter(k => k !== key) : [...selected, key]);
+}
+
+function setAllTradeFormAccounts(selectAll) {
+  setTradeFormAccounts(selectAll ? getTradeFormAccountKeys() : []);
+}
+
+function toggleTradeAccountPicker(event) {
+  event.stopPropagation();
+  const open = !document.getElementById('tradeAccountPicker').classList.contains('open');
+  closePrettySelects();
+  closeAccountPickers();
+  setTradeAccountPickerOpen(open);
+}
+
+function setTradeAccountPickerOpen(open) {
+  document.getElementById('tradeAccountPicker')?.classList.toggle('open', open);
+  document.getElementById('tradeAccountBtn')?.setAttribute('aria-expanded', String(open));
+}
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('#tradeAccountPicker')) setTradeAccountPickerOpen(false);
+}, true);
+
+function renderTradeAccountPicker() {
+  const btn = document.getElementById('tradeAccountBtn');
+  const menu = document.getElementById('tradeAccountMenu');
+  if (!btn || !menu) return;
+
+  const { selected } = tradeAccountForm;
+  const keys = getTradeFormAccountKeys();
+  const focused = menu.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+
+  btn.textContent = !selected.length ? 'Select an account...'
+    : selected.length === 1 ? getTradeFormAccountName(selected[0])
+    : `${selected.length} accounts selected`;
+
+  menu.innerHTML = (keys.length > 1 ? `
+    <div class="trade-account-actions">
+      <button type="button" data-key="select-all" onclick="setAllTradeFormAccounts(true)"${selected.length === keys.length ? ' disabled' : ''}>Select All</button>
+      <button type="button" data-key="deselect-all" onclick="setAllTradeFormAccounts(false)"${selected.length ? '' : ' disabled'}>Deselect All</button>
+    </div>` : '') + keys.map(key => {
+      const checked = selected.includes(key);
+      return `
+      <button class="account-menu-item${checked ? ' active' : ''}" type="button" role="checkbox" aria-checked="${checked}" data-key="${escapeHtml(key)}" onclick="toggleTradeFormAccount(this.dataset.key)">
+        <span class="account-menu-name">${escapeHtml(getTradeFormAccountName(key))}</span>
+        <span class="account-check${checked ? ' checked' : ''}"></span>
+      </button>`;
+    }).join('');
+
+  if (focused) [...menu.querySelectorAll('[data-key]')].find(el => el.dataset.key === focused && !el.disabled)?.focus();
+}
+
+// Swaps the form between one account and several.
+function syncTradeAccountFields() {
+  const form = tradeAccountForm;
+  const multi = isMultiAccountTrade();
+  const total = form.selected.length;
+  document.getElementById('logTradeModal')?.classList.toggle('multi-account', multi);
+
+  const note = document.getElementById('tradeAccountNote');
+  if (note) {
+    const linked = form.saved.size > 1 || total > 1;
+    const removed = [...form.saved.keys()].filter(key => !form.selected.includes(key) && (form.saved.size > 1 || getTradeFormAccountId(key)));
+    note.textContent = linked && total && removed.length
+      ? `Updating will remove this trade from ${removed.map(getTradeFormAccountName).join(', ')}.`
+      : '';
+  }
+
+  if (!multi) return;
+
+  const { entered, total: sum } = getTradeFormPnl();
+  const pnlBtn = document.getElementById('tradePnlMultiBtn');
+  pnlBtn.classList.remove('is-missing');
+  pnlBtn.innerHTML = entered
+    ? `<span class="${sum > 0 ? 'green' : sum < 0 ? 'red' : ''}">${formatCombinedPnl(sum)}</span>${entered < total ? `<small>${entered} of ${total} entered</small>` : ''}`
+    : '<span class="is-empty">Enter P&amp;L per account</span>';
+
+  const names = { win: 'Win', loss: 'Loss', breakeven: 'Breakeven' };
+  document.getElementById('tradeResultMulti').textContent = entered === total ? names[getTradeFormResult()] : 'Set by P&L';
+
+  const filled = form.selected.filter(key => countDraftAdvanced(form.drafts.get(key))).length;
+  document.getElementById('advancedMultiBtn').innerHTML = `<span>Advanced Details per Account</span><small>${filled ? `${filled} of ${total} added` : 'Optional'}</small>`;
+}
+
+function formatCombinedPnl(value) {
+  const text = Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${value < 0 ? '-' : value > 0 ? '+' : ''}$${text}`;
+}
+
+// Called by the app whenever accounts load or change, and by every button that
+// opens a new trade. An open form keeps its selection; a closed one starts over
+// with the account the dropdown has always started on.
+function populateTradeAccountSelect() {
+  if (!document.getElementById('tradeAccountPicker')) return;
+
+  if (document.getElementById('logTradeModal')?.classList.contains('active')) {
+    setTradeFormAccounts(tradeAccountForm.selected);
+    return;
+  }
+
+  resetTradeAccountForm();
+  const start = isSingleAccountActive() ? activeAccountIds[0] : allAccounts[0]?.id;
+  if (start) setTradeFormAccounts([start]);
+}
+
+function resetTradeAccountForm() {
+  closeAccountValues();
+  setTradeAccountPickerOpen(false);
+  tradeAccountForm = createTradeAccountForm();
+  document.getElementById('tradePnl').value = '';
+  renderTradeAccountPicker();
+  syncTradeAccountFields();
+}
+
+// Fills the form from a saved trade: one account into the normal inputs,
+// several into their drafts. Returns false when the window was closed or
+// reopened while the accounts were loading.
+async function loadTradeAccountsForEdit(t) {
+  const opened = tradeAccountForm;
+  let rows = getTradeExecutions(t);
+
+  if (t.trade_group_id) {
+    // Read the accounts again, so a change made in another tab is not missed.
+    rows = getLinkedTradeRows(t.id);
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/trades?user_id=eq.${user.id}&trade_group_id=eq.${t.trade_group_id}&select=*,strategies(name),broker_accounts(name)`, {
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data) && data.length) rows = data;
+    } catch (err) {
+      console.warn('Using the accounts already loaded for this trade:', err);
+    }
+  }
+
+  if (tradeAccountForm !== opened) return false;
+
+  tradeAccountForm = createTradeAccountForm();
+  if (t.trade_group_id) tradeAccountForm.groupId = t.trade_group_id;
+
+  rows.forEach(row => {
+    const known = row.account_id && !tradeAccountForm.saved.has(row.account_id);
+    const key = known ? row.account_id : `row:${row.id}`;
+    const pnl = parseFloat(row.pnl);
+    const missing = !Number.isFinite(pnl) || (pnl === 0 && row.result && row.result !== 'breakeven');
+    const draft = createAccountDraft();
+
+    draft.pnl = missing ? '' : String(pnl);
+    draft.result = row.result || 'win';
+    draft.breakeven = row.result === 'breakeven';
+    Object.keys(draft.advanced).forEach(field => { if (field !== 'partials') draft.advanced[field] = String(row[field] ?? ''); });
+    draft.advanced.percent_gain_loss = formatAdvancedPercentForDisplay(row.percent_gain_loss ?? '');
+    draft.advanced.partials = parseTradePartials(row.partials).map(p => ({
+      exit_price: p.exit_price ?? '',
+      size_closed: p.size_closed ?? p.size ?? '',
+      percent_closed: formatAdvancedPercentForDisplay(p.percent_closed ?? '')
+    }));
+
+    tradeAccountForm.drafts.set(key, draft);
+    tradeAccountForm.saved.set(key, row.id);
+    if (!known) tradeAccountForm.names.set(key, row.broker_accounts?.name || 'No account');
+  });
+
+  const keys = [...tradeAccountForm.saved.keys()];
+
+  if (keys.length > 1) {
+    tradeAccountForm.selected = getTradeFormAccountKeys().filter(key => keys.includes(key));
+    tradeAccountForm.askPnl = true;
+  } else {
+    // One account: the normal inputs were already filled by openEditTrade().
+    // A trade whose account was deleted starts with none selected, as before.
+    const key = getTradeFormAccountId(keys[0]);
+    tradeAccountForm.selected = key ? [key] : [];
+    tradeAccountForm.shown = key;
+    tradeAccountForm.drafts.clear();
+  }
+
+  renderTradeAccountPicker();
+  syncTradeAccountFields();
+  return true;
+}
+
+// ── windows above Log Trade: P&L and advanced details per account
+// They edit a copy. Done puts the copy back in the form, Cancel drops it.
+let accountValues = { kind: null, drafts: new Map(), open: new Set(), opener: null, before: '' };
+
+function accountValuesSnapshot() {
+  return JSON.stringify([...accountValues.drafts]);
+}
+
+function openAccountValues(kind) {
+  const { selected, drafts } = tradeAccountForm;
+  if (selected.length < 2) return;
+
+  setTradeAccountPickerOpen(false);
+  accountValues = {
+    kind,
+    drafts: new Map(selected.map(key => [key, copyAccountDraft(drafts.get(key))])),
+    open: new Set(selected.length <= 2 ? selected : [selected[0]]),
+    opener: document.activeElement,
+    before: ''
+  };
+  accountValues.before = accountValuesSnapshot();
+
+  document.getElementById('accountValuesTitle').textContent = kind === 'pnl' ? 'P&L per Account' : 'Advanced Details per Account';
+  document.getElementById('accountValuesBox').classList.toggle('is-wide', kind === 'advanced');
+  setAccountValuesMsg('');
+  if (kind === 'pnl') renderAccountPnlList(); else renderAccountAdvancedList();
+
+  const modal = document.getElementById('accountValuesModal');
+  modal.classList.add('active');
+  document.getElementById('accountValuesBox').scrollTop = 0;
+  const firstEmpty = kind === 'pnl' ? [...modal.querySelectorAll('.account-pnl-row input')].find(input => !input.value) : null;
+  (firstEmpty || modal.querySelector('.account-pnl-row input, .account-adv-head'))?.focus({ preventScroll: true });
+}
+
+function closeAccountValues() {
+  const modal = document.getElementById('accountValuesModal');
+  if (!modal?.classList.contains('active')) return;
+  modal.classList.remove('active');
+  if (accountValues.opener?.isConnected) accountValues.opener.focus({ preventScroll: true });
+  accountValues = { kind: null, drafts: new Map(), open: new Set(), opener: null, before: '' };
+}
+
+// A click beside the window closes it only when nothing would be lost.
+function handleAccountValuesBackdrop(event) {
+  if (event.target !== document.getElementById('accountValuesModal')) return;
+  if (accountValuesSnapshot() === accountValues.before) closeAccountValues();
+  else setAccountValuesMsg('Choose Done to keep these values, or Cancel to drop them.');
+}
+
+function setAccountValuesMsg(text, isError = false) {
+  const msg = document.getElementById('accountValuesMsg');
+  msg.textContent = text;
+  msg.className = `modal-msg${isError ? ' error' : ''}`;
+}
+
+function saveAccountValues() {
+  if (accountValues.kind === 'pnl') {
+    const bad = [...document.querySelectorAll('#accountValuesBody .account-pnl-row input')].find(input => input.validity.badInput);
+    if (bad) {
+      bad.classList.add('is-invalid');
+      bad.focus();
+      setAccountValuesMsg(`Enter a valid amount for ${getTradeFormAccountName(bad.dataset.key)}, like 225 or -90.50.`, true);
+      return;
+    }
+  } else {
+    for (const [key, draft] of accountValues.drafts) {
+      const check = buildAdvancedPayload(draft.advanced);
+      if (!check.ok) {
+        accountValues.open.add(key);
+        renderAccountAdvancedList();
+        setAccountValuesMsg(`${getTradeFormAccountName(key)}: ${check.error}`, true);
+        return;
+      }
+    }
+  }
+
+  accountValues.drafts.forEach((draft, key) => {
+    const current = copyAccountDraft(tradeAccountForm.drafts.get(key));
+    if (accountValues.kind === 'pnl') { current.pnl = draft.pnl; current.breakeven = draft.breakeven; }
+    else current.advanced = draft.advanced;
+    tradeAccountForm.drafts.set(key, current);
+  });
+
+  closeAccountValues();
+  syncTradeAccountFields();
+  updateTradeRuleWarning();
+}
+
+// P&L window
+function renderAccountPnlList() {
+  document.getElementById('accountValuesBody').innerHTML = `
+    <div class="account-values-copy">Enter what each account made or lost. Use a minus sign for a loss, and 0 if it closed flat. BE marks a small gain or loss as breakeven.</div>
+    <div class="account-pnl-list">${[...accountValues.drafts].map(([key, draft], i) => `
+      <div class="account-pnl-row" data-row="${escapeHtml(key)}">
+        <span class="account-done-dot" aria-hidden="true"></span>
+        <label for="accountPnl${i}">${escapeHtml(getTradeFormAccountName(key))}</label>
+        <input type="number" step="0.01" id="accountPnl${i}" data-key="${escapeHtml(key)}" placeholder="e.g. 225" value="${escapeHtml(draft.pnl)}" oninput="updateAccountPnl(this)" onkeydown="handleAccountPnlKey(event)"/>
+        <button class="account-be-btn" type="button" data-key="${escapeHtml(key)}" title="Count this account as breakeven" aria-label="Count ${escapeHtml(getTradeFormAccountName(key))} as breakeven" onclick="toggleAccountBreakeven(this.dataset.key)">BE</button>
+      </div>`).join('')}</div>
+    <div class="account-pnl-total"><span id="accountPnlCount"></span><b id="accountPnlTotal"></b></div>`;
+  syncAccountPnlList();
+}
+
+function syncAccountPnlList() {
+  let total = 0;
+  let entered = 0;
+
+  document.querySelectorAll('#accountValuesBody .account-pnl-row').forEach(row => {
+    const draft = accountValues.drafts.get(row.dataset.row);
+    const done = isDraftPnlEntered(draft);
+    const pnl = done ? Number(draft.pnl) : 0;
+    if (done) { entered += 1; total += pnl; }
+
+    const input = row.querySelector('input');
+    input.classList.toggle('green', pnl > 0);
+    input.classList.toggle('red', pnl < 0);
+    input.classList.toggle('is-invalid', input.validity.badInput);
+    row.querySelector('.account-done-dot').classList.toggle('is-done', done);
+
+    const be = row.querySelector('.account-be-btn');
+    be.disabled = !done || pnl === 0;
+    be.setAttribute('aria-pressed', String(done && (draft.breakeven || pnl === 0)));
+  });
+
+  total = Math.round(total * 100) / 100;
+  const el = document.getElementById('accountPnlTotal');
+  el.textContent = formatCombinedPnl(total);
+  el.className = total > 0 ? 'green' : total < 0 ? 'red' : '';
+  document.getElementById('accountPnlCount').textContent = `Combined P&L, ${entered} of ${accountValues.drafts.size} accounts entered`;
+}
+
+function updateAccountPnl(input) {
+  const draft = accountValues.drafts.get(input.dataset.key);
+  if (!draft) return;
+  draft.pnl = input.validity.badInput ? '' : input.value.trim();
+  if (!isDraftPnlEntered(draft)) draft.breakeven = false;
+  setAccountValuesMsg('');
+  syncAccountPnlList();
+}
+
+function toggleAccountBreakeven(key) {
+  const draft = accountValues.drafts.get(key);
+  if (!draft) return;
+  draft.breakeven = !draft.breakeven;
+  syncAccountPnlList();
+}
+
+// Enter moves to the next account, and finishes on the last one.
+function handleAccountPnlKey(event) {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  const inputs = [...document.querySelectorAll('#accountValuesBody .account-pnl-row input')];
+  const next = inputs[inputs.indexOf(event.target) + 1];
+  if (next) { next.focus(); next.select(); } else saveAccountValues();
+}
+
+// Advanced details window
+function renderAccountAdvancedList() {
+  document.getElementById('accountValuesBody').innerHTML = `
+    <div class="account-values-copy">All optional. Mistakes, notes and screenshots stay shared on the main form.</div>
+    <div class="account-adv-list">${[...accountValues.drafts].map(([key, draft], i) => renderAccountAdvancedSection(key, draft, i)).join('')}</div>`;
+}
+
+function advancedStatusHtml(draft) {
+  const filled = countDraftAdvanced(draft);
+  return `<span class="account-done-dot${filled ? ' is-done' : ''}" aria-hidden="true"></span>`;
+}
+
+function advancedStatusText(draft) {
+  const filled = countDraftAdvanced(draft);
+  return filled ? `${filled} detail${filled === 1 ? '' : 's'} added` : 'Nothing added';
+}
+
+function renderAccountAdvancedSection(key, draft, index) {
+  const open = accountValues.open.has(key);
+  const k = escapeHtml(key);
+  const a = draft.advanced;
+  const id = `accountAdv${index}`;
+
+  return `
+    <section class="account-adv${open ? ' is-open' : ''}" data-section="${k}">
+      <button class="account-adv-head" type="button" aria-expanded="${open}" aria-controls="${id}" data-key="${k}" onclick="toggleAccountAdvanced(this.dataset.key)">
+        ${advancedStatusHtml(draft)}
+        <strong>${escapeHtml(getTradeFormAccountName(key))}</strong>
+        <small>${advancedStatusText(draft)}</small><i aria-hidden="true"></i>
+      </button>
+      <div class="account-adv-body" id="${id}">
+        <div class="account-adv-grid">
+          ${ADVANCED_NUMBER_FIELDS.map(([field, , label, example]) => `
+          <div class="form-field">
+            <label for="${id}-${field}">${label}</label>
+            <input type="number" step="0.01" id="${id}-${field}" data-key="${k}" data-field="${field}" value="${escapeHtml(a[field])}" placeholder="${example}" oninput="updateAccountAdvanced(this)"/>
+          </div>`).join('')}
+          <div class="form-field">
+            <label for="${id}-percent">Percent Gain/Loss</label>
+            <input type="text" inputmode="decimal" id="${id}-percent" data-key="${k}" data-field="percent_gain_loss" value="${escapeHtml(a.percent_gain_loss)}" placeholder="e.g. 4.2%" oninput="this.value=filterPercentInput(this.value); updateAccountAdvanced(this)"/>
+          </div>
+        </div>
+        <div class="advanced-partials-head">
+          <div class="advanced-trade-title">Partials</div>
+          <button class="advanced-add-partial" type="button" data-key="${k}" onclick="addAccountPartial(this.dataset.key)">+ Add Partial</button>
+        </div>
+        <div class="advanced-partials-list">${a.partials.length ? a.partials.map((p, n) => `
+          <div class="advanced-partial-row">
+            <div class="form-field">
+              <label for="${id}-p${n}-exit">Exit Price</label>
+              <input type="number" step="0.01" id="${id}-p${n}-exit" data-key="${k}" data-partial="${n}" data-field="exit_price" value="${escapeHtml(p.exit_price)}" placeholder="e.g. 6990.25" oninput="updateAccountAdvanced(this)"/>
+            </div>
+            <div class="form-field">
+              <label for="${id}-p${n}-size">Size Closed</label>
+              <input type="number" step="0.01" id="${id}-p${n}-size" data-key="${k}" data-partial="${n}" data-field="size_closed" value="${escapeHtml(p.size_closed)}" placeholder="e.g. 2" oninput="updateAccountAdvanced(this)"/>
+            </div>
+            <div class="form-field advanced-partial-percent">
+              <label for="${id}-p${n}-percent">Percent Closed</label>
+              <input type="text" inputmode="decimal" id="${id}-p${n}-percent" data-key="${k}" data-partial="${n}" data-field="percent_closed" value="${escapeHtml(p.percent_closed)}" placeholder="e.g. 50%" oninput="this.value=filterPercentInput(this.value); updateAccountAdvanced(this)"/>
+            </div>
+            <button class="advanced-partial-remove" type="button" data-key="${k}" data-partial="${n}" onclick="removeAccountPartial(this.dataset.key, Number(this.dataset.partial))">Remove partial</button>
+          </div>`).join('') : '<div class="advanced-empty">No partial exits added.</div>'}</div>
+      </div>
+    </section>`;
+}
+
+// Redraws one account's section, leaving the others (and their focus) alone.
+function refreshAccountAdvancedSection(key) {
+  const keys = [...accountValues.drafts.keys()];
+  const section = [...document.querySelectorAll('#accountValuesBody .account-adv')].find(el => el.dataset.section === key);
+  if (section) section.outerHTML = renderAccountAdvancedSection(key, accountValues.drafts.get(key), keys.indexOf(key));
+  return [...document.querySelectorAll('#accountValuesBody .account-adv')].find(el => el.dataset.section === key);
+}
+
+function toggleAccountAdvanced(key) {
+  if (accountValues.open.has(key)) accountValues.open.delete(key); else accountValues.open.add(key);
+  refreshAccountAdvancedSection(key)?.querySelector('.account-adv-head')?.focus();
+}
+
+function updateAccountAdvanced(input) {
+  const draft = accountValues.drafts.get(input.dataset.key);
+  if (!draft) return;
+  const target = input.dataset.partial === undefined ? draft.advanced : draft.advanced.partials[Number(input.dataset.partial)];
+  if (!target) return;
+  target[input.dataset.field] = input.value;
+  setAccountValuesMsg('');
+
+  const section = input.closest('.account-adv');
+  section.querySelector('.account-done-dot').classList.toggle('is-done', countDraftAdvanced(draft) > 0);
+  section.querySelector('.account-adv-head small').textContent = advancedStatusText(draft);
+}
+
+function addAccountPartial(key) {
+  accountValues.drafts.get(key)?.advanced.partials.push({ exit_price: '', size_closed: '', percent_closed: '' });
+  const rows = refreshAccountAdvancedSection(key)?.querySelectorAll('.advanced-partial-row');
+  rows?.[rows.length - 1]?.querySelector('input')?.focus();
+}
+
+function removeAccountPartial(key, index) {
+  accountValues.drafts.get(key)?.advanced.partials.splice(index, 1);
+  refreshAccountAdvancedSection(key)?.querySelector('.advanced-add-partial')?.focus();
+}
+
+// Same checks and the same saved shape as collectAdvancedTradePayload().
+function buildAdvancedPayload(advanced) {
+  const payload = {};
+
+  for (const [field, label] of ADVANCED_NUMBER_FIELDS) {
+    const parsed = parseOptionalAdvancedNumberValue(advanced[field], label);
+    if (!parsed.ok) return parsed;
+    payload[field] = parsed.value;
+  }
+
+  const percent = normalizeAdvancedPercent(advanced.percent_gain_loss, 'Percent gain/loss');
+  if (!percent.ok) return percent;
+  payload.percent_gain_loss = percent.value;
+
+  payload.partials = [];
+  for (const [index, partial] of advanced.partials.entries()) {
+    const exitPrice = parseOptionalAdvancedNumberValue(partial.exit_price, `Partial ${index + 1} exit price`);
+    const sizeClosed = parseOptionalAdvancedNumberValue(partial.size_closed, `Partial ${index + 1} size closed`);
+    const percentClosed = normalizeAdvancedPercent(partial.percent_closed, `Partial ${index + 1} percent closed`);
+    const bad = [exitPrice, sizeClosed, percentClosed].find(result => !result.ok);
+    if (bad) return bad;
+    if (exitPrice.value === null && sizeClosed.value === null && percentClosed.value === null) continue;
+    payload.partials.push({ exit_price: exitPrice.value, size_closed: sizeClosed.value, percent_closed: percentClosed.value });
+  }
+
+  return { ok: true, payload };
+}
+
+// Escape and Tab belong to the top window while one is open above the form.
+document.addEventListener('keydown', event => {
+  const top = ['accountValuesModal', 'linkedTradeModal'].map(id => document.getElementById(id)).find(el => el?.classList.contains('active'));
+
+  if (!top) {
+    if (event.key === 'Escape' && document.getElementById('tradeAccountPicker')?.classList.contains('open')) {
+      event.stopPropagation();
+      setTradeAccountPickerOpen(false);
+      document.getElementById('tradeAccountBtn').focus();
+    }
+    return;
+  }
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    if (top.id === 'accountValuesModal') closeAccountValues(); else closeLinkedTradeModal();
+    return;
+  }
+
+  if (event.key !== 'Tab') return;
+  const items = [...top.querySelectorAll('button, input')].filter(el => !el.disabled && el.offsetParent);
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!top.contains(document.activeElement)) { event.preventDefault(); first?.focus(); }
+  else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}, true);
+
+// ── saving several accounts together ──────────────────────────
+// Checks every selected account and returns the rows to save.
+function collectAccountExecutions() {
+  const { selected, drafts, saved } = tradeAccountForm;
+  const missing = selected.filter(key => !isDraftPnlEntered(drafts.get(key)));
+
+  if (missing.length) {
+    document.getElementById('tradePnlMultiBtn').classList.add('is-missing');
+    const names = missing.map(getTradeFormAccountName);
+    return { ok: false, error: `Enter a P&L for ${names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more accounts` : names.join(', ')}. Use 0 if it closed flat.` };
+  }
+
+  const executions = [];
+  for (const key of selected) {
+    const draft = drafts.get(key);
+    const advanced = buildAdvancedPayload(draft.advanced);
+    if (!advanced.ok) return { ok: false, error: `${getTradeFormAccountName(key)}: ${advanced.error}` };
+    executions.push({
+      ...(saved.has(key) ? { id: saved.get(key) } : {}),
+      account_id: getTradeFormAccountId(key),
+      pnl: Math.round(Number(draft.pnl) * 100) / 100,
+      result: getDraftResult(draft),
+      ...advanced.payload
+    });
+  }
+  return { ok: true, executions };
+}
+
+const LINKED_SAVE_ERRORS = {
+  trade_changed: 'This trade was changed somewhere else. Close it, open it again, and make your edit.',
+  trade_not_found: 'This trade no longer exists.',
+  account_not_found: 'One of these accounts no longer exists. Check your accounts and try again.',
+  duplicate_account: 'An account can only be in a trade once.',
+  pnl_required: 'Enter a P&L for every selected account.',
+  not_authenticated: 'Your session expired. Refresh the page and log in again.'
+};
+
+// One database call, one transaction: every account is saved, or none is.
+async function saveLinkedTrade({ shared, executions, tradeId, groupId, removeIds }) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/save_linked_trade`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ p_shared: shared, p_executions: executions, p_trade_id: tradeId || null, p_group_id: groupId || null, p_remove_ids: removeIds })
+  });
+
+  if (res.ok) return;
+
+  const data = await res.json().catch(() => null);
+  const error = new Error(data?.message || `Save failed with status ${res.status}`);
+  error.userMessage = LINKED_SAVE_ERRORS[data?.message] || '';
+  throw error;
 }
 
 // Shared in-flight load. Boot calls loadAccounts() twice in parallel; without
@@ -13132,7 +14304,9 @@ function applyAccountNameToLoadedTrades(accountId, name) {
     if (!Array.isArray(list)) return;
 
     list.forEach(t => {
-      if (t?.account_id === accountId && t.broker_accounts) t.broker_accounts.name = name;
+            getTradeExecutions(t).forEach(x => {
+        if (x.account_id === accountId && x.broker_accounts) x.broker_accounts.name = name;
+      });
     });
   });
 }
@@ -15249,7 +16423,7 @@ function resetPointsCalc() {
   if (tok !== calendarLoadToken) return;
 
   calTradesCache = await tradesRes.json();
-  if (!Array.isArray(calTradesCache)) calTradesCache = [];
+    calTradesCache = mergeLinkedTrades(calTradesCache);
 
   calNotesCache = await notesRes.json();
   if (!Array.isArray(calNotesCache)) calNotesCache = [];
@@ -15285,10 +16459,12 @@ function resetPointsCalc() {
       })
     ]);
 
-    const trades = await tradesRes.json();
+        const tradeRows = await tradesRes.json();
     const notes = await notesRes.json();
 
-    if (!Array.isArray(trades) || !Array.isArray(notes)) return;
+    if (!Array.isArray(tradeRows) || !Array.isArray(notes)) return;
+
+    const trades = mergeLinkedTrades(tradeRows);
 
     calendarDataCache.set(cacheKey, {
       trades,
@@ -15926,7 +17102,7 @@ async function closeDayModal() {
   });
 
   dayTrades = await res.json();
-  if (!Array.isArray(dayTrades)) dayTrades = [];
+    dayTrades = mergeLinkedTrades(dayTrades);
   renderDayTrades();
 }
 
@@ -15966,7 +17142,7 @@ async function closeDayModal() {
             <div class="trade-feed-detail">
                             ${t.confluences_used?.length ? `${t.confluences_used.length} confluences` : 'No confluences'}${t.actual_rr ? ` · ${t.actual_rr}R` : ''}${timeDisplay ? ` · ${timeDisplay}` : ''}${!t.followed_rules ? ' · <span style="color:var(--danger);">Rules broken</span>' : ''}${renderTradeRuleFlag(options.violations)}
             </div>
-            ${t.notes ? `<div class="trade-feed-detail" style="margin-top:3px;font-style:italic;">"${t.notes}"</div>` : ''}
+                        ${t.trade_group_id ? `<div class="trade-feed-detail">${renderLinkedTradeButton(t)}</div>` : ''}
           </div>
           <div class="trade-feed-pnl ${pnlClass}">${formatPnl(pnl)}</div>
           <div class="trade-feed-actions">
@@ -15978,7 +17154,8 @@ async function closeDayModal() {
         </div>`;
     }
 
-    async function deleteTrade(id) {
+        async function deleteTrade(id) {
+  if (getLinkedTradeRows(id).length > 1) { openLinkedTradeModal(id, 'delete'); return; }
   if (!confirm('Delete this trade?')) return;
 
   const dateToRefresh = selectedDate;
@@ -16199,9 +17376,10 @@ async function openEditTrade(id) {
   const msg = document.getElementById('tradeMsg');
   const saveBtn = document.getElementById('saveTradeBtn');
 
-    resetConfluenceSection();
+  resetConfluenceSection();
   resetTradeCharts();
   resetAdvancedTradeFields();
+  resetTradeAccountForm();
   setLogTradeAdvancedOpen(false);
 
   document.getElementById('logTradeTitle').textContent = 'Edit Trade';
@@ -16242,9 +17420,6 @@ async function openEditTrade(id) {
 
     document.getElementById('tradeStrategy').value = t.strategy_id || '';
 
-    populateTradeAccountSelect();
-    document.getElementById('tradeAccount').value = t.account_id || '';
-
     loadStrategyConfluences({
       selected: Array.isArray(t.confluences_used) ? t.confluences_used : [],
       editMode: true,
@@ -16276,10 +17451,11 @@ async function openEditTrade(id) {
       document.getElementById('tradeAmPm').value = 'AM';
     }
 
-        document.querySelector(`input[name="followedRules"][value="${t.followed_rules ? 'true' : 'false'}"]`).checked = true;
+    document.querySelector(`input[name="followedRules"][value="${t.followed_rules ? 'true' : 'false'}"]`).checked = true;
 
-        populateAdvancedTradeFields(t);
-    setLogTradeAdvancedOpen(hasAdvancedTradeData(t));
+    populateAdvancedTradeFields(t);
+    if (!await loadTradeAccountsForEdit(t)) return;
+    setLogTradeAdvancedOpen(hasAdvancedTradeData(t) || [...tradeAccountForm.drafts.values()].some(countDraftAdvanced));
 
     await ensureMistakeTagsLoaded();
     resetTradeExtras();
@@ -16310,8 +17486,9 @@ async function openEditTrade(id) {
   }
 }
 
-        function closeLogTrade() {
+                function closeLogTrade() {
   document.getElementById('logTradeModal').classList.remove('active');
+  resetTradeAccountForm();
   resetTradeExtras();
 
   const saveBtn = document.getElementById('saveTradeBtn');
@@ -16387,9 +17564,15 @@ function loadStrategyConfluences(options = {}) {
   `).join('');
 }
 
-    async function saveTrade() {
+        async function saveTrade() {
   const strategyId = document.getElementById('tradeStrategy').value;
-      const accountId = document.getElementById('tradeAccount').value;
+  // One account uses the form's own inputs, as always. Several accounts, or a
+  // trade that is already linked, are saved together by save_linked_trade().
+  const { saved, groupId } = tradeAccountForm;
+  const accountKeys = [...tradeAccountForm.selected];
+  const accountId = getTradeFormAccountId(accountKeys[0]);
+  const isMulti = accountKeys.length > 1;
+  const isLinked = isMulti || saved.size > 1;
       const tradeType = document.getElementById('tradeType').value;
 const direction = document.getElementById('tradeDirection').value;
   const result = document.getElementById('tradeResult').value;
@@ -16422,7 +17605,7 @@ const direction = document.getElementById('tradeDirection').value;
     return;
   }
 
-      if (!accountId) {
+      if (!accountKeys.length || (!isMulti && !accountId)) {
   msg.textContent = 'Please select an account.';
   msg.className = 'modal-msg error';
   return;
@@ -16466,7 +17649,14 @@ if (!direction) {
     return;
   }
 
-  const advancedTrade = collectAdvancedTradePayload();
+  // After several accounts were selected, a blank P&L is never saved as $0.
+  if (!isMulti && tradeAccountForm.askPnl && result !== 'breakeven' && !document.getElementById('tradePnl').value.trim()) {
+    msg.textContent = `Enter a P&L for ${getAccountName(accountId)}. Use 0 if it closed flat.`;
+    msg.className = 'modal-msg error';
+    return;
+  }
+
+  const advancedTrade = isMulti ? collectAccountExecutions() : collectAdvancedTradePayload();
 
   if (!advancedTrade.ok) {
     msg.textContent = advancedTrade.error;
@@ -16491,14 +17681,10 @@ if (!direction) {
 
     const chartImages = await uploadPendingTradeCharts();
 
-const payload = {
-
-      user_id: user.id,
-      account_id: accountId,
+    // The same for every account in this trade.
+    const shared = {
       strategy_id: strategyId,
       date: tradeDate,
-      result,
-      pnl,
       asset,
       type: tradeType,
       direction,
@@ -16506,13 +17692,14 @@ const payload = {
       notes,
       followed_rules: followedRules,
       confluences_used: confluencesUsed,
-            chart_images: chartImages,
-                        trade_time: tradeTime,
+      chart_images: chartImages,
+      trade_time: tradeTime,
       exit_time: exitTime,
       setup_grade: setupGrade,
-      mistakes: mistakes,
-      ...advancedTrade.payload
+      mistakes: mistakes
     };
+
+    const payload = { user_id: user.id, account_id: accountId, ...shared, result, pnl, ...advancedTrade.payload };
 
     if (TRADE_CHART_DEBUG) {
   console.log('[Trade chart] save payload chart_images:', chartImages);
@@ -16521,7 +17708,19 @@ const payload = {
     
     let res;
 
-    if (tradeIdToUpdate) {
+    if (isLinked) {
+      const savedId = saved.get(accountKeys[0]);
+
+      await saveLinkedTrade({
+        shared,
+        executions: isMulti
+          ? advancedTrade.executions
+          : [{ ...(savedId ? { id: savedId } : {}), account_id: accountId, result, pnl, ...advancedTrade.payload }],
+        tradeId: [...saved.values()][0] || tradeIdToUpdate,
+        groupId,
+        removeIds: [...saved].filter(([key]) => !accountKeys.includes(key)).map(([, id]) => id)
+      });
+    } else if (tradeIdToUpdate) {
       res = await fetch(`${SUPABASE_URL}/rest/v1/trades?id=eq.${tradeIdToUpdate}`, {
         method: 'PATCH',
         headers: {
@@ -16545,7 +17744,7 @@ const payload = {
       });
     }
 
-    if (!res.ok) {
+    if (res && !res.ok) {
       let errorText = '';
       try {
         errorText = await res.text();
@@ -16573,7 +17772,7 @@ const payload = {
   } catch (err) {
     console.error('Trade save failed:', err);
 
-    msg.textContent = 'Could not save trade. Try again.';
+    msg.textContent = err.userMessage || 'Could not save trade. Try again.';
     msg.className = 'modal-msg error';
 
     saveBtn.disabled = false;
@@ -17512,7 +18711,7 @@ const displayStrategy = !isSingleAccountActive() ? `${accountName} · ${strategy
     if (directionFilter && directionFilter !== '__missing' && directionValue !== directionFilter) return false;
 
     if (searchRaw) {
-      const accountName = t.broker_accounts?.name || (t.account_id ? getAccountName(t.account_id) : '');
+            const accountName = getTradeAccountNames(t).join(' ');
       const directionText = directionValue ? formatTradeDirection(directionValue) : '';
       const confluenceText = Array.isArray(t.confluences_used) ? t.confluences_used.join(' ') : '';
       const timeText = t.trade_time ? formatDisplayTime(t.trade_time) : '';
@@ -17752,11 +18951,11 @@ const strategy = t.strategies?.name || '';
     <div class="trades-mobile-chips">
       ${resultLabel ? `<span class="trades-mobile-chip ${escapeHtml(resultValue)}">${escapeHtml(resultLabel)}</span>` : ''}
       ${typeText ? `<span class="trades-mobile-chip">${escapeHtml(typeText)}</span>` : ''}
-      ${directionText ? `<span class="trades-mobile-chip">${escapeHtml(directionText)}</span>` : ''}
+            ${t.trade_group_id ? renderLinkedTradeButton(t, Array.isArray(t.executions) ? accountName : '') : ''}
     </div>
   </div>
 </div>
-      <div class="trades-table-cell muted">${accountName ? escapeHtml(accountName) : dash}</div>
+            <div class="trades-table-cell muted">${renderTradeAccountCell(t)}</div>
       <div class="trades-table-cell">${resultHtml}</div>
       <div class="trades-table-cell" style="color:${hasPnl ? pnlColor : 'var(--text2)'};font-weight:${hasPnl ? '700' : '400'};">${hasPnl ? formatPnl(pnl) : dash}</div>
       <div class="trades-table-cell muted">${rrText ? escapeHtml(rrText) : dash}</div>
@@ -17803,7 +19002,7 @@ const strategy = t.strategies?.name || '';
 
     async function openEditTradeFromList(id) { logFromPage = true; await openEditTrade(id); }
 
-    async function deleteTradeFromList(id) {
+          if (getLinkedTradeRows(id).length > 1) { openLinkedTradeModal(id, 'delete'); return; }
       if (!confirm('Delete this trade?')) return;
       const trade = allTrades.find(t => t.id === id);
       await fetch(`${SUPABASE_URL}/rest/v1/trades?id=eq.${id}`, { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` } });
@@ -20633,7 +21832,7 @@ clearPrintChartImage();
     list.innerHTML = '<div class="prints-empty">Log a trade first, then publish it as a Print.</div>';
   } else {
     list.innerHTML = trades.map(t => {
-      const alreadyPosted = existingTradeIds.has(t.id);
+            const alreadyPosted = getLinkedTradeRows(t.id).some(x => existingTradeIds.has(x.id));
       const strategy = t.strategies?.name || 'Unknown Strategy';
       const asset = t.asset ? ` · ${t.asset}` : '';
       const rr = t.actual_rr ? ` · ${t.actual_rr}R` : '';
@@ -22081,7 +23280,7 @@ function getTradeAccountKey(trade) {
 
 function getTradeRecapSelectedTrades() {
   if (tradeRecapMode === 'trade') return tradeRecapTrade ? [tradeRecapTrade] : [];
-  return tradeRecapSummaryTrades.filter(t => tradeRecapSelectedAccountKeys.has(getTradeAccountKey(t)));
+    return mergeLinkedTrades(tradeRecapSummaryTrades.filter(t => tradeRecapSelectedAccountKeys.has(getTradeAccountKey(t))));
 }
 
 function getTradeRecapCardData() {
@@ -22300,7 +23499,7 @@ function openSummaryRecapModal(mode, trades, label) {
 
     tradeRecapMode = mode === 'week' || mode === 'month' ? mode : 'day';
   tradeRecapTrade = null;
-  tradeRecapSummaryTrades = Array.isArray(trades) ? [...trades] : [];
+    tradeRecapSummaryTrades = Array.isArray(trades) ? trades.flatMap(getTradeExecutions) : [];
   tradeRecapSummaryLabel = label || '';
   tradeRecapAccountOptions = buildTradeRecapAccountOptions(tradeRecapSummaryTrades);
   tradeRecapSelectedAccountKeys = new Set(tradeRecapAccountOptions.map(o => o.key));
@@ -28882,10 +30081,18 @@ function hideTradeRuleWarning() {
 }
 
 function buildPreviewTradeFromLogForm(dateStr) {
-  const result = document.getElementById('tradeResult')?.value || 'win';
+  let result = document.getElementById('tradeResult')?.value || 'win';
   let pnl = parseFloat(document.getElementById('tradePnl')?.value) || 0;
+  let risk = parseFloat(document.getElementById('advancedRiskAmount')?.value) || null;
   if (result === 'loss' && pnl > 0) pnl = -pnl;
   if (result === 'win' && pnl < 0) pnl = Math.abs(pnl);
+
+  if (isMultiAccountTrade()) {
+    const risks = tradeAccountForm.selected.map(key => parseFloat(tradeAccountForm.drafts.get(key)?.advanced.risk_amount));
+    result = getTradeFormResult();
+    pnl = getTradeFormPnl().total;
+    risk = risks.every(Number.isFinite) ? risks.reduce((sum, value) => sum + value, 0) : null;
+  }
 
   const original = editingTradeId ? findCachedTradeById(editingTradeId) : null;
 
@@ -28896,7 +30103,7 @@ function buildPreviewTradeFromLogForm(dateStr) {
     result,
     pnl,
     actual_rr: parseFloat(document.getElementById('tradeActualRR')?.value) || null,
-    risk_amount: parseFloat(document.getElementById('advancedRiskAmount')?.value) || null,
+    risk_amount: risk,
     created_at: original?.created_at || '9999-12-31T23:59:59.000Z'
   };
 }
@@ -28912,7 +30119,8 @@ function updateTradeRuleWarning() {
   if (!rules.length || !dateStr) { hideTradeRuleWarning(); return; }
 
   const preview = buildPreviewTradeFromLogForm(dateStr);
-  const others = getActiveAccountTrades().filter(t => t.date === dateStr && t.id !== editingTradeId);
+    const editingIds = new Set([editingTradeId, ...tradeAccountForm.saved.values()]);
+  const others = getActiveAccountTrades().filter(t => t.date === dateStr && !getTradeExecutions(t).some(x => editingIds.has(x.id)));
   const found = getDayRuleViolations([...others, preview], rules).tradeViolations.get(PREVIEW_TRADE_ID) || [];
 
   if (!found.length) { hideTradeRuleWarning(); return; }
