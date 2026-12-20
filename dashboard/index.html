@@ -3625,25 +3625,6 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 .calc-field .tp-select { min-width: 0; }
 .calc-field .tp-select-menu { min-width: 100%; }
 
-/* Selected contract: tick and point value right where prices are typed */
-.calc-spec {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  min-height: 34px;
-  padding: 7px 12px;
-  border-radius: var(--r-md);
-  background: var(--inset);
-  border: 1px solid var(--line-soft);
-  font-size: var(--fs-sm);
-  color: var(--text2);
-  font-variant-numeric: tabular-nums;
-}
-
-.calc-spec b { color: var(--text); font-weight: 600; }
-.calc-spec-ticker { font-weight: 700; color: var(--accent-text); letter-spacing: 0.02em; }
-
 /* Results: always on the card, idle until the inputs are complete */
 .calc-output { margin: 18px -20px 0; padding: 16px 20px; border-top: 1px solid var(--line-soft); background: color-mix(in srgb, var(--surface) 55%, var(--inset)); display: grid; gap: 12px; flex: 1 0 auto; align-content: start; }
 .calc-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-soft); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
@@ -10052,8 +10033,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
             </div>
           </div>
 
-          <div class="calc-spec" id="calcSpec" aria-live="polite"></div>
-
           <div class="calc-input-grid calc-cols-3">
             <div class="calc-field">
               <label for="calcEntry">Entry Price</label>
@@ -10124,8 +10103,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
               <input type="number" id="pointsCalcContracts" placeholder="1" min="1" oninput="runPointsCalc()"/>
             </div>
           </div>
-
-          <div class="calc-spec" id="pointsCalcSpec" aria-live="polite"></div>
 
           <div class="calc-input-grid calc-cols-2">
             <div class="calc-field">
@@ -15004,8 +14981,8 @@ syncPrettySelects();
 // numbers to renderCalcOutput(). This only formats them, and derives the
 // breakdown (points, ticks, per-contract amounts) from the same TICK_SPECS.
 const CALC_OUTPUT_IDS = {
-  pnl: { ticker: 'calcTicker', out: 'calcResultsCard', risk: 'calcRisk', profit: 'calcProfit', rr: 'calcRR', bar: 'calcRrBar', breakdown: 'calcBreakdown', spec: 'calcSpec' },
-  points: { ticker: 'pointsCalcTicker', out: 'pointsCalcResultsCard', risk: 'pointsCalcRisk', profit: 'pointsCalcProfit', rr: 'pointsCalcRR', bar: 'pointsCalcRrBar', breakdown: 'pointsCalcBreakdown', spec: 'pointsCalcSpec' }
+  pnl: { ticker: 'calcTicker', out: 'calcResultsCard', risk: 'calcRisk', profit: 'calcProfit', rr: 'calcRR', bar: 'calcRrBar', breakdown: 'calcBreakdown' },
+  points: { ticker: 'pointsCalcTicker', out: 'pointsCalcResultsCard', risk: 'pointsCalcRisk', profit: 'pointsCalcProfit', rr: 'pointsCalcRR', bar: 'pointsCalcRrBar', breakdown: 'pointsCalcBreakdown' }
 };
 
 function formatCalcNumber(value, maxDecimals = 2) {
@@ -15021,14 +14998,6 @@ function getCalcContractSpec(ticker) {
   return { tickSize: spec.tickSize, tickValue: spec.tickValue, pointValue: spec.tickValue / spec.tickSize };
 }
 
-function renderCalcSpecStrip(el, ticker) {
-  if (!el) return;
-  const spec = getCalcContractSpec(ticker);
-  el.innerHTML = spec
-    ? `<span class="calc-spec-ticker">${escapeHtml(ticker)}</span><span>Tick <b>${formatCalcNumber(spec.tickSize)}</b> = <b>$${spec.tickValue.toFixed(2)}</b></span><span>1 point = <b>$${spec.pointValue.toFixed(2)}</b> per contract</span>`
-    : '';
-}
-
 function calcBreakdownRow(label, value, cls = '') {
   return `<div class="calc-breakdown-row${cls ? ` ${cls}` : ''}"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b></div>`;
 }
@@ -15036,9 +15005,6 @@ function calcBreakdownRow(label, value, cls = '') {
 function renderCalcOutput(kind, data) {
   const ids = CALC_OUTPUT_IDS[kind];
   if (!ids) return;
-
-  const ticker = document.getElementById(ids.ticker)?.value || '';
-  renderCalcSpecStrip(document.getElementById(ids.spec), ticker);
 
   const out = document.getElementById(ids.out);
   const bar = document.getElementById(ids.bar);
