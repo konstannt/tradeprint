@@ -3116,7 +3116,7 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
   .account-pnl-row { grid-template-columns: 18px minmax(0, 1fr) 118px 42px; gap: 8px; }
   .account-adv-grid { grid-template-columns: 1fr; }
 }
-    
+
 /* Confluence checklist */
 .confluence-editor #confluenceChecklist { background: var(--inset); border: 1px solid var(--line-soft); border-radius: var(--r-md); padding: 4px; max-height: 240px; overflow-y: auto; }
 .confluence-editor #confluenceChecklist:empty { display: none; }
@@ -6088,7 +6088,7 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
         <input type="date" id="tradeDate" style="width:100%;padding:10px 14px;font-size:14px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;"/>
       </div>
       <div class="form-field">
-    <label>Account*</label>
+  <label>Account*</label>
   <div class="trade-account-picker" id="tradeAccountPicker">
     <button class="account-picker-btn" id="tradeAccountBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleTradeAccountPicker(event)">Select an account...</button>
     <div class="account-menu" id="tradeAccountMenu" role="group" aria-label="Accounts for this trade" onclick="event.stopPropagation()"></div>
@@ -6145,12 +6145,12 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
             <option value="loss">Loss</option>
             <option value="breakeven">Breakeven</option>
           </select>
-                    <div class="trade-multi-result" id="tradeResultMulti" title="Worked out from the P&amp;L of each account"></div>
+          <div class="trade-multi-result" id="tradeResultMulti" title="Worked out from the P&amp;L of each account"></div>
         </div>
         <div class="form-field">
           <label>PNL ($)</label>
           <input type="number" id="tradePnl" placeholder="e.g. 540" step="0.01"/>
-                    <button class="trade-multi-btn" id="tradePnlMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('pnl')"></button>
+          <button class="trade-multi-btn" id="tradePnlMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('pnl')"></button>
         </div>
       </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
@@ -6215,7 +6215,7 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
               </div>
         <aside class="advanced-trade-panel" id="advancedTradePanel" aria-hidden="true">
           <div class="advanced-trade-title">Advanced Details</div>
-                    <button class="trade-multi-btn" id="advancedMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('advanced')"></button>
+          <button class="trade-multi-btn" id="advancedMultiBtn" type="button" aria-haspopup="dialog" onclick="openAccountValues('advanced')"></button>
 
           <div class="form-field">
             <label>Entry Price</label>
@@ -6305,7 +6305,7 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
     </div>
   </div>
 </div>
-  
+
 <!-- INSERT TRADE MODAL -->
 <div class="modal" id="insertTradeModal" onclick="handleInsertTradeModalClick(event)">
   <div class="modal-box insert-trade-modal-box" onclick="event.stopPropagation()">
@@ -7572,7 +7572,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <div><dt>R-multiple</dt><dd>P&amp;L divided by Risk Amount when it is logged. Otherwise the R:R field, counted as negative on a loss. Trades with neither are left out.</dd></div>
         <div><dt>Drawdown</dt><dd>The largest drop from a peak in cumulative P&amp;L, measured trade by trade from $0 at the start of the period shown.</dd></div>
         <div><dt>Streaks</dt><dd>Consecutive wins or losses in date and time order. Breakevens neither extend nor end a streak.</dd></div>
-                <div><dt>Trades in several accounts</dt><dd>A trade logged in several accounts counts as one trade, with the P&amp;L of every account in view added up. If the accounts ended differently, the combined P&amp;L decides whether it was a win, a loss or breakeven. Choose a single account to see only its own results.</dd></div>
+        <div><dt>Trades in several accounts</dt><dd>A trade logged in several accounts counts as one trade, with the P&amp;L of every account in view added up. If the accounts ended differently, the combined P&amp;L decides whether it was a win, a loss or breakeven. Choose a single account to see only its own results.</dd></div>
         <div><dt>Sample size</dt><dd>Categories need 5 trades to be ranked and are marked as small samples below 20. An insight needs at least 10 trades, unless it says otherwise, and a gap larger than the normal swing in your results.</dd></div>
         <div><dt>Cause and effect</dt><dd>These are patterns in what you logged. They show what happened alongside your results, not what caused them.</dd></div>
       </dl>
@@ -7841,7 +7841,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   function compareText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
 
-    // Accounts that share a linked trade on a date are traded together, so they
+  // Accounts that share a linked trade on a date are traded together, so they
   // are one trading day. Every other account has its own day.
   function tradingDayIds(rows) {
     const joined = new Map();
@@ -7993,7 +7993,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   const dimById = id => DIMS.find(d => d.id === id) || DIMS[0];
 
-    // One row per account. A linked trade becomes a row for each account in it,
+  // One row per account. A linked trade becomes a row for each account in it,
   // with that account's own P&L, outcome and R.
   function accountRows(rows) {
     return rows.flatMap(row => {
@@ -8198,7 +8198,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   const drills = new Map();
   let drillCount = 0;
 
-    function drill(title, rows, filter, accountId) {
+  function drill(title, rows, filter, accountId) {
     drillCount += 1;
     const key = `d${drillCount}`;
     drills.set(key, { title, ids: rows.map(row => row.id), filter: filter || null, accountId: accountId || null });
@@ -8898,7 +8898,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     return `<table class="tpa-table">
       <thead><tr>${head('name', options.first)}${Object.keys(columns).map(col => head(col, columns[col].label)).join('')}</tr></thead>
       <tbody>${sorted.map(g => `
-                <tr class="${g.m.n < MIN_RANKED ? 'is-thin' : ''}" data-tpa-drill="${drill(options.title ? options.title(g) : g.name || g.label, g.rows, options.filter ? options.filter(g) : null, id === 'dim-account' ? g.key : null)}">
+        <tr class="${g.m.n < MIN_RANKED ? 'is-thin' : ''}" data-tpa-drill="${drill(options.title ? options.title(g) : g.name || g.label, g.rows, options.filter ? options.filter(g) : null, id === 'dim-account' ? g.key : null)}">
           <td><button type="button" class="tpa-name">${esc(g.label)}</button>${sampleTag(g.m.n)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}</td>
           ${Object.keys(columns).map(col => `<td data-label="${columns[col].label}">${columns[col].html(g, max)}</td>`).join('')}
         </tr>`).join('')}</tbody>
@@ -8907,7 +8907,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   // ── edge: performance breakdown ──────────────────────────────────
   function renderExplorer() {
-        const accounts = new Set(accountRows(view.rows).map(row => row.accountId)).size;
+    const accounts = new Set(accountRows(view.rows).map(row => row.accountId)).size;
     const dims = DIMS.filter(d => d.id !== 'account' || accounts > 1);
     if (!dims.some(d => d.id === state.dim)) state.dim = 'strategy';
     const dim = dimById(state.dim);
@@ -9199,7 +9199,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       return { label, title: `Days with ${label}${label.includes('trade') ? '' : ' trades'}`, rows: list.flatMap(day => day.rows), n: list.length, noun: 'day', value: list.length ? total / list.length : null, tip: `${count(list.length, 'day')}, ${green} profitable, ${money(total)} in total.` };
     });
     const trades = days.reduce((sum, day) => sum + day.rows.length, 0);
-        host.innerHTML = columnsHtml(items) + `<div class="tpa-note tpa-foot">You average ${(trades / days.length).toFixed(1)} trades on a trading day, and ${most} at the most. Each account counts as its own day, and accounts that share a trade count as one.</div>`;
+    host.innerHTML = columnsHtml(items) + `<div class="tpa-note tpa-foot">You average ${(trades / days.length).toFixed(1)} trades on a trading day, and ${most} at the most. Each account counts as its own day, and accounts that share a trade count as one.</div>`;
   }
 
   function renderAfter() {
@@ -9705,7 +9705,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   function renderDrawer() {
     const { item, sort, limit } = drawerState;
     const ids = new Set(item.ids);
-        const found = getBase().rows.filter(row => ids.has(row.id)); // already in date and time order
+    const found = getBase().rows.filter(row => ids.has(row.id)); // already in date and time order
     const rows = item.accountId ? accountRows(found).filter(row => row.accountId === item.accountId) : found;
     const m = measure(rows);
     const sorted = [...rows];
@@ -9726,7 +9726,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     $('tpaDrawerList').innerHTML = sorted.slice(0, limit).map(row => {
       const meta = [row.strategy, formatTradeDirection(row.direction)].filter(v => v && v !== 'Unknown').join(', ');
       const right = [row.r === null ? '' : rText(row.r), OUTCOME_LABELS[row.outcome]].filter(Boolean).join(', ');
-            const tags = [getTradeExecutions(row.t).length > 1 ? `${row.t.executions.length} accounts` : '', row.grade ? `Grade ${row.grade}` : '', row.rules === 'no' ? 'Rules broken' : ''].filter(Boolean).map(text => `<span class="tpa-tag">${esc(text)}</span>`)
+      const tags = [getTradeExecutions(row.t).length > 1 ? `${row.t.executions.length} accounts` : '', row.grade ? `Grade ${row.grade}` : '', row.rules === 'no' ? 'Rules broken' : ''].filter(Boolean).map(text => `<span class="tpa-tag">${esc(text)}</span>`)
         .concat(row.mistakes.map(text => `<span class="tpa-tag weakness">${esc(text)}</span>`)).join('');
       return `<button type="button" class="tpa-trade" data-drawer="trade" data-id="${esc(row.id)}" title="Open this trade">
         <strong>${esc(row.asset || 'Trade')}${meta ? `, ${esc(meta)}` : ''}</strong><b class="${toneOf(row.pnl)}">${money(row.pnl)}</b>
@@ -9789,8 +9789,9 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const dated = view.rows.filter(row => row.key);
     const span = range ? range.label : dated.length ? formatDateRangeLabel(parseLocalDateKey(dated[0].key), parseLocalDateKey(dated[dated.length - 1].key)) : '';
     const parts = [`<span><b>${count(m.n, 'closed trade')}</b></span>`, `<span>${esc(span)}</span>`, `<span>${esc(getAccountPickerLabel())}</span>`];
-        const executions = view.rows.reduce((sum, row) => sum + getTradeExecutions(row.t).length, 0);
+    const executions = view.rows.reduce((sum, row) => sum + getTradeExecutions(row.t).length, 0);
     if (executions > m.n) parts.push(`<span>${count(executions, 'execution')} across accounts</span>`);
+    if (prev) parts.push(`<span>Compared with ${esc(range.prev.label)} (${count(before.length, 'trade')})</span>`);
     if (m.n < SMALL_SAMPLE) parts.push('<span class="tpa-caution">Few trades in view, so treat these figures as provisional</span>');
     if (undated) parts.push(`<span>${count(undated, 'trade')} without a date, counted in totals but not plotted</span>`);
     if (data.skipped) parts.push(`<span>${count(data.skipped, 'trade')} without a result or P&amp;L left out</span>`);
@@ -14304,7 +14305,7 @@ function applyAccountNameToLoadedTrades(accountId, name) {
     if (!Array.isArray(list)) return;
 
     list.forEach(t => {
-            getTradeExecutions(t).forEach(x => {
+      getTradeExecutions(t).forEach(x => {
         if (x.account_id === accountId && x.broker_accounts) x.broker_accounts.name = name;
       });
     });
@@ -16423,7 +16424,7 @@ function resetPointsCalc() {
   if (tok !== calendarLoadToken) return;
 
   calTradesCache = await tradesRes.json();
-    calTradesCache = mergeLinkedTrades(calTradesCache);
+  calTradesCache = mergeLinkedTrades(calTradesCache);
 
   calNotesCache = await notesRes.json();
   if (!Array.isArray(calNotesCache)) calNotesCache = [];
@@ -16459,7 +16460,7 @@ function resetPointsCalc() {
       })
     ]);
 
-        const tradeRows = await tradesRes.json();
+    const tradeRows = await tradesRes.json();
     const notes = await notesRes.json();
 
     if (!Array.isArray(tradeRows) || !Array.isArray(notes)) return;
@@ -17102,7 +17103,7 @@ async function closeDayModal() {
   });
 
   dayTrades = await res.json();
-    dayTrades = mergeLinkedTrades(dayTrades);
+  dayTrades = mergeLinkedTrades(dayTrades);
   renderDayTrades();
 }
 
@@ -17142,7 +17143,8 @@ async function closeDayModal() {
             <div class="trade-feed-detail">
                             ${t.confluences_used?.length ? `${t.confluences_used.length} confluences` : 'No confluences'}${t.actual_rr ? ` · ${t.actual_rr}R` : ''}${timeDisplay ? ` · ${timeDisplay}` : ''}${!t.followed_rules ? ' · <span style="color:var(--danger);">Rules broken</span>' : ''}${renderTradeRuleFlag(options.violations)}
             </div>
-                        ${t.trade_group_id ? `<div class="trade-feed-detail">${renderLinkedTradeButton(t)}</div>` : ''}
+            ${t.trade_group_id ? `<div class="trade-feed-detail">${renderLinkedTradeButton(t)}</div>` : ''}
+            ${t.notes ? `<div class="trade-feed-detail" style="margin-top:3px;font-style:italic;">"${t.notes}"</div>` : ''}
           </div>
           <div class="trade-feed-pnl ${pnlClass}">${formatPnl(pnl)}</div>
           <div class="trade-feed-actions">
@@ -17154,7 +17156,7 @@ async function closeDayModal() {
         </div>`;
     }
 
-        async function deleteTrade(id) {
+    async function deleteTrade(id) {
   if (getLinkedTradeRows(id).length > 1) { openLinkedTradeModal(id, 'delete'); return; }
   if (!confirm('Delete this trade?')) return;
 
@@ -17486,7 +17488,7 @@ async function openEditTrade(id) {
   }
 }
 
-                function closeLogTrade() {
+        function closeLogTrade() {
   document.getElementById('logTradeModal').classList.remove('active');
   resetTradeAccountForm();
   resetTradeExtras();
@@ -17564,7 +17566,7 @@ function loadStrategyConfluences(options = {}) {
   `).join('');
 }
 
-        async function saveTrade() {
+    async function saveTrade() {
   const strategyId = document.getElementById('tradeStrategy').value;
   // One account uses the form's own inputs, as always. Several accounts, or a
   // trade that is already linked, are saved together by save_linked_trade().
@@ -18711,7 +18713,7 @@ const displayStrategy = !isSingleAccountActive() ? `${accountName} · ${strategy
     if (directionFilter && directionFilter !== '__missing' && directionValue !== directionFilter) return false;
 
     if (searchRaw) {
-            const accountName = getTradeAccountNames(t).join(' ');
+      const accountName = getTradeAccountNames(t).join(' ');
       const directionText = directionValue ? formatTradeDirection(directionValue) : '';
       const confluenceText = Array.isArray(t.confluences_used) ? t.confluences_used.join(' ') : '';
       const timeText = t.trade_time ? formatDisplayTime(t.trade_time) : '';
@@ -18951,11 +18953,12 @@ const strategy = t.strategies?.name || '';
     <div class="trades-mobile-chips">
       ${resultLabel ? `<span class="trades-mobile-chip ${escapeHtml(resultValue)}">${escapeHtml(resultLabel)}</span>` : ''}
       ${typeText ? `<span class="trades-mobile-chip">${escapeHtml(typeText)}</span>` : ''}
-            ${t.trade_group_id ? renderLinkedTradeButton(t, Array.isArray(t.executions) ? accountName : '') : ''}
+      ${directionText ? `<span class="trades-mobile-chip">${escapeHtml(directionText)}</span>` : ''}
+      ${t.trade_group_id ? renderLinkedTradeButton(t, Array.isArray(t.executions) ? accountName : '') : ''}
     </div>
   </div>
 </div>
-            <div class="trades-table-cell muted">${renderTradeAccountCell(t)}</div>
+      <div class="trades-table-cell muted">${renderTradeAccountCell(t)}</div>
       <div class="trades-table-cell">${resultHtml}</div>
       <div class="trades-table-cell" style="color:${hasPnl ? pnlColor : 'var(--text2)'};font-weight:${hasPnl ? '700' : '400'};">${hasPnl ? formatPnl(pnl) : dash}</div>
       <div class="trades-table-cell muted">${rrText ? escapeHtml(rrText) : dash}</div>
@@ -19002,7 +19005,8 @@ const strategy = t.strategies?.name || '';
 
     async function openEditTradeFromList(id) { logFromPage = true; await openEditTrade(id); }
 
-          if (getLinkedTradeRows(id).length > 1) { openLinkedTradeModal(id, 'delete'); return; }
+    async function deleteTradeFromList(id) {
+      if (getLinkedTradeRows(id).length > 1) { openLinkedTradeModal(id, 'delete'); return; }
       if (!confirm('Delete this trade?')) return;
       const trade = allTrades.find(t => t.id === id);
       await fetch(`${SUPABASE_URL}/rest/v1/trades?id=eq.${id}`, { method: 'DELETE', headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` } });
@@ -21832,7 +21836,7 @@ clearPrintChartImage();
     list.innerHTML = '<div class="prints-empty">Log a trade first, then publish it as a Print.</div>';
   } else {
     list.innerHTML = trades.map(t => {
-            const alreadyPosted = getLinkedTradeRows(t.id).some(x => existingTradeIds.has(x.id));
+      const alreadyPosted = getLinkedTradeRows(t.id).some(x => existingTradeIds.has(x.id));
       const strategy = t.strategies?.name || 'Unknown Strategy';
       const asset = t.asset ? ` · ${t.asset}` : '';
       const rr = t.actual_rr ? ` · ${t.actual_rr}R` : '';
@@ -23280,7 +23284,7 @@ function getTradeAccountKey(trade) {
 
 function getTradeRecapSelectedTrades() {
   if (tradeRecapMode === 'trade') return tradeRecapTrade ? [tradeRecapTrade] : [];
-    return mergeLinkedTrades(tradeRecapSummaryTrades.filter(t => tradeRecapSelectedAccountKeys.has(getTradeAccountKey(t))));
+  return mergeLinkedTrades(tradeRecapSummaryTrades.filter(t => tradeRecapSelectedAccountKeys.has(getTradeAccountKey(t))));
 }
 
 function getTradeRecapCardData() {
@@ -23499,7 +23503,7 @@ function openSummaryRecapModal(mode, trades, label) {
 
     tradeRecapMode = mode === 'week' || mode === 'month' ? mode : 'day';
   tradeRecapTrade = null;
-    tradeRecapSummaryTrades = Array.isArray(trades) ? trades.flatMap(getTradeExecutions) : [];
+  tradeRecapSummaryTrades = Array.isArray(trades) ? trades.flatMap(getTradeExecutions) : [];
   tradeRecapSummaryLabel = label || '';
   tradeRecapAccountOptions = buildTradeRecapAccountOptions(tradeRecapSummaryTrades);
   tradeRecapSelectedAccountKeys = new Set(tradeRecapAccountOptions.map(o => o.key));
@@ -30119,7 +30123,7 @@ function updateTradeRuleWarning() {
   if (!rules.length || !dateStr) { hideTradeRuleWarning(); return; }
 
   const preview = buildPreviewTradeFromLogForm(dateStr);
-    const editingIds = new Set([editingTradeId, ...tradeAccountForm.saved.values()]);
+  const editingIds = new Set([editingTradeId, ...tradeAccountForm.saved.values()]);
   const others = getActiveAccountTrades().filter(t => t.date === dateStr && !getTradeExecutions(t).some(x => editingIds.has(x.id)));
   const found = getDayRuleViolations([...others, preview], rules).tradeViolations.get(PREVIEW_TRADE_ID) || [];
 
