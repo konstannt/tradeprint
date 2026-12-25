@@ -2464,11 +2464,13 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 }
 
 .cal-day-news svg { width: 10px; height: 10px; stroke: var(--danger); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cal-day-news.standard svg { stroke: var(--warn); }
 .cal-cell.other-month .cal-day-news { opacity: 0.55; }
 
 @media (hover: hover) and (pointer: fine) {
   .cal-day-news { pointer-events: auto; cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
   .cal-day-news:hover { background: var(--raised); border-color: var(--neg-line); color: var(--text); }
+  .cal-day-news.standard:hover { border-color: var(--warn-line); }
 }
 
 @media (max-width: 768px) {
@@ -2496,6 +2498,9 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 
 .econ-news-btn:hover { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.18); }
 .econ-news-btn svg { width: 14px; height: 14px; stroke: var(--danger); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.econ-news-btn.standard { border-color: var(--warn-line); background: var(--warn-soft); }
+.econ-news-btn.standard:hover { border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.18); }
+.econ-news-btn.standard svg { stroke: var(--warn); }
 .econ-news-btn-short { display: none; }
 
 @media (max-width: 640px) {
@@ -2527,6 +2532,8 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 .econ-day-strip:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
 .econ-day-strip-icon { display: inline-flex; flex: 0 0 auto; }
 .econ-day-strip-icon svg { width: 14px; height: 14px; stroke: var(--danger); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.econ-day-strip.standard:hover { border-color: var(--warn-line); }
+.econ-day-strip.standard .econ-day-strip-icon svg { stroke: var(--warn); }
 .econ-day-strip-label { flex: 0 0 auto; white-space: nowrap; }
 .econ-day-strip-label b { color: var(--text); font-weight: 600; }
 .econ-day-strip-events { flex: 1 1 auto; min-width: 0; padding-left: 10px; border-left: 1px solid var(--line); overflow: hidden; white-space: nowrap; }
@@ -2547,6 +2554,52 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 .econ-modal-date { font-size: 21px; }
 .econ-modal-sub { margin-top: 4px; font-size: var(--fs-md); color: var(--text2); }
 .econ-modal-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 28px 28px; }
+.econ-filter { display: inline-flex; align-self: flex-start; flex-shrink: 0; gap: 3px; margin: 16px 28px 0; padding: 3px; background: var(--inset); border: 1px solid var(--line-soft); border-radius: var(--r-md); }
+.econ-filter[hidden] { display: none; }
+.econ-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.econ-filter-btn:hover { color: var(--text); }
+.econ-filter-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
+.econ-filter-btn.active { background: var(--raised); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
+.econ-filter-btn.active:focus-visible { box-shadow: 0 0 0 1px var(--accent); }
+.econ-filter-count { color: var(--text2); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.econ-impact-badge {
+  grid-area: impact;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--neg-line);
+  border-radius: 999px;
+  background: var(--neg-soft);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.econ-impact-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); }
+.econ-impact-badge.standard { border-color: var(--warn-line); background: var(--warn-soft); }
+.econ-impact-badge.standard::before { background: var(--warn); }
+
 .econ-day-heading { margin: 12px 0 2px; font-size: var(--fs-sm); font-weight: 600; color: var(--text2); }
 .econ-day-heading:first-child { margin-top: 0; }
 
@@ -2556,8 +2609,8 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 
 .econ-card-head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "time name chev";
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "time name impact chev";
   align-items: center;
   column-gap: 14px;
   width: 100%;
@@ -2580,7 +2633,7 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 .econ-card-head:hover .econ-card-chevron { border-color: var(--text); }
 .econ-card:not(.open) .econ-card-name { font-size: var(--fs-base); font-weight: 600; }
 .econ-card:not(.open) .econ-status-pill, .econ-card:not(.open) .econ-card-time span { display: none; }
-.econ-card.open .econ-card-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "time status chev" "name name name"; column-gap: 10px; row-gap: 6px; padding: 14px 18px 0; }
+.econ-card.open .econ-card-head { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "time status chev" "name impact impact"; column-gap: 10px; row-gap: 6px; padding: 14px 18px 0; }
 .econ-card.open .econ-card-head:hover { background: none; }
 .econ-card.open .econ-card-chevron { transform: rotate(45deg); }
 .econ-card-body { display: none; padding: 0 18px 16px; }
@@ -2645,10 +2698,25 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
   .econ-card-body { padding: 0 14px 14px; }
   .econ-metric-row { grid-template-columns: minmax(0, 1fr) 84px 84px; padding: 9px 10px; }
   .econ-card-name { font-size: 15px; }
+  .econ-filter { margin: 14px 16px 0; }
+}
+
+@media (max-width: 560px) {
+  .econ-filter { display: flex; align-self: stretch; }
+  .econ-filter-btn { flex: 1 1 auto; min-height: 34px; padding: 0 6px; gap: 4px; }
+  .econ-card-head { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "time name chev" ". impact chev"; row-gap: 6px; }
+  .econ-card.open .econ-card-head { grid-template-areas: "time status chev" "name name name" "impact impact impact"; }
+  .econ-impact-badge { justify-self: start; }
+}
+
+@media (max-width: 350px) {
+  .econ-filter-count { display: none; }
 }
 
 @media (max-width: 400px) {
   .econ-modal-body { padding: 14px 12px 22px; }
+  .econ-filter { margin: 12px 12px 0; }
+  .econ-filter-btn { font-size: var(--fs-xs); }
   .econ-card-head { padding: 12px; }
   .econ-card.open .econ-card-head { padding: 12px 12px 0; }
   .econ-card-body { padding: 0 12px 12px; }
@@ -6049,6 +6117,11 @@ body.light .prop-modal-box input[type="date"]::-webkit-calendar-picker-indicator
       <div class="day-modal-header-actions">
         <button class="day-modal-close" type="button" onclick="closeEconModal()" aria-label="Close">×</button>
       </div>
+    </div>
+    <div class="econ-filter" id="econImpactFilter" role="group" aria-label="Filter economic events by impact" hidden>
+      <button type="button" class="econ-filter-btn active" data-impact="all" aria-pressed="true" onclick="setEconImpactFilter('all')">All Events <span class="econ-filter-count"></span></button>
+      <button type="button" class="econ-filter-btn" data-impact="high" aria-pressed="false" onclick="setEconImpactFilter('high')">High Impact <span class="econ-filter-count"></span></button>
+      <button type="button" class="econ-filter-btn" data-impact="standard" aria-pressed="false" onclick="setEconImpactFilter('standard')">Standard Impact <span class="econ-filter-count"></span></button>
     </div>
     <div class="day-modal-body econ-modal-body" id="econModalBody"></div>
   </div>
@@ -24041,7 +24114,8 @@ function renderWeekTrades(source = calTradesCache) {
 }
 
     // ═══════════════════════════════════════════════════════════════
-// ECONOMIC NEWS · U.S. high-impact calendar (BLS / BEA / Census / Fed / DOL)
+// ECONOMIC NEWS · U.S. economic calendar (BLS / BEA / Census / Fed / DOL)
+// Each event is High or Standard Impact. The backend sets it (config.ts); this file only reads it.
 // Reads public.economic_events + economic_event_metrics (RLS: authenticated read-only)
 // ═══════════════════════════════════════════════════════════════
 const ECON_SUPABASE_URL = 'https://fpdedufotkmvjsvxdcmk.supabase.co';
@@ -24055,7 +24129,7 @@ const econRangeCache = new Map();   // 'start|end' → { loadedAt }
 const econInflight = new Map();     // 'start|end' → Promise
 const econEventsById = {};          // id → event
 let econEventsByDate = {};          // 'YYYY-MM-DD' (Eastern release day) → [events]
-let econModalState = null;          // { mode: 'day' | 'week', start, end, focusId }
+let econModalState = null;          // { mode: 'day' | 'week', start, end, focusId, impact: 'all' | 'high' | 'standard' }
 let econModalTimer = null;
 let econModalPointerStartedInside = false;
 let econDayModalDate = null;
@@ -24229,6 +24303,32 @@ function formatEconValue(metric, which) {
   return formatEconNumber(num, metric.unit, metric.display_precision ?? 1);
 }
 
+// ── impact ─────────────────────────────────────────────────────
+const ECON_IMPACT_LABELS = { high: 'High Impact', standard: 'Standard Impact' };
+
+function getEconImpact(ev) {
+  return ev && ev.impact === 'standard' ? 'standard' : 'high';
+}
+
+function countEconImpacts(events) {
+  const standard = events.filter(ev => getEconImpact(ev) === 'standard').length;
+  return { all: events.length, high: events.length - standard, standard };
+}
+
+// Colour of a group of events: red if any is high impact, amber if all are standard.
+function getEconGroupImpact(events) {
+  return events.some(ev => getEconImpact(ev) === 'high') ? 'high' : 'standard';
+}
+
+// "3 economic events: 1 high impact, 2 standard impact"
+function getEconCountLabel(events) {
+  const n = countEconImpacts(events);
+  const parts = [];
+  if (n.high) parts.push(`${n.high} high impact`);
+  if (n.standard) parts.push(`${n.standard} standard impact`);
+  return `${n.all} economic event${n.all === 1 ? '' : 's'}: ${parts.join(', ')}`;
+}
+
 function getEconNewsButtonLabel(events) {
   if (events.length === 1) {
     const ev = events[0];
@@ -24241,9 +24341,9 @@ function getEconNewsButtonLabel(events) {
 function renderCalendarEconIndicator(dateStr) {
   const events = getEconEventsForDate(dateStr);
   if (!events.length) return '';
-  const title = events.map(ev => `${formatEconTime(ev).local} · ${ev.short_name || ev.display_name}`).join('\n');
-  const label = `${events.length} high-impact economic event${events.length === 1 ? '' : 's'}`;
-  return `<div class="cal-day-news" title="${econEscape(title)}" aria-label="${econEscape(label)}">${ECON_NEWS_ICON}<span>${events.length}</span></div>`;
+  const title = events.map(ev => `${formatEconTime(ev).local} · ${ev.short_name || ev.display_name} · ${ECON_IMPACT_LABELS[getEconImpact(ev)]}`).join('\n');
+  const label = getEconCountLabel(events);
+  return `<div class="cal-day-news ${getEconGroupImpact(events)}" title="${econEscape(title)}" aria-label="${econEscape(label)}">${ECON_NEWS_ICON}<span>${events.length}</span></div>`;
 }
 
 function refreshCalendarEconIndicators() {
@@ -24364,13 +24464,14 @@ async function renderDayEconPreview(dateStr, options = {}) {
     const countText = `${events.length} event${events.length === 1 ? '' : 's'}`;
     const inline = events.length <= ECON_STRIP_MAX_INLINE;
 
-    nodes.block.title = events.map(ev => `${formatEconTime(ev).local} · ${ev.display_name} (${getEconStatus(ev).label})`).join('\n');
+    nodes.block.title = events.map(ev => `${formatEconTime(ev).local} · ${ev.display_name} · ${ECON_IMPACT_LABELS[getEconImpact(ev)]} (${getEconStatus(ev).label})`).join('\n');
     nodes.block.innerHTML = `
       <span class="econ-day-strip-icon">${ECON_NEWS_ICON}</span>
       <span class="econ-day-strip-label"><b>News</b><span class="econ-day-strip-sep">·</span>${countText}</span>
       ${inline ? `<span class="econ-day-strip-events">${events.map(renderEconStripEvent).join('<span class="econ-day-strip-sep">·</span>')}</span>` : ''}
       <span class="econ-day-strip-chevron" aria-hidden="true">›</span>`;
     nodes.block.classList.toggle('is-summary', !inline);
+    nodes.block.classList.toggle('standard', getEconGroupImpact(events) === 'standard');
     nodes.block.style.display = '';
     fitDayEconStrip();
   };
@@ -24414,6 +24515,10 @@ async function renderWeekEconButton(startStr, endStr, options = {}) {
     const events = getEconEventsInRange(startStr, endStr);
     btn.style.display = events.length ? 'inline-flex' : 'none';
     btn.innerHTML = `${ECON_NEWS_ICON}<span>News ${events.length}</span>`;
+    if (!events.length) return;
+    btn.classList.toggle('standard', getEconGroupImpact(events) === 'standard');
+    btn.title = getEconCountLabel(events);
+    btn.setAttribute('aria-label', `Economic news for this week. ${getEconCountLabel(events)}`);
   };
 
   paint();
@@ -24431,7 +24536,7 @@ function openEconModalForWeek() {
 function openEconModal(mode, start, end, focusId = null) {
   const modal = document.getElementById('econModal');
   if (!modal) return;
-    econModalState = { mode, start, end, focusId, expanded: new Set(focusId ? [focusId] : []) };
+    econModalState = { mode, start, end, focusId, impact: 'all', expanded: new Set(focusId ? [focusId] : []) };
   renderEconModal();
   modal.classList.add('active');
   loadEconEvents(start, end).then(() => renderEconModal());
@@ -24476,22 +24581,46 @@ function stopEconLiveRefresh() {
   econModalTimer = null;
 }
 
+// Impact filter. The choice lives on econModalState, so live refreshes keep it.
+// It only changes what the modal shows: loading, caching and the calendar always use every event.
+function setEconImpactFilter(impact) {
+  if (!econModalState) return;
+  econModalState.impact = impact === 'high' || impact === 'standard' ? impact : 'all';
+  renderEconModal();
+}
+
+function renderEconImpactFilter(events) {
+  const wrap = document.getElementById('econImpactFilter');
+  if (!wrap) return;
+  const counts = countEconImpacts(events);
+  wrap.hidden = !events.length;
+  wrap.querySelectorAll('.econ-filter-btn').forEach(btn => {
+    const active = btn.dataset.impact === econModalState.impact;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.querySelector('.econ-filter-count').textContent = counts[btn.dataset.impact];
+  });
+}
+
 function renderEconModal() {
   if (!econModalState) return;
-  const { mode, start, end, focusId } = econModalState;
+  const { mode, start, end, focusId, impact } = econModalState;
   const title = document.getElementById('econModalTitle');
   const sub = document.getElementById('econModalSub');
   const body = document.getElementById('econModalBody');
   if (!title || !sub || !body) return;
 
-  const events = getEconEventsInRange(start, end);
+  const allEvents = getEconEventsInRange(start, end);
+  const events = impact === 'all' ? allEvents : allEvents.filter(ev => getEconImpact(ev) === impact);
+  const impactWord = impact === 'all' ? '' : `${impact}-impact `;
   title.textContent = mode === 'day' ? formatEconDateLong(start) : `${formatEconDateShort(start)} to ${formatEconDateShort(end)}`;
   sub.textContent = events.length
-    ? `${events.length} high-impact U.S. release${events.length === 1 ? '' : 's'}`
-    : 'No high-impact U.S. releases';
+    ? `${events.length} ${impactWord}U.S. economic release${events.length === 1 ? '' : 's'}`
+    : `No ${impactWord}U.S. economic releases`;
+  renderEconImpactFilter(allEvents);
 
   if (!events.length) {
-    body.innerHTML = `<div class="econ-empty">No high-impact U.S. economic events ${mode === 'day' ? 'on this day' : 'this week'}.</div>`;
+    body.innerHTML = `<div class="econ-empty">No ${impactWord}U.S. economic events ${mode === 'day' ? 'on this day' : 'this week'}.</div>`;
     return;
   }
 
@@ -24506,7 +24635,7 @@ function renderEconModal() {
   } else {
     html = events.map(ev => renderEconEventCard(ev, ev.id === focusId)).join('');
   }
-  html += `<div class="econ-modal-note">Times are shown in your local time zone alongside the official Eastern time. Sources: BLS, BEA, U.S. Census Bureau, Federal Reserve, DOL. "High impact" is Tradeprint's curated list of major U.S. releases.</div>`;
+  html += `<div class="econ-modal-note">Times are shown in your local time zone alongside the official Eastern time. Sources: BLS, BEA, U.S. Census Bureau, Federal Reserve, DOL. High Impact and Standard Impact are Tradeprint's own classifications.</div>`;
   body.innerHTML = html;
 
   if (focusId) {
@@ -24525,6 +24654,7 @@ function renderEconEventCard(ev, focused = false) {
   const metrics = ev.metrics || [];
   const timeHtml = t.same ? `${econEscape(t.et)} ET` : `${econEscape(t.local)} <span>· ${econEscape(t.et)} ET</span>`;
   const expanded = !!(econModalState && econModalState.expanded && econModalState.expanded.has(ev.id));
+  const impact = getEconImpact(ev);
 
   let metricsHtml = '';
   if (metrics.length) {
@@ -24562,11 +24692,12 @@ function renderEconEventCard(ev, focused = false) {
     <button type="button" class="econ-card-head" aria-expanded="${expanded ? 'true' : 'false'}" onclick="toggleEconEventCard(this)">
       <span class="econ-card-time">${timeHtml}</span>
       <span class="econ-card-name">${econEscape(ev.display_name)}</span>
+      <span class="econ-impact-badge ${impact}">${ECON_IMPACT_LABELS[impact]}</span>
       <span class="econ-status-pill ${econEscape(s.key)}">${econEscape(s.label)}</span>
       <span class="econ-card-chevron" aria-hidden="true"></span>
     </button>
     <div class="econ-card-body">
-      <div class="econ-card-meta">${econEscape(ev.currency || 'USD')} · <b>High Impact</b> · ${econEscape(ev.agency_name)}</div>
+      <div class="econ-card-meta">${econEscape(ev.currency || 'USD')} · ${econEscape(ev.agency_name)}</div>
       ${metricsHtml}
       <div class="econ-card-foot">
         ${foot.map(line => `<div class="econ-card-foot-line">${line}</div>`).join('')}
