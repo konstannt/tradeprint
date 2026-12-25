@@ -11344,7 +11344,7 @@ const KEEPALIVE_MAX_BYTES = 60000;
 const EDITOR_PLACEHOLDER_SRC = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221%22 height=%221%22/%3E';
 
 const MIN_DATE = new Date(2026, 0, 1);
-    const CAL_MAX_DATE = new Date(2026, 11, 1); // furthest month the calendar can navigate to (Dec 2026)
+    const CAL_MAX_DATE = new Date(2027, 11, 1); // calendar always reaches at least December 2027
 let allPageNotes = [];
 let currentNoteId = null;
 let noteSaveTimer = null;
@@ -16487,13 +16487,15 @@ function resetPointsCalc() {
         function getCalMonthIndex(year, month) { return year * 12 + month; }
     function getCalMinMonthIndex() { return getCalMonthIndex(MIN_DATE.getFullYear(), MIN_DATE.getMonth()); }
     function getCalMaxMonthIndex() {
-      const now = new Date();
-      // Never lock the user out of the real current month, even after Dec 2026.
-      return Math.max(
-        getCalMonthIndex(CAL_MAX_DATE.getFullYear(), CAL_MAX_DATE.getMonth()),
-        getCalMonthIndex(now.getFullYear(), now.getMonth())
-      );
-    }
+  const now = new Date();
+  // Automatically unlock the next calendar year every July.
+  const ahead = new Date(now.getFullYear(), now.getMonth() + 6, 1);
+
+  return Math.max(
+    getCalMonthIndex(CAL_MAX_DATE.getFullYear(), CAL_MAX_DATE.getMonth()),
+    getCalMonthIndex(ahead.getFullYear(), 11)
+  );
+}
 
     function updateNavButtons() {
       const prevBtn = document.querySelector('.cal-nav-btn');
