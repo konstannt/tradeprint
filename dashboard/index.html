@@ -4514,7 +4514,89 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 .pf-choices b { display: block; font-weight: 600; }
 .pf-choices small { color: var(--text2); font-size: var(--fs-sm); }
 
+/* Tabs */
+.pf-tabs { display: flex; gap: 2px; margin: -6px 0 20px; border-bottom: 1px solid var(--line); }
+.pf-tabs button { position: relative; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: none; color: var(--text2); font: inherit; font-size: var(--fs-base); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.pf-tabs button:hover { color: var(--text); background: var(--hover); }
+.pf-tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; }
+.pf-tabs button[aria-selected="true"]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 1px; background: var(--accent); }
+#page-prop.is-detail > .pf-tabs, #page-prop.is-finance .pf-on-accounts, #page-prop:not(.is-finance) .pf-on-finance { display: none; }
+
+/* Financial Overview */
+.pf-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pf-empty .pf-empty-actions button { margin: 0; }
+.pf-life-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.pf-life-head span { display: block; color: var(--text2); font-size: var(--fs-md); }
+.pf-life-head b { display: block; margin-top: 3px; font-family: var(--font-num); font-size: 24px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.pf-life-head small { color: var(--text2); font-size: var(--fs-sm); text-align: right; }
+.pf-cor-fill.part { background: var(--accent); }
+.pf-life .pf-cor-fill { border-radius: 7px; }
+.pf-life .pf-cor-end.goal { background: var(--text); }
+
+.pf-fin-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 22px 0 0; }
+.pf-fin-filters .pf-filters { margin: 0; }
+.pf-fin-selects { display: flex; flex: 0 1 auto; gap: 8px; min-width: 0; }
+.pf-fin-selects .tp-select { width: 190px; min-width: 0; }
+.pf-fin-selects .tp-select-menu { right: 0; left: auto; min-width: 100%; }
+.pf-fin-dates { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.pf-fin-dates label { display: flex; align-items: center; gap: 8px; color: var(--text2); font-size: var(--fs-sm); }
+.pf-fin-dates input { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-md); outline: none; background: var(--inset); color: var(--text); font: inherit; font-size: var(--fs-base); }
+.pf-fin-dates input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pf-scope { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 28px; margin: 16px 0 10px; }
+.pf-scope h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.pf-scope .pf-link { flex: 0 0 auto; }
+.pf-tape.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.pf-columns.pf-fin-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.pf-columns.pf-fin-split { grid-template-columns: minmax(270px, 1fr) minmax(0, 1.9fr); align-items: stretch; }
+.pf-fin-split .pf-meter { padding: 7px 0; }
+.pf-meter-row b small { display: inline-block; min-width: 46px; margin-left: 8px; color: var(--text2); font-size: var(--fs-sm); font-weight: 400; }
+.pf-fin-sum { margin-top: 8px; border-top: 1px solid var(--line-soft); }
+.pf-row.credit b { color: var(--success); }
+.pf-legend.squares span::before { width: 9px; height: 9px; border: 0; border-radius: 2px; vertical-align: -1px; background: var(--danger); }
+.pf-legend.squares .received::before { background: var(--success); }
+.pf-legend.squares .credited::before { background: var(--success); opacity: 0.45; }
+.pf-chart .back { fill: var(--success); opacity: 0.45; }
+.pf-chart .dim .back { opacity: 1; }
+.pf-chart .gain-area { fill: var(--pos-soft); }
+.pf-firms { display: grid; grid-template-columns: minmax(90px, 1.3fr) minmax(60px, 1fr) repeat(4, auto); }
+.pf-firms.partial { grid-template-columns: minmax(90px, 1.3fr) minmax(60px, 1fr) repeat(2, auto); }
+.pf-firm { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; column-gap: 20px; padding: 10px 0; border-top: 1px solid var(--line-soft); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.pf-firm.head { padding: 0 0 8px; border: 0; color: var(--text2); font-size: var(--fs-sm); }
+.pf-firm strong { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pf-firm > span:nth-child(n+3) { text-align: right; white-space: nowrap; }
+.pf-firm > span b { font-weight: 500; }
+.pf-firm-bars { display: grid; gap: 3px; min-width: 0; }
+.pf-firm-bars i { display: block; height: 5px; border-radius: 3px; }
+.pf-firm-bars i.red { background: var(--danger); }
+.pf-firm-bars i.green { background: var(--success); }
+
+.pf-txns { margin-top: 16px; }
+.pf-txns .pf-title-row span { color: var(--text2); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pf-txn-table { table-layout: fixed; }
+.pf-txn-table th:nth-child(1) { width: 118px; } .pf-txn-table th:nth-child(6) { width: 124px; } .pf-txn-table th:nth-child(7) { width: 52px; }
+.pf-txn-table tbody tr { cursor: pointer; }
+.pf-txn-table tbody tr:hover td { background: var(--hover); }
+.pf-txn-table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.pf-txn-table .date, .pf-txn-table .amount { white-space: nowrap; }
+.pf-txn-table .amount { font-weight: 600; }
+.pf-txn-table .account, .pf-txn-table .note { color: var(--text2); }
+.pf-txn-table .category small { display: none; }
+.pf-txn-table .edit { text-align: right; }
+.pf-txn-table .edit .pf-link { padding: 0; }
+.pf-txn-table .uncounted .amount { color: var(--text2); font-weight: 500; }
+.pf-txn-table .amount small { display: block; font-size: var(--fs-xs); font-weight: 400; }
+.pf-dash { color: var(--text-3); }
+.pf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.pf-delete { margin-right: auto; color: var(--danger) !important; }
+
 @media (max-width: 1100px) {
+  .pf-tape.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-tape.four .pf-tile:nth-child(3) { grid-column: auto; order: 0; border-top: 1px solid var(--line-soft); }
+  .pf-tape.four .pf-tile:nth-child(-n+2) { border-top: 0; }
+  .pf-tape.four .pf-tile:nth-child(4) { border-left: 1px solid var(--line-soft); }
+  .pf-fin-filters { flex-direction: column; align-items: stretch; }
+  .pf-columns.pf-fin-pair, .pf-columns.pf-fin-split { grid-template-columns: minmax(0, 1fr); }
   .pf-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-tile { padding: 13px 15px; border-left: 0; border-top: 1px solid var(--line-soft); }
   .pf-tile:nth-child(3) { grid-column: 1 / -1; order: -1; border-top: 0; }
@@ -4546,7 +4628,43 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
   #page-prop .page-header-actions .btn-primary { flex: 1 1 auto; }
 }
 
+@media (max-width: 880px) {
+  /* Each transaction becomes two or three lines: what and how much, then the details */
+  .pf-txn-table, .pf-txn-table tbody { display: block; }
+  .pf-txn-table thead { display: none; }
+  .pf-txn-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 14px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
+  .pf-txn-table tbody tr:first-child { border-top: 0; padding-top: 0; }
+  .pf-txn-table tbody tr:hover td { background: none; }
+  .pf-txn-table td { display: block; grid-column: 1; padding: 0; border: 0; color: var(--text2); font-size: var(--fs-sm); }
+  .pf-txn-table td:has(.pf-dash), .pf-txn-table .date, .pf-txn-table .firm, .pf-txn-table .account { display: none; }
+  .pf-txn-table .category small { display: block; margin-top: 1px; color: var(--text2); font-size: var(--fs-sm); font-weight: 400; }
+  .pf-txn-table .category { order: -2; color: var(--text); font-size: var(--fs-md); font-weight: 600; }
+  .pf-txn-table .amount { order: -1; grid-column: 2; grid-row: 1; font-size: var(--fs-md); }
+  .pf-txn-table .note { overflow: hidden; text-overflow: ellipsis; }
+  .pf-txn-table .edit { grid-column: 1 / -1; width: 0; height: 0; overflow: hidden; }   /* the whole row opens it; the button stays for keyboards and screen readers */
+  .pf-firms, .pf-firms.partial { display: block; }
+  .pf-firm.head { display: none; }
+  .pf-firm { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; padding: 13px 0; }
+  .pf-firm:nth-child(2) { border-top: 0; padding-top: 0; }
+  .pf-firm strong, .pf-firm-bars { grid-column: 1 / -1; }
+  .pf-firm > span:nth-child(n+3) { display: flex; justify-content: space-between; gap: 8px; text-align: left; font-size: var(--fs-sm); }
+  .pf-firm > span::before { content: attr(data-label); color: var(--text2); }
+}
+
+@media (max-width: 768px) {
+  .pf-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; }
+  .pf-fin-filters .pf-filters { margin: 0 -16px; }
+  .pf-fin-selects .tp-select { flex: 1 1 0; width: auto; }
+  .pf-fin-selects .tp-select-btn { min-height: 44px; }
+  .pf-fin-selects .tp-select:first-of-type .tp-select-menu { right: auto; left: 0; }
+  .pf-fin-dates label { flex: 1 1 130px; flex-direction: column; align-items: stretch; gap: 5px; }
+  .pf-fin-dates input { width: 100%; min-height: 44px; font-size: 16px; }
+  .pf-life-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .pf-life-head small { text-align: left; }
+}
+
 @media (max-width: 560px) {
+  .pf-tape.four .pf-tile b { font-size: clamp(13px, 4.2vw, 19px); }
   .pf-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-two { grid-template-columns: minmax(0, 1fr); }
   .pf-rule { grid-template-columns: minmax(0, 1fr) 106px 38px; gap: 10px; }
@@ -10479,14 +10597,22 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       <div class="page-header">
         <div>
           <h1>Prop Firm Command Center</h1>
-          <p>Every evaluation and funded account, measured against its own rules.</p>
+          <p id="propPageSub">Every evaluation and funded account, measured against its own rules.</p>
         </div>
-        <div class="page-header-actions">
+        <div class="page-header-actions pf-on-accounts">
           <button class="btn-secondary" type="button" onclick="openPropTemplates()">Templates</button>
           <button class="btn-primary" type="button" onclick="openPropAccountForm()">Add Prop Firm Account</button>
         </div>
+        <div class="page-header-actions pf-on-finance">
+          <button class="btn-secondary" type="button" onclick="openPropTxnForm(null, 'payout')">Log payout</button>
+          <button class="btn-primary" type="button" onclick="openPropTxnForm(null, 'expense')">Log expense</button>
+        </div>
       </div>
-      <div id="propCenterContent"></div>
+      <div class="pf-tabs" role="tablist" aria-label="Prop Firm Command Center" onkeydown="propTabKeydown(event)">
+        <button type="button" role="tab" id="propTab-accounts" aria-controls="propCenterContent" aria-selected="true" onclick="setPropTab('accounts')">Accounts</button>
+        <button type="button" role="tab" id="propTab-finance" aria-controls="propCenterContent" aria-selected="false" tabindex="-1" onclick="setPropTab('finance')">Financial Overview</button>
+      </div>
+      <div id="propCenterContent" role="tabpanel" aria-labelledby="propTab-accounts"></div>
     </div>
     
             <div class="page" id="page-pro">
@@ -25007,6 +25133,7 @@ const propState = {
   accountsKnown: false,    // the list of Tradeprint accounts has loaded
   selectedId: null,        // account open in the detail view, null = overview
   filter: 'open',
+  tab: 'accounts',         // 'accounts' or 'finance' (Financial Overview)
   tradeRows: 10,
   notice: null
 };
@@ -25034,6 +25161,16 @@ async function propFetchRows(path) {
   return data;
 }
 
+// Every entry, read page by page: a long history can be more than one request returns.
+async function propFetchEvents() {
+  const rows = [];
+  for (let offset = 0; ; offset += PROP_TRADES_PAGE) {
+    const page = await propFetchRows(`prop_events?user_id=eq.${user.id}&select=*&order=event_date.asc,created_at.asc,id.asc&limit=${PROP_TRADES_PAGE}&offset=${offset}`);
+    rows.push(...page);
+    if (page.length < PROP_TRADES_PAGE) return rows;
+  }
+}
+
 async function loadPropCenter() {
   if (propState.loadPromise) return propState.loadPromise;
 
@@ -25041,7 +25178,7 @@ async function loadPropCenter() {
     const mine = `user_id=eq.${user.id}&select=*`;
     const [accounts, events, templates] = await Promise.allSettled([
       propFetchRows(`prop_accounts?${mine}&order=created_at.asc`),
-      propFetchRows(`prop_events?${mine}&order=event_date.asc,created_at.asc`),
+      propFetchEvents(),
       propFetchRows(`prop_templates?${mine}&order=name.asc`)
     ]);
 
@@ -25252,6 +25389,7 @@ function renderPropCenter() {
   if (!page || !content) return;
   const acct = propState.selectedId ? getPropAccount(propState.selectedId) : null;
   page.classList.toggle('is-detail', !!acct);
+  renderPropTabs();
 
   if (propState.loadError) {
     content.innerHTML = `<div class="pf-empty"><h2>${escapeHtml(propState.loadError)}</h2><button class="btn-secondary" type="button" onclick="retryPropCenter()">Try again</button></div>`;
@@ -25260,6 +25398,14 @@ function renderPropCenter() {
   if (!propState.loaded) { content.innerHTML = '<div class="pf-loading" role="status">Loading your accounts...</div>'; return; }
 
   const notice = propState.notice ? `<div class="pf-note ${propState.notice.tone}" role="status"><div>${escapeHtml(propState.notice.text)}</div><button type="button" class="pf-link" onclick="dismissPropNotice()">Dismiss</button></div>` : '';
+  if (propState.tab === 'finance' && !acct) {
+    const main = document.querySelector('.main'), top = main?.scrollTop;
+    content.innerHTML = notice + renderPropFinance();
+    enhancePropFinSelects();
+    drawPropFinCharts();
+    if (main) main.scrollTop = top;
+    return;
+  }
   content.innerHTML = notice + (acct ? renderPropDetail(acct) : propState.accounts.length ? renderPropOverview() : renderPropEmpty());
   if (acct) drawPropCharts(acct);
 }
@@ -26506,12 +26652,20 @@ async function togglePropArchive(id) {
 async function deletePropAccount(id) {
   const a = getPropAccount(id);
   if (!a) return;
-  const n = getPropAccountEvents(id).filter(e => e.event_type === 'payout' || PROP_COST_TYPES[e.event_type]).length;
-  if (!confirm(`Delete ${propAccountName(a)}?${n ? ` Its ${propPlural(n, 'payout and cost entry').replace('entrys', 'entries')} will be deleted too. Archive it instead to keep them.` : ''} This can't be undone. Your Tradeprint account and its trades stay.`)) return;
+  const money = getPropAccountEvents(id).filter(propIsMoneyEvent);
+  // Before the database update, deleting an account would still delete its payouts and costs. Don't let that happen silently.
+  if (money.length && !('account_name' in money[0])) {
+    propState.notice = { tone: 'warn', text: `${propAccountName(a)} was not deleted. ${PROP_FIN_UPDATE_NEEDED} Until then, archive it instead.` };
+    renderPropCenter();
+    return;
+  }
+  if (!confirm(`Delete ${propAccountName(a)}?${money.length ? ` Its payouts and costs (${money.length}) stay in your Financial Overview.` : ''} This can't be undone. Your Tradeprint account and its trades stay.`)) return;
   try {
     await propRemove('prop_accounts', id);
     propState.accounts = propState.accounts.filter(x => x.id !== id);
-    propState.events = propState.events.filter(e => e.prop_account_id !== id);
+    // The database has kept the payouts and costs, without the account. Read them back; if that fails, show the same thing locally.
+    const kept = money.map(e => ({ ...e, prop_account_id: null, firm_name: a.firm_name || e.firm_name || null, account_name: propAccountName(a) }));
+    propState.events = await propFetchEvents().catch(() => [...propState.events.filter(e => e.prop_account_id !== id), ...kept]);
     propState.selectedId = null;
   } catch (err) { propState.notice = { tone: 'warn', text: err.message }; }
   renderPropCenter();
@@ -26579,6 +26733,7 @@ async function savePropPayout(id, eventId, btn) {
 // payout_count and cycles are worked out from the payouts themselves, so edits and deletes always line up.
 async function syncPropPayoutCount(id) {
   const a = getPropAccount(id);
+  if (!a) return;
   const paid = getPropAccountEvents(id).filter(e => e.event_type === 'payout' && e.status === 'paid' && (!a.stage_started_at || e.event_date >= a.stage_started_at)).map(e => e.meta?.paid_date || e.event_date).sort();
   const cycles = a.stage_key === 'evaluation' ? [] : [...paid, null].map((end, i) => ({ number: i + 1, startDate: i ? propAddDays(paid[i - 1], 1) : a.stage_started_at, endDate: end }));
   if (a.payout_count !== paid.length || JSON.stringify(a.cycles) !== JSON.stringify(cycles)) await savePropAccount(a, { payout_count: paid.length, cycles });
@@ -26688,6 +26843,577 @@ function openPropShareCard(type) {
   resetTradeRecapFormatUi('Pick a format to generate the preview.', 'Select a format to preview your prop card.', false);
   document.getElementById('tradeRecapModal')?.classList.add('active');
 }
+
+// ═══════════════════════════════════════════════════════════════
+// PROP FIRM COMMAND CENTER · FINANCIAL OVERVIEW · CALCULATIONS
+// Real money only: what the user paid prop firms and what prop firms paid the user.
+// Every figure comes from prop_events, one row per transaction, whether or not it belongs to an account.
+// Trading P&L, account balances and balance adjustments are never part of it.
+// ═══════════════════════════════════════════════════════════════
+const PROP_FIN_GROUPS = [
+  { key: 'account_purchase', label: 'Account purchases', types: ['account_purchase'] },
+  { key: 'reset_fee', label: 'Reset fees', types: ['reset_fee'] },
+  { key: 'activation_fee', label: 'Activation fees', types: ['activation_fee'] },
+  { key: 'subscription', label: 'Subscription and monthly fees', types: ['subscription_fee', 'monthly_fee'] },
+  { key: 'data_fee', label: 'Data fees', types: ['data_fee'] },
+  { key: 'other_fee', label: 'Other fees', types: ['other_fee'] }
+];
+const PROP_FIN_TYPES = [['', 'All types'], ['payout', 'Payouts'], ['expense', 'All expenses'], ...PROP_FIN_GROUPS.map(g => [g.key, g.label]), ['credit', 'Refunds and credits']];
+const PROP_FIN_PERIODS = [['all', 'All time'], ['month', 'This month'], ['last', 'Last month'], ['year', 'This year'], ['custom', 'Custom']];
+const PROP_FIN_PAGE = 25;
+
+const propFin = { period: 'all', from: '', to: '', firm: '', type: '', rows: PROP_FIN_PAGE, allFirms: false };
+
+const propFirmKey = name => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const propFinCents = v => Math.round((Number(v) || 0) * 100);   // whole cents, so sums never drift
+
+function propIsMoneyEvent(e) { return e.event_type === 'payout' || !!PROP_COST_TYPES[e.event_type] || !!PROP_CREDIT_TYPES[e.event_type]; }
+
+// One prop_events row → one transaction. cents is always positive; kind says which way the money went.
+function propFinRecord(e) {
+  if (!propIsMoneyEvent(e)) return null;
+  const account = e.prop_account_id ? getPropAccount(e.prop_account_id) : null;
+  const kind = e.event_type === 'payout' ? 'payout' : PROP_CREDIT_TYPES[e.event_type] ? 'credit' : 'expense';
+  const paid = kind !== 'payout' || e.status === 'paid';
+  const amount = kind !== 'payout' ? e.amount : e.meta?.trader_proceeds ?? e.amount ?? (paid ? 0 : e.meta?.requested_amount);
+  const firm = String(account?.firm_name || e.firm_name || '').trim().replace(/\s+/g, ' ');
+  return {
+    id: e.id, event: e, kind, type: e.event_type, counted: paid,
+    date: (kind === 'payout' && paid && e.meta?.paid_date) || e.event_date,
+    cents: Math.abs(propFinCents(amount)), firm, firmKey: propFirmKey(firm), account,
+    accountName: account ? propAccountName(account) : e.account_name ? `${e.account_name} (deleted)` : '', note: e.note || ''
+  };
+}
+
+function propFinRecords() {
+  return propState.events.map(propFinRecord).filter(Boolean)
+    .sort((a, b) => b.date.localeCompare(a.date) || String(b.event.created_at || '').localeCompare(String(a.event.created_at || '')));
+}
+
+// Net = payouts + refunds - expenses. ROI = net ÷ (expenses - refunds). null when nothing was really spent.
+function propFinTotals(records) {
+  const t = { expenses: 0, payouts: 0, credits: 0, payoutCount: 0, expenseCount: 0 };
+  records.forEach(r => {
+    if (!r.counted) return;
+    if (r.kind === 'expense') { t.expenses += r.cents; t.expenseCount++; }
+    else if (r.kind === 'payout') { t.payouts += r.cents; t.payoutCount++; }
+    else t.credits += r.cents;
+  });
+  t.basis = t.expenses - t.credits;
+  t.net = t.payouts - t.basis;
+  t.roi = t.basis > 0 ? t.net / t.basis * 100 : null;
+  return t;
+}
+
+// { from, to, label } for the chosen period, in the user's own calendar. from/to are inclusive, '' means open.
+function propFinRange(f = propFin, today = propTodayKey()) {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  const month = (yy, mm) => {
+    const first = new Date(Date.UTC(yy, mm - 1, 1)), last = new Date(Date.UTC(yy, mm, 0));
+    return { from: first.toISOString().slice(0, 10), to: last.toISOString().slice(0, 10), label: first.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+  };
+  if (f.period === 'month') return month(y, m);
+  if (f.period === 'last') return month(y, m - 1);
+  if (f.period === 'year') return { from: `${y}-01-01`, to: `${y}-12-31`, label: String(y) };
+  if (f.period === 'custom') {
+    const ok = d => (/^(19|20)\d{2}-\d{2}-\d{2}$/.test(d) ? d : '');
+    const from = ok(f.from), to = ok(f.to);
+    return { from, to, bad: !!(from && to && from > to), label: from && to ? (from === to ? propDateLabel(from) : `${propDateLabel(from)} to ${propDateLabel(to)}`) : from ? `Since ${propDateLabel(from)}` : to ? `Until ${propDateLabel(to)}` : 'All time' };
+  }
+  return { from: '', to: '', label: 'All time' };
+}
+
+function propFinTypeMatches(r, type) {
+  if (!type) return true;
+  if (['expense', 'payout', 'credit'].includes(type)) return r.kind === type;
+  return !!PROP_FIN_GROUPS.find(g => g.key === type)?.types.includes(r.type);
+}
+
+function propFinFilter(records, f = propFin, range = propFinRange(f)) {
+  if (range.bad) return [];
+  return records.filter(r => (!range.from || r.date >= range.from) && (!range.to || r.date <= range.to)
+    && (!f.firm || (f.firm === '__none' ? !r.firmKey : r.firmKey === f.firm)) && propFinTypeMatches(r, f.type));
+}
+
+function propFinByCategory(records) {
+  const total = propFinTotals(records).expenses;
+  return PROP_FIN_GROUPS.map(g => {
+    const cents = records.filter(r => r.kind === 'expense' && g.types.includes(r.type)).reduce((s, r) => s + r.cents, 0);
+    return { ...g, cents, pct: total ? cents / total * 100 : 0 };
+  }).filter(g => g.cents > 0).sort((a, b) => b.cents - a.cents);
+}
+
+// "topstep" and "Topstep " are the same firm. The spelling used most often is the one shown.
+function propFinFirms(records) {
+  const map = new Map();
+  records.forEach(r => {
+    if (!map.has(r.firmKey)) map.set(r.firmKey, { key: r.firmKey, names: {}, records: [] });
+    const g = map.get(r.firmKey);
+    g.records.push(r);
+    g.names[r.firm] = (g.names[r.firm] || 0) + 1;
+  });
+  return [...map.values()].map(g => ({ key: g.key, name: Object.entries(g.names).sort((a, b) => b[1] - a[1])[0][0] || 'No firm', records: g.records, ...propFinTotals(g.records) }));
+}
+
+// Bars for the expenses and payouts chart: months while they fit, then quarters, then years.
+function propFinBuckets(records, range, slots) {
+  const counted = records.filter(r => r.counted);
+  if (!counted.length) return { unit: 'month', list: [] };
+  const today = propTodayKey();
+  const dates = counted.map(r => r.date).sort();
+  let from = range.from || dates[0], to = range.to || dates[dates.length - 1];
+  if (range.to && to > today) to = [today, dates[dates.length - 1]].sort().pop();
+  if (range.to && range.from && to < from) to = from;
+  if (range.period === 'custom') { from = dates[0]; to = dates[dates.length - 1]; }
+  const idx = d => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1;
+  const [size, unit] = [[1, 'month'], [3, 'quarter'], [12, 'year']].find(([s]) => Math.floor(idx(to) / s) - Math.floor(idx(from) / s) + 1 <= slots) || [12, 'year'];
+  const first = Math.floor(idx(from) / size), n = Math.floor(idx(to) / size) - first + 1;
+  const list = Array.from({ length: n }, (_, i) => {
+    const at = (first + i) * size, year = Math.floor(at / 12), mm = at % 12;
+    const mon = new Date(Date.UTC(year, mm, 1)).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    return { label: unit === 'year' ? String(year) : unit === 'quarter' ? `Q${mm / 3 + 1} ${year}` : `${mon} ${year}`, tick: unit === 'year' ? String(year) : unit === 'quarter' ? `Q${mm / 3 + 1}` : mon, year, expenses: 0, payouts: 0, credits: 0 };
+  });
+  counted.forEach(r => { const b = list[Math.floor(idx(r.date) / size) - first]; if (b) b[r.kind === 'expense' ? 'expenses' : r.kind === 'payout' ? 'payouts' : 'credits'] += r.cents; });
+  return { unit, list };
+}
+
+// Running total after each day with a transaction.
+function propFinCash(records) {
+  const byDay = new Map();
+  records.forEach(r => { if (r.counted) byDay.set(r.date, (byDay.get(r.date) || 0) + (r.kind === 'expense' ? -r.cents : r.cents)); });
+  let total = 0;
+  return [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, change]) => ({ date, change, total: total += change }));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROP FIRM COMMAND CENTER · FINANCIAL OVERVIEW · PAGE
+// ═══════════════════════════════════════════════════════════════
+const propUsd = cents => propMoney(cents / 100);
+const propUsdSigned = cents => propSigned(cents / 100);
+function propRoiText(roi) { const r = Math.round(roi * 10) / 10; return `${r > 0 ? '+' : ''}${r.toLocaleString('en-US', { maximumFractionDigits: 1 })}%`; }
+
+function setPropTab(tab, focus = false) {
+  propState.tab = tab === 'finance' ? 'finance' : 'accounts';
+  propState.selectedId = null;
+  renderPropCenter();
+  if (focus) document.getElementById(`propTab-${propState.tab}`)?.focus();
+}
+
+function propTabKeydown(e) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  setPropTab(e.key === 'Home' ? 'accounts' : e.key === 'End' ? 'finance' : propState.tab === 'finance' ? 'accounts' : 'finance', true);
+}
+
+function renderPropTabs() {
+  const finance = propState.tab === 'finance';
+  document.getElementById('page-prop').classList.toggle('is-finance', finance);
+  document.getElementById('propPageSub').textContent = finance ? "What prop firms have really cost you and paid you. Trading P&L isn't included." : 'Every evaluation and funded account, measured against its own rules.';
+  [['accounts', !finance], ['finance', finance]].forEach(([key, on]) => {
+    const tab = document.getElementById(`propTab-${key}`);
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  });
+  document.getElementById('propCenterContent').setAttribute('aria-labelledby', `propTab-${propState.tab}`);
+}
+
+function renderPropFinance() {
+  const all = propFinRecords();
+  if (!all.length) {
+    return `
+      <div class="pf-empty">
+        <h2>See what prop trading has really made you</h2>
+        <p>Log what you've paid and what you've been paid, going back as far as you like. You don't need to add an account for it. Costs and payouts logged on your accounts show up here by themselves.</p>
+        <div class="pf-empty-actions"><button class="btn-primary" type="button" onclick="openPropTxnForm(null, 'expense')">Log expense</button><button class="btn-secondary" type="button" onclick="openPropTxnForm(null, 'payout')">Log payout</button></div>
+      </div>`;
+  }
+  return `${renderPropBreakEven(all)}<div id="propFinFilters">${renderPropFinFilters(all)}</div><div id="propFinResults">${renderPropFinResults(all)}</div>`;
+}
+
+// Lifetime only. No filter changes this panel.
+function renderPropBreakEven(all) {
+  const t = propFinTotals(all);
+  const ahead = t.net >= 0;
+  const pct = t.basis > 0 ? Math.floor(t.payouts / t.basis * 1000) / 10 : 100;
+  const hi = Math.max(t.basis, t.payouts >= t.basis ? t.payouts * 1.05 : 0, 1);
+  const at = v => Math.max(0, Math.min(100, v / hi * 100));
+  const spent = t.basis > 0;
+  const title = !spent ? (t.expenses ? 'Costs fully refunded' : t.payouts || t.credits ? 'No expenses logged' : 'Nothing counted yet') : ahead ? 'Broken even' : `${propPctText(pct)} recovered`;
+  const right = t.net > 0 ? `${propUsd(t.net)} ahead` : t.net < 0 ? `${propUsd(-t.net)} to go` : spent ? 'Exactly even' : '';
+  return `
+    <section class="dashboard-panel pf-life" aria-label="Lifetime break-even">
+      <div class="pf-life-head"><div><span>Lifetime break-even</span><b class="${spent && ahead ? 'green' : ''}">${title}</b></div><small>All time, every firm. Filters don't change this.</small></div>
+      <div class="pf-cor large" role="img" aria-label="${escapeHtml(`${propUsd(t.payouts)} received in payouts against ${propUsd(Math.max(0, t.basis))} net cost. ${right}`)}">
+        <div class="pf-cor-track">
+          <span class="pf-cor-fill ${ahead ? 'up' : 'part'}" style="left:0;width:${at(spent || t.payouts ? t.payouts : 0).toFixed(2)}%"></span>
+          ${spent ? `<span class="pf-cor-end goal" style="left:${at(t.basis).toFixed(2)}%"></span>` : ''}
+        </div>
+        <div class="pf-cor-ends">
+          <div><b>${propUsd(t.payouts)} received</b><span>${propPlural(t.payoutCount, 'payout')}</span></div>
+          <div><b>${right}</b><span>Net cost ${propUsd(t.basis)}${t.credits ? ' after refunds' : ''}</span></div>
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderPropFinFilters(all) {
+  const firms = propFinFirms(all).filter(g => g.key).sort((a, b) => a.name.localeCompare(b.name));
+  const none = all.some(r => !r.firmKey);
+  if (propFin.firm && !(propFin.firm === '__none' ? none : firms.some(g => g.key === propFin.firm))) propFin.firm = '';
+  return `
+    <div class="pf-fin-filters">
+      <div class="pf-filters" role="group" aria-label="Date range">${PROP_FIN_PERIODS.map(([k, label]) => `<button type="button" aria-pressed="${propFin.period === k}" onclick="setPropFinPeriod('${k}')">${label}</button>`).join('')}</div>
+      <div class="pf-fin-selects">
+        <select id="propFinFirm" aria-label="Prop firm" onchange="setPropFinFilter('firm', this.value)">${propOptions([['', 'All firms'], ...firms.map(g => [g.key, g.name]), ...(none ? [['__none', 'No firm']] : [])], propFin.firm)}</select>
+        <select id="propFinType" aria-label="Transaction type" onchange="setPropFinFilter('type', this.value)">${propOptions(PROP_FIN_TYPES, propFin.type)}</select>
+      </div>
+    </div>
+    ${propFin.period === 'custom' ? `<div class="pf-fin-dates"><label>From<input type="date" id="propFinFrom" value="${escapeHtml(propFin.from)}" onchange="setPropFinDate('from', this.value)"/></label><label>To<input type="date" id="propFinTo" value="${escapeHtml(propFin.to)}" onchange="setPropFinDate('to', this.value)"/></label></div>` : ''}`;
+}
+
+function renderPropFinResults(all) {
+  const range = propFinRange();
+  if (range.bad) return '<div class="pf-none">The start date is after the end date.</div>';
+  const list = propFinFilter(all, propFin, range);
+  const t = propFinTotals(list);
+  const partial = !!propFin.type;   // net and ROI need both sides, so they are not shown for one type only
+  const firmName = propFin.firm === '__none' ? 'No firm' : propFin.firm ? propFinFirms(all).find(g => g.key === propFin.firm)?.name : '';
+  const typeName = propFin.type ? PROP_FIN_TYPES.find(([key]) => key === propFin.type)?.[1] : '';
+  const scope = [range.label, firmName, typeName].filter(Boolean).join(' · ');
+  const filtered = propFin.period !== 'all' || propFin.firm || propFin.type;
+  const tile = (label, value, tone, sub) => `<div class="pf-tile"><span>${label}</span><b class="${tone}">${value}</b><small>${sub}</small></div>`;
+  const roiSub = partial ? 'Needs all transaction types' : t.roi != null ? `On ${propUsd(t.basis)} net cost` : t.expenses ? 'Refunds cover the cost' : 'No expenses to compare with';
+
+  return `
+    <div class="pf-scope"><h2>${escapeHtml(scope)}</h2>${filtered ? '<button type="button" class="pf-link" onclick="clearPropFinFilters()">Clear filters</button>' : ''}</div>
+    <section class="pf-tape four" aria-label="${escapeHtml(scope)}">
+      ${tile('Total expenses', propUsd(t.expenses), t.expenses ? 'red' : '', t.credits ? `${propUsd(t.credits)} refunded or credited` : propPlural(t.expenseCount, 'expense'))}
+      ${tile('Payouts received', propUsd(t.payouts), t.payouts ? 'green' : '', propPlural(t.payoutCount, 'payout'))}
+      ${tile('Net profit', partial ? '–' : propUsdSigned(t.net), partial ? '' : propTone(t.net), partial ? 'Needs all transaction types' : t.credits ? 'Payouts and refunds, less expenses' : 'Payouts, less expenses')}
+      ${tile('ROI', partial || t.roi == null ? '–' : propRoiText(t.roi), partial || t.roi == null ? '' : propTone(t.roi), roiSub)}
+    </section>
+    ${list.length ? `
+    <div class="pf-columns pf-fin-pair">
+      <section class="dashboard-panel">
+        <div class="dashboard-panel-title" id="propFlowTitle">Monthly expenses and payouts</div>
+        <div class="pf-readout" id="propFlowReadout"></div>
+        <div class="pf-chart" id="propFlowChart"></div>
+        <div class="pf-legend squares"><span class="spent">Expenses</span><span class="received">Payouts</span>${t.credits ? '<span class="credited">Refunds and credits</span>' : ''}</div>
+      </section>
+      <section class="dashboard-panel">
+        <div class="dashboard-panel-title">${partial ? 'Running total of these transactions' : 'Cumulative net cash flow'}</div>
+        <div class="pf-readout" id="propCashReadout"></div>
+        <div class="pf-chart" id="propCashChart"></div>
+      </section>
+    </div>
+    <div class="pf-columns pf-fin-split">
+      ${renderPropFinCategories(list, t)}
+      ${renderPropFinFirms(list, partial)}
+    </div>` : ''}
+    ${renderPropFinTable(list)}`;
+}
+
+function renderPropFinCategories(list, t) {
+  const groups = propFinByCategory(list);
+  return `<section class="dashboard-panel"><div class="dashboard-panel-title">Expenses by category</div>
+    ${groups.length ? groups.map(g => `<div class="pf-meter"><div class="pf-meter-row"><span>${g.label}</span><b>${propUsd(g.cents)}<small>${propPctText(g.pct)}</small></b></div>${propBar(g.pct)}</div>`).join('') : '<div class="pf-none small">No expenses here.</div>'}
+    ${t.credits ? `<div class="pf-fin-sum">${propRow('Refunds and credits', propUsdSigned(t.credits), 'credit')}${groups.length ? propRow('Net cost', propUsd(t.basis), 'total') : ''}</div>` : ''}</section>`;
+}
+
+function renderPropFinFirms(list, partial) {
+  const firms = propFinFirms(list.filter(r => r.counted)).sort((a, b) => !a.key - !b.key || b.net - a.net || b.expenses - a.expenses || a.name.localeCompare(b.name));
+  const max = Math.max(1, ...firms.flatMap(g => [g.basis, g.payouts]));
+  const shown = propFin.allFirms ? firms : firms.slice(0, 8);
+  const bar = (cents, tone) => `<i class="${tone}" style="width:${Math.max(0, cents / max * 100).toFixed(1)}%"></i>`;
+  const cell = (label, value, tone = '') => `<span data-label="${label}"><b class="${tone}">${value}</b></span>`;
+  return `<section class="dashboard-panel"><div class="dashboard-panel-title">Performance by prop firm</div>
+    ${firms.length ? `<div class="pf-firms${partial ? ' partial' : ''}">
+      <div class="pf-firm head" aria-hidden="true"><span>Firm</span><span></span><span>Net cost</span><span>Received</span>${partial ? '' : '<span>Net profit</span><span>ROI</span>'}</div>
+      ${shown.map(g => `<div class="pf-firm"><strong>${escapeHtml(g.name)}</strong><div class="pf-firm-bars" aria-hidden="true">${bar(g.basis, 'red')}${bar(g.payouts, 'green')}</div>${cell('Net cost', propUsd(g.basis))}${cell('Received', propUsd(g.payouts))}${partial ? '' : cell('Net profit', propUsdSigned(g.net), propTone(g.net)) + cell('ROI', g.roi == null ? '–' : propRoiText(g.roi), g.roi == null ? '' : propTone(g.roi))}</div>`).join('')}
+    </div>` : '<div class="pf-none small">Nothing counted here yet.</div>'}
+    ${firms.length > 8 ? `<button type="button" class="pf-link" onclick="togglePropFinFirms()">${propFin.allFirms ? 'Show fewer' : `Show all ${firms.length} firms`}</button>` : ''}</section>`;
+}
+
+function propFinRowType(r) { return r.kind === 'payout' ? (r.counted ? 'Payout' : `Payout, ${(PROP_PAYOUT_STATUSES[r.event.status] || r.event.status || 'pending').toLowerCase()}`) : PROP_EVENT_LABELS[r.type]; }
+
+function renderPropFinTable(list) {
+  const shown = list.slice(0, propFin.rows);
+  const waiting = list.filter(r => !r.counted).length;
+  const cell = (cls, text) => `<td class="${cls}">${text ? escapeHtml(text) : '<span class="pf-dash">–</span>'}</td>`;
+  return `
+    <section class="dashboard-panel pf-txns">
+      <div class="dashboard-panel-title pf-title-row">Transactions<span>${list.length}</span></div>
+      ${list.length ? `<table class="pf-table pf-txn-table">
+        <thead><tr><th>Date</th><th>Prop firm</th><th>Account</th><th>Category</th><th>Notes</th><th class="num">Amount</th><th><span class="pf-sr">Edit</span></th></tr></thead>
+        <tbody>${shown.map(r => `<tr class="${r.counted ? '' : 'uncounted'}" onclick="openPropTxnForm('${r.id}')">
+          ${cell('date', propDateLabel(r.date))}${cell('firm', r.firm)}${cell('account', r.accountName)}<td class="category">${escapeHtml(propFinRowType(r))}<small>${escapeHtml([propDateLabel(r.date), r.firm, r.accountName].filter(Boolean).join(' · '))}</small></td>${cell('note', r.note)}
+          <td class="num amount ${!r.counted ? '' : r.kind === 'expense' ? 'red' : 'green'}">${!r.counted ? `${propUsd(r.cents)}<small>Not counted</small>` : `${r.kind === 'expense' ? (r.cents ? '-' : '') : '+'}${propUsd(r.cents)}`}</td>
+          <td class="edit"><button type="button" class="pf-link" aria-label="Edit ${escapeHtml(`${propFinRowType(r)}, ${propUsd(r.cents)}, ${propDateLabel(r.date)}`)}" onclick="event.stopPropagation(); openPropTxnForm('${r.id}')">Edit</button></td></tr>`).join('')}</tbody>
+      </table>` : '<div class="pf-none">No transactions match these filters.</div>'}
+      ${list.length > shown.length ? `<button type="button" class="pf-link" onclick="showMorePropTxns()">Show ${Math.min(PROP_FIN_PAGE, list.length - shown.length)} more of ${list.length}</button>` : ''}
+      ${waiting ? `<p class="pf-hint">Payouts count once they're marked paid. ${propPlural(waiting, 'payout')} here ${waiting === 1 ? "isn't" : "aren't"} counted.</p>` : ''}
+    </section>`;
+}
+
+// Redraws the part under the filters and keeps the scroll position.
+function refreshPropFinResults({ filters = false } = {}) {
+  const main = document.querySelector('.main'), top = main?.scrollTop, all = propFinRecords();
+  if (filters) { document.getElementById('propFinFilters').innerHTML = renderPropFinFilters(all); enhancePropFinSelects(); }
+  document.getElementById('propFinResults').innerHTML = renderPropFinResults(all);
+  drawPropFinCharts();
+  if (main) main.scrollTop = top;
+}
+
+function enhancePropFinSelects() {
+  document.querySelectorAll('#propFinFilters select').forEach(sel => {
+    enhanceSelect(sel);
+    sel.nextElementSibling?.querySelector('.tp-select-btn')?.setAttribute('aria-label', `${sel.getAttribute('aria-label')}: ${sel.selectedOptions[0]?.textContent || ''}`);
+  });
+  syncPrettySelects();
+}
+
+function setPropFinPeriod(period) {
+  propFin.period = period;
+  propFin.rows = PROP_FIN_PAGE;
+  refreshPropFinResults({ filters: true });
+  document.querySelector('#propFinFilters [aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+function setPropFinFilter(key, value) {
+  propFin[key] = value;
+  propFin.rows = PROP_FIN_PAGE;
+  propFin.allFirms = false;
+  // After the dropdown has finished closing itself
+  setTimeout(() => {
+    if (!document.getElementById('propFinFilters')) return;
+    refreshPropFinResults({ filters: true });
+    document.querySelector(`#${key === 'firm' ? 'propFinFirm' : 'propFinType'} + .tp-select .tp-select-btn`)?.focus({ preventScroll: true });
+  }, 0);
+}
+
+function setPropFinDate(key, value) { propFin[key] = value; propFin.rows = PROP_FIN_PAGE; refreshPropFinResults(); }
+function clearPropFinFilters() { Object.assign(propFin, { period: 'all', from: '', to: '', firm: '', type: '', rows: PROP_FIN_PAGE, allFirms: false }); refreshPropFinResults({ filters: true }); }
+function togglePropFinFirms() { propFin.allFirms = !propFin.allFirms; refreshPropFinResults(); }
+function showMorePropTxns() { propFin.rows += PROP_FIN_PAGE; refreshPropFinResults(); }
+
+// ── Charts (same SVG style as the account charts)
+function drawPropFinCharts() {
+  propChartObserver?.disconnect();
+  const host = document.getElementById('propFlowChart');
+  if (!host) return;
+  const range = { ...propFinRange(), period: propFin.period };
+  const list = propFinFilter(propFinRecords(), propFin, range);
+  const paint = () => {
+    drawPropFlow(host, document.getElementById('propFlowReadout'), list, range);
+    drawPropCash(document.getElementById('propCashChart'), document.getElementById('propCashReadout'), propFinCash(list));
+  };
+  paint();
+  if (typeof ResizeObserver !== 'function') return;
+  let width = host.clientWidth;
+  propChartObserver = new ResizeObserver(() => { if (host.clientWidth && host.clientWidth !== width) { width = host.clientWidth; paint(); } });
+  propChartObserver.observe(host);
+}
+
+function propAxisGrid(lo, hi, step, y, L, R, W) {
+  let out = '';
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out += `<line class="${Math.abs(v) < step / 1000 ? 'zero' : 'grid'}" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${propAxisText(Math.abs(v) < step / 1000 ? 0 : v)}</text>`;
+  return out;
+}
+
+function drawPropFlow(host, readout, records, range) {
+  const W = host.clientWidth, H = host.clientHeight, L = 54, R = 10, T = 8, B = 22;
+  if (!W || !H) return;
+  const { unit, list } = propFinBuckets(records, range, Math.max(4, Math.floor((W - L - R) / 22)));
+  document.getElementById('propFlowTitle').textContent = `${{ month: 'Monthly', quarter: 'Quarterly', year: 'Yearly' }[unit]} expenses and payouts`;
+  if (!list.length) { host.innerHTML = '<div class="pf-none small">Nothing counted here yet.</div>'; readout.textContent = ''; return; }
+  const max = Math.max(1, ...list.flatMap(b => [b.expenses, b.payouts + b.credits])) / 100;
+  const step = propAxisStep(max), top = Math.ceil(max / step - 1e-9) * step;
+  const y = v => T + (top - v) / top * (H - T - B);
+  const slot = (W - L - R) / list.length, bw = Math.min(22, slot * 0.36), gap = Math.min(3, slot * 0.06), x = i => L + slot * (i + 0.5);
+  const every = Math.ceil(list.length / Math.max(1, Math.floor((W - L - R) / 46)));
+  const rect = (cls, left, from, to) => (to > from ? `<rect class="${cls}" x="${left.toFixed(1)}" y="${Math.min(y(to), y(from) - 1.5).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1.5, y(from) - y(to)).toFixed(1)}" rx="1.5"/>` : '');
+  const tick = (b, i) => (i % every ? '' : `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle">${unit !== 'year' && (i === 0 || b.year !== list[i - every]?.year) && list[0].year !== list[list.length - 1].year ? `${b.tick} '${String(b.year).slice(2)}` : b.tick}</text>`);
+  host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Expenses and payouts for ${propPlural(list.length, unit)}">${propAxisGrid(0, top, step, y, L, R, W)}
+    ${list.map((b, i) => `<g>${rect('neg', x(i) - gap / 2 - bw, 0, b.expenses / 100)}${rect('pos', x(i) + gap / 2, 0, b.payouts / 100)}${rect('back', x(i) + gap / 2, b.payouts / 100, (b.payouts + b.credits) / 100)}</g>`).join('')}
+    ${list.map(tick).join('')}</svg>`;
+  const bars = host.querySelectorAll('g'), t = propFinTotals(records);
+  const text = (label, b) => `${label}: ${[b.expenses || !b.payouts ? `${propUsd(b.expenses)} spent` : '', b.payouts ? `${propUsd(b.payouts)} received` : '', b.credits ? `${propUsd(b.credits)} refunded` : ''].filter(Boolean).join(', ')}`;
+  const show = i => { bars.forEach((b, j) => b.classList.toggle('dim', j !== i)); readout.textContent = text(list[i].label, list[i]); };
+  const hide = () => { bars.forEach(b => b.classList.remove('dim')); readout.textContent = text(propPlural(list.length, unit), t); };
+  propHover(host, list.length, x, show, hide);
+  hide();
+}
+
+function drawPropCash(host, readout, days) {
+  const W = host.clientWidth, H = host.clientHeight, L = 54, R = 10, T = 8, B = 22;
+  if (!days.length) { host.innerHTML = '<div class="pf-none small">Nothing counted here yet.</div>'; readout.textContent = ''; return; }
+  if (!W || !H) return;
+  const values = [0, ...days.map(d => d.total / 100)];
+  const min = Math.min(...values), max = Math.max(...values), pad = (max - min || 1) * 0.06, lo = min < 0 ? min - pad : 0, hi = max > 0 ? max + pad : 0;
+  const step = propAxisStep(hi - lo || 1), day = d => Date.parse(`${d}T12:00:00Z`) / 864e5;
+  const first = day(days[0].date), span = day(days[days.length - 1].date) - first;
+  const x = i => (span ? L + 8 + (day(days[i].date) - first) / span * (W - L - R - 8) : (L + W - R) / 2);
+  const y = v => T + (hi - v) / (hi - lo || 1) * (H - T - B);
+  const last = days.length - 1, zero = y(0).toFixed(1);
+  // Money moves on a date, so the line steps instead of sloping between transactions.
+  const line = `M${L} ${zero}H${x(0).toFixed(1)}${days.map((d, i) => `H${x(i).toFixed(1)}V${y(d.total / 100).toFixed(1)}`).join('')}H${W - R}`;
+  const area = `${line}V${zero}Z`;
+  host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total ends at ${propUsdSigned(days[last].total)}">
+    <defs><clipPath id="propCashUp"><rect x="0" y="0" width="${W}" height="${zero}"/></clipPath><clipPath id="propCashDown"><rect x="0" y="${zero}" width="${W}" height="${H}"/></clipPath></defs>
+    ${propAxisGrid(lo, hi, step, y, L, R, W)}
+    <path class="gain-area" clip-path="url(#propCashUp)" d="${area}"/><path class="floor-area" clip-path="url(#propCashDown)" d="${area}"/><path class="balance" d="${line}"/>
+    <text x="${span ? L + 8 : x(0).toFixed(1)}" y="${H - 4}" text-anchor="${span ? 'start' : 'middle'}">${propDateLabel(days[0].date)}</text>${span ? `<text x="${W - R}" y="${H - 4}" text-anchor="end">${propDateLabel(days[last].date)}</text>` : ''}
+    <line class="cursor" y1="${T}" y2="${H - B}" x1="0" x2="0"/><circle class="dot" r="4" cx="0" cy="0"/></svg>`;
+  const cursor = host.querySelector('.cursor'), dot = host.querySelector('.dot');
+  const put = i => { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(days[i].total / 100)); cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); };
+  const show = i => { put(i); host.classList.add('on'); readout.textContent = `${propDateLabel(days[i].date)}: ${propUsdSigned(days[i].total)} (${propUsdSigned(days[i].change)} that day)`; };
+  const hide = () => { host.classList.remove('on'); put(last); readout.textContent = `${propUsdSigned(days[last].total)} as of ${propDateLabel(days[last].date)}`; };
+  propHover(host, days.length, x, show, hide);
+  hide();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROP FIRM COMMAND CENTER · FINANCIAL OVERVIEW · ADD, EDIT, DELETE
+// ═══════════════════════════════════════════════════════════════
+let propTxn = null;   // { id (existing row) or newId, kind, twin }
+
+function openPropTxnForm(id = null, kind = 'expense') {
+  const e = id ? propState.events.find(x => x.id === id) : null;
+  if (id && !e) return;
+  const r = e ? propFinRecord(e) : null;
+  // A new row gets its id here, so saving again after a lost connection can't create a second one.
+  propTxn = { id, newId: id ? '' : crypto.randomUUID(), kind: r?.kind || kind, twin: '' };
+  const accounts = propState.accounts.slice().sort((a, b) => (a.status === 'archived') - (b.status === 'archived') || propAccountName(a).localeCompare(propAccountName(b)))
+    .map(a => [a.id, [propAccountName(a), a.status === 'active' ? '' : a.status === 'completed' ? 'closed' : a.status].filter(Boolean).join(', ')]);
+  const deleted = e && !e.prop_account_id && e.account_name ? [['__deleted', `${e.account_name} (deleted)`]] : [];
+  const status = r?.kind === 'payout' ? (PROP_PAYOUT_STATUSES[e.status] ? e.status : 'requested') : 'paid';
+  const firms = [...new Map([...propState.accounts.map(a => a.firm_name), ...propState.events.map(x => x.firm_name)].map(n => String(n || '').trim()).filter(Boolean).map(n => [propFirmKey(n), n])).values()].sort();
+  const kinds = [['expense', 'Expense'], ['payout', 'Payout'], ['credit', 'Refund']];
+
+  openPropModal({
+    title: e ? 'Edit transaction' : 'Log a transaction',
+    body: `<div class="pf-block"><div class="pf-seg" role="group" aria-label="Transaction type">${kinds.map(([k, label]) => `<button type="button" data-txn-kind="${k}" onclick="setPropTxnKind('${k}')">${label}</button>`).join('')}</div></div>
+      <div data-for="expense">${propField('Category', `<select id="propTxnCost">${propOptions(Object.entries(PROP_COST_TYPES), r?.kind === 'expense' ? r.type : 'account_purchase')}</select>`)}</div>
+      <div data-for="credit">${propField('Category', `<select id="propTxnCredit">${propOptions(Object.entries(PROP_CREDIT_TYPES), r?.kind === 'credit' ? r.type : 'refund')}</select>`)}</div>
+      <div class="pf-two">
+        <div class="form-field"><label for="propTxnAmount" id="propTxnAmountLabel"></label><input type="number" inputmode="decimal" step="0.01" min="0" id="propTxnAmount" value="${r ? r.cents / 100 : ''}" oninput="updatePropTxn()"/><div class="pf-hint" data-for="payout" id="propTxnPayHint"></div></div>
+        <div class="form-field"><label for="propTxnDate" id="propTxnDateLabel">Date</label><input type="date" id="propTxnDate" max="${propTodayKey()}" value="${escapeHtml(r?.date || propTodayKey())}"/></div>
+      </div>
+      <div data-for="payout">${propField('Status', `<select id="propTxnStatus" onchange="updatePropTxn()">${propOptions(Object.entries(PROP_PAYOUT_STATUSES), status)}</select>`)}</div>
+      ${propField('Prop account (optional)', `<select id="propTxnAccount" onchange="updatePropTxn()">${propOptions([['', 'None'], ...deleted, ...accounts], e?.prop_account_id || (deleted.length ? '__deleted' : ''))}</select>`)}
+      <div class="form-field" id="propTxnFirmWrap"><label for="propTxnFirm">Prop firm (optional)</label><input type="text" id="propTxnFirm" maxlength="80" list="propTxnFirms" autocomplete="off" value="${escapeHtml(r?.firm || '')}"/><datalist id="propTxnFirms">${firms.map(n => `<option value="${escapeHtml(n)}"></option>`).join('')}</datalist></div>
+      <div class="form-field" id="propTxnTakenWrap"><label for="propTxnTaken">Taken from the account ($, optional)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="propTxnTaken" value="${escapeHtml(e?.meta?.account_deduction ?? e?.meta?.requested_amount ?? '')}"/><div class="pf-hint" id="propTxnTakenHint"></div></div>
+      <div class="form-field"><label for="propTxnNote">Notes (optional)</label><input type="text" id="propTxnNote" maxlength="300" value="${escapeHtml(e?.note || '')}"/></div>`,
+    footer: `${e ? `<button type="button" class="btn-secondary pf-delete" onclick="deletePropTxn('${id}', this)">Delete</button>` : ''}<button type="button" class="btn-secondary" onclick="closePropModal()">Cancel</button><button type="button" class="btn-primary" id="propFormSave" onclick="savePropTxn(this)">${e ? 'Save changes' : 'Save transaction'}</button>`
+  });
+  updatePropTxn();
+}
+
+function setPropTxnKind(kind) { propTxn.kind = kind; updatePropTxn(); }
+
+function updatePropTxn() {
+  const { kind } = propTxn, paid = propVal('propTxnStatus') === 'paid';
+  document.querySelectorAll('[data-txn-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.txnKind === kind)));
+  document.querySelectorAll('#propModalBody [data-for]').forEach(el => { el.style.display = el.dataset.for === kind ? '' : 'none'; });
+  document.getElementById('propTxnAmountLabel').textContent = kind === 'payout' ? (paid ? 'You received ($)' : 'You expect to receive ($)') : 'Amount ($)';
+  document.getElementById('propTxnDateLabel').textContent = kind !== 'payout' ? 'Date' : paid ? 'Date received' : 'Date requested';
+  document.getElementById('propTxnPayHint').textContent = paid ? "What reached you, after the firm's split." : "This won't count until you mark it paid.";
+  const a = getPropAccount(propVal('propTxnAccount'));
+  document.getElementById('propTxnFirmWrap').style.display = a?.firm_name ? 'none' : '';
+  document.getElementById('propTxnTakenWrap').style.display = kind === 'payout' && a ? '' : 'none';
+  if (kind === 'payout' && a) {
+    const split = propTxnSplit(a), amount = propNum(propVal('propTxnAmount'));
+    document.getElementById('propTxnTaken').placeholder = amount > 0 ? String(propCents(amount / split)) : '';
+    document.getElementById('propTxnTakenHint').textContent = `This lowers the account's balance. Blank uses ${split < 1 ? `your ${propPctText(split * 100)} split` : 'the amount you received'}.`;
+  }
+}
+
+function propTxnSplit(a) { const s = propNum(getPropEffectiveRules(a).profitSplit); return s > 0 && s <= 1 ? s : 1; }
+
+// Reads the dialog. Returns { row } to save or { error }.
+function readPropTxn() {
+  const { kind, id } = propTxn, e = id ? propState.events.find(x => x.id === id) : null;
+  const typed = propNum(propVal('propTxnAmount')), date = propVal('propTxnDate'), status = kind === 'payout' ? propVal('propTxnStatus') : null;
+  const amount = typed == null ? null : propCents(typed);
+  if (!(amount > 0)) return { error: 'Enter an amount above $0.' };
+  if (amount > 1e9) return { error: 'Enter a smaller amount.' };
+  if (!/^(19|20)\d{2}-\d{2}-\d{2}$/.test(date)) return { error: 'Choose a date.' };
+  if (date > propTodayKey()) return { error: "The date can't be in the future." };
+
+  const link = propVal('propTxnAccount'), a = getPropAccount(link), paid = status === 'paid';
+  const row = {
+    event_type: kind === 'payout' ? 'payout' : propVal(kind === 'expense' ? 'propTxnCost' : 'propTxnCredit'),
+    event_date: date, amount, status, note: propVal('propTxnNote') || null, prop_account_id: a?.id || null,
+    firm_name: a?.firm_name ? null : propVal('propTxnFirm').replace(/\s+/g, ' ') || null,
+    account_name: link === '__deleted' ? e?.account_name || null : null
+  };
+  const { payout_number, requested_amount, account_deduction, trader_proceeds, profit_split, request_date, paid_date, ...meta } = e?.meta || {};
+  if (kind !== 'payout') return { row: { ...row, meta } };
+
+  const requested = request_date && request_date <= date ? request_date : date;
+  Object.assign(meta, { trader_proceeds: amount, request_date: requested, paid_date: paid ? date : null });
+  if (a) {
+    const taken = propNum(propVal('propTxnTaken'));
+    if (taken != null && taken <= 0) return { error: 'Taken from the account: enter an amount above $0, or leave it blank.' };
+    const deduction = propCents(taken ?? amount / propTxnSplit(a));
+    const others = getPropAccountEvents(a.id).filter(x => x.event_type === 'payout' && x.id !== id);
+    Object.assign(meta, { requested_amount: deduction, account_deduction: deduction, profit_split: profit_split ?? propTxnSplit(a), payout_number: (e?.prop_account_id === a.id && payout_number) || others.length + 1 });
+  }
+  return { row: { ...row, event_date: requested, amount: paid ? amount : null, meta } };
+}
+
+// Same day, type, amount and firm or account as something already saved.
+function propTxnTwin(row) {
+  const mine = propFinRecord({ ...row, id: '' });
+  return propFinRecords().find(r => r.id !== propTxn.id && r.id !== propTxn.newId && r.type === mine.type && r.date === mine.date && r.cents === mine.cents
+    && (!r.firmKey || !mine.firmKey || r.firmKey === mine.firmKey) && (!r.account || !mine.account || r.account.id === mine.account.id));
+}
+
+const PROP_FIN_UPDATE_NEEDED = 'The Financial Overview database update has not been run yet, so nothing was changed.';
+function propFinError(err) { return /firm_name|account_name|prop_account_id/.test(err?.message || '') ? new Error(PROP_FIN_UPDATE_NEEDED) : err; }
+
+async function savePropTxn(btn) {
+  const txn = propTxn, { row, error } = readPropTxn();
+  if (error) { setPropModalMsg(error, 'error'); return; }
+  const twin = propTxnTwin(row), sign = twin ? `${twin.id}|${JSON.stringify(row)}` : '';
+  if (twin && txn.twin !== sign) {
+    txn.twin = sign;
+    setPropModalMsg(`You already have this: ${[propFinRowType(twin), propUsd(twin.cents), propDateLabel(twin.date), twin.accountName || twin.firm].filter(Boolean).join(', ')}. Save again if it's a separate one.`, 'error');
+    return;
+  }
+  const before = txn.id ? propState.events.find(e => e.id === txn.id)?.prop_account_id : null;
+  await propSubmit(btn, async () => {
+    try {
+      if (txn.id) await updatePropEvent(txn.id, row);
+      else {
+        try { propReplace(propState.events, await propInsert('prop_events', { id: txn.newId, user_id: user.id, ...row })); }
+        catch (err) {
+          // The first try may have reached the database even though its answer never came back.
+          const [saved] = await propFetchRows(`prop_events?id=eq.${txn.newId}&select=*`).catch(() => []);
+          if (!saved) throw err;
+          propReplace(propState.events, saved);
+          await updatePropEvent(txn.newId, row);
+        }
+      }
+    } catch (err) { throw propFinError(err); }
+    for (const id of new Set([before, row.prop_account_id].filter(Boolean))) await syncPropPayoutCount(id).catch(console.warn);
+  });
+}
+
+async function deletePropTxn(id, btn) {
+  const e = propState.events.find(x => x.id === id);
+  const r = e && propFinRecord(e);
+  if (!r || !confirm(`Delete this ${r.kind === 'payout' ? 'payout' : r.kind === 'credit' ? 'refund' : 'expense'} of ${propUsd(r.cents)} from ${propDateLabel(r.date)}?${r.account && r.kind === 'payout' && r.counted ? ` ${propAccountName(r.account)}'s balance goes back up.` : ''} This can't be undone.`)) return;
+  await propSubmit(btn, async () => {
+    await removePropEvent(id);
+    if (e.prop_account_id && e.event_type === 'payout') await syncPropPayoutCount(e.prop_account_id).catch(console.warn);
+  });
+}
+
+// Selecting text in a dialog and letting go outside it is not a click outside.
+let propPressedInside = false;
+document.addEventListener('pointerdown', e => { propPressedInside = !!e.target.closest?.('#propModalBox'); }, true);
+document.addEventListener('click', e => { if (propPressedInside && e.target.id === 'propModal') e.stopPropagation(); }, true);
 
 function recapPropBigColor(theme, d) {
   return d.bigTone === 'pnl' ? recapPnlColor(theme, d.bigValue) : d.bigTone === 'accent' ? theme.accent : theme.text;
