@@ -25732,8 +25732,14 @@ function closePropModal() {
   propDialogReturn = null;
 }
 
-// A half-filled account form is not thrown away by a stray click next to it.
-function handlePropModalClick(e) { if (e.target === document.getElementById('propModal') && !propForm) closePropModal(); }
+// Allow outside-click dismissal when editing an existing account.
+function handlePropModalClick(e) {
+    if (e.target !== document.getElementById('propModal')) return;
+    if (!propForm || propForm.mode === 'edit') {
+        if (document.getElementById('propFormSave')?.disabled) return;
+        closePropModal();
+    }
+}
 
 function setPropModalMsg(text, cls = '') {
   const el = document.getElementById('propModalMsg');
