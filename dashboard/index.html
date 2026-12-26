@@ -25732,10 +25732,9 @@ function closePropModal() {
   propDialogReturn = null;
 }
 
-// Allow outside-click dismissal when editing an existing account.
 function handlePropModalClick(e) {
     if (e.target !== document.getElementById('propModal')) return;
-    if (!propForm || propForm.mode === 'edit') {
+    if (!propForm || propForm.mode === 'edit' || propForm.mode === 'create') {
         if (document.getElementById('propFormSave')?.disabled) return;
         closePropModal();
     }
