@@ -2440,6 +2440,108 @@ button.cal-review-tile:hover .cal-review-tile-sub { color: var(--accent-text); }
 }
 
 /* =====================================================================
+   MARKET HOURS & HOLIDAYS
+   Blue, so it never reads as economic news (red and amber) or as the indigo accent.
+   ===================================================================== */
+:root { --mh: #38a0f8; --mh-soft: rgba(56, 160, 248, 0.12); --mh-line: rgba(56, 160, 248, 0.42); }
+body.light { --mh: #0a74d6; --mh-soft: rgba(10, 116, 214, 0.08); --mh-line: rgba(10, 116, 214, 0.36); }
+
+.mh-icon { width: 14px; height: 14px; flex: 0 0 auto; stroke: var(--mh); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Calendar cells. Same corner, height and radius as .cal-day-news. With news on the day it sits
+   to the right of that badge: --mh-news-w is the badge's real width, set by mhPlaceHours(). */
+.cal-day-hours {
+  --mh-inset: 6px;
+  --mh-gap: 4px;
+  --mh-width: 20px;
+  position: absolute;
+  bottom: var(--mh-inset);
+  left: var(--mh-inset);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mh-fit-w, var(--mh-width));
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--mh-line);
+  background: var(--overlay);
+  z-index: 1;
+}
+.cal-day-hours .mh-icon { flex-shrink: 1; width: 11px; height: 11px; }
+.cal-cell:has(.cal-day-news) .cal-day-hours { left: calc(var(--mh-inset) + var(--mh-news-w, 32px) + var(--mh-fit-gap, var(--mh-gap))); }
+.cal-cell.mh-no-room .cal-plus { display: none; }
+.cal-cell.other-month .cal-day-hours { opacity: 0.55; }
+
+.cal-week-cell { position: relative; }
+.cal-week-hours { position: absolute; top: 7px; right: 7px; display: inline-flex; gap: 4px; }
+.cal-week-hours .mh-icon { width: 13px; height: 13px; }
+
+/* Day and week modals */
+.mh-section {
+  flex: 0 0 auto;
+  margin: 14px 28px 0;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--mh);
+  border-radius: var(--r-md);
+  background: var(--bg2);
+  overflow: hidden;
+}
+.mh-section[hidden] { display: none; }
+.mh-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: var(--text2);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.mh-head.is-static { cursor: default; }
+.mh-head:not(.is-static):hover { background: var(--hover); }
+.mh-head:focus-visible, .mh-day-head:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
+.mh-head-text { flex: 1 1 auto; min-width: 0; }
+.mh-head-title { display: block; color: var(--text); font-weight: 600; }
+.mh-head-sub { display: block; margin-top: 1px; font-size: var(--fs-sm); }
+.mh-chevron { flex: 0 0 auto; width: 7px; height: 7px; margin: 0 4px 0 6px; border-right: 1.6px solid var(--text2); border-bottom: 1.6px solid var(--text2); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); }
+[aria-expanded="true"] > .mh-chevron { transform: rotate(45deg); }
+.mh-body[hidden], .mh-day-body[hidden] { display: none; }
+
+.mh-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 12px; border-top: 1px solid var(--line-soft); }
+.mh-market { font-size: var(--fs-md); font-weight: 600; color: var(--text); line-height: 1.35; }
+.mh-instruments { margin-top: 2px; font-size: var(--fs-xs); color: var(--text2); overflow-wrap: anywhere; }
+.mh-main { font-size: var(--fs-md); font-weight: 600; color: var(--text); line-height: 1.35; }
+.mh-row.is-pending .mh-main { font-weight: 500; color: var(--text2); }
+.mh-extra { margin-top: 2px; font-size: var(--fs-sm); color: var(--text2); line-height: 1.45; }
+.mh-main, .mh-extra { font-variant-numeric: tabular-nums; }
+.mh-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 9px 12px 10px; border-top: 1px solid var(--line-soft); font-size: var(--fs-xs); line-height: 1.5; color: var(--text2); }
+.mh-foot a { color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.mh-foot a:hover { text-decoration: underline; }
+
+/* Week modal: one line per affected day, opens to the same detail */
+.mh-day { border-top: 1px solid var(--line-soft); }
+.mh-day-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--fs-md); line-height: 1.35; text-align: left; cursor: pointer; }
+.mh-day-head:hover { background: var(--hover); }
+.mh-day-body { background: var(--inset); }
+
+@media (max-width: 768px) {
+  .cal-day-hours { --mh-inset: 2px; --mh-gap: 2px; --mh-width: 12px; height: 12px; border-radius: 3px; }
+  .cal-day-hours .mh-icon { width: 8px; height: 8px; stroke-width: 2.4; }
+  .cal-week-hours { position: static; order: -1; }
+  .cal-week-cell::before { order: -2; }
+  .mh-section { margin: 12px 16px 0; }
+}
+@media (max-width: 480px) {
+  .mh-row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 12px; }
+}
+
+/* =====================================================================
    ECONOMIC NEWS
    ===================================================================== */
 .cal-day-news {
@@ -17083,6 +17185,7 @@ async function uploadNoteImage(file, folder = 'notes', options = {}) {
 
   document.getElementById('dayModal').classList.add('active');
   renderDayEconPreview(dateStr);
+  renderDayMarketHours(dateStr);
 
 // Request Review button (only with an active mentor who can review this day).
 syncDayModalReviewButton();
@@ -24184,6 +24287,7 @@ function openWeekModal(startStr, endStr, source = calTradesCache) {
   renderWeekTrades(source);
   document.getElementById('weekModal')?.classList.add('active');
   renderWeekEconButton(startStr, endStr);
+  renderWeekMarketHours(startStr, endStr);
 }
 
 function closeWeekModal() {
@@ -24864,6 +24968,355 @@ function toggleEconEventCard(btn) {
     if (open) econModalState.expanded.add(card.dataset.econId);
     else econModalState.expanded.delete(card.dataset.econId);
   }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MARKET HOURS & HOLIDAYS · exchange closures and changed trading hours
+// Reads public.market_schedule_exceptions (RLS: signed-in users, read only).
+// Information only: it never changes trades, session dates or economic news.
+// ═══════════════════════════════════════════════════════════════
+const MH_ICONS = {
+  closed: '<svg class="mh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"/><path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"/><path d="M16 2v4"/><path d="M3 10h7"/><path d="M21 10h-5.5"/><path d="m2 2 20 20"/></svg>',
+  hours: '<svg class="mh-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+};
+const MH_FRESH_MS = 30 * 60 * 1000;
+const MH_GROUP_ORDER = ['us_equities', 'us_options', 'cme_equity_index', 'comex_metals', 'nymex_energy'];
+const MH_SHORT = { us_equities: 'stocks', us_options: 'options', cme_equity_index: 'index futures', comex_metals: 'metals', nymex_energy: 'energy' };
+
+let mhByDate = {};                   // 'YYYY-MM-DD' (Eastern) → rows
+const mhRanges = new Map();          // 'start|end' → loadedAt
+const mhInflight = new Map();        // 'start|end' → Promise
+let mhDayDate = null;
+let mhWeekRange = null;
+let mhDayOpen = !window.matchMedia('(max-width: 768px)').matches;   // open on desktop, one tap on phones; keeps your choice
+let mhWeekOpenDays = new Set();
+
+function mhEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Keeps "6:00 PM ET" on one line.
+function mhText(value) { return mhEscape(value).replace(/ (AM|PM) ET/g, '\u00a0$1\u00a0ET'); }
+
+function mhAddDays(dateStr, days) {
+  const d = new Date(`${dateStr}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// ── data ───────────────────────────────────────────────────────
+// Never rejects. If the table is missing or the request fails, the calendar just shows no blue icons.
+async function mhLoad(start, end) {
+  const key = `${start}|${end}`;
+  for (const [k, at] of mhRanges) {
+    const [s, e] = k.split('|');
+    if (s <= start && e >= end && Date.now() - at < MH_FRESH_MS) return;
+  }
+  if (mhInflight.has(key)) return mhInflight.get(key);
+
+  const request = (async () => {
+    try {
+      const auth = token || localStorage.getItem('tp_token');
+      if (!auth) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/market_schedule_exceptions?select=*&record_status=eq.active`
+        + `&event_date=gte.${start}&event_date=lte.${end}&order=event_date.asc`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${auth}`, Accept: 'application/json' }
+      });
+      if (!res.ok) throw new Error(`market_schedule_exceptions HTTP ${res.status}`);
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error('unexpected response');
+      Object.keys(mhByDate).forEach(d => { if (d >= start && d <= end) delete mhByDate[d]; });
+      rows.forEach(row => (mhByDate[row.event_date] ||= []).push(row));
+      rows.forEach(row => mhByDate[row.event_date].sort((a, b) =>
+        MH_GROUP_ORDER.indexOf(a.market_group) - MH_GROUP_ORDER.indexOf(b.market_group) || String(a.variant).localeCompare(String(b.variant))));
+      mhRanges.set(key, Date.now());
+    } catch (err) {
+      console.warn('[Market hours] load failed:', err);
+    } finally {
+      mhInflight.delete(key);
+    }
+  })();
+  mhInflight.set(key, request);
+  return request;
+}
+
+// ── wording ────────────────────────────────────────────────────
+const mhTimeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
+const mhDayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+const mhIsoFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+function mhTime(iso) { return `${mhTimeFmt.format(new Date(iso)).replace(/\u202f/g, ' ')} ET`; }
+
+// Names the day whenever it is not the day being shown, because futures often reopen on a later date.
+function mhWhen(iso, dateStr) {
+  const d = new Date(iso);
+  return mhIsoFmt.format(d) === dateStr ? mhTime(iso) : `${mhDayFmt.format(d)}, ${mhTime(iso)}`;
+}
+
+// { main, extra[] } for one market on one day. Times appear only when the exchange has confirmed them.
+function mhDescribe(row) {
+  const d = row.event_date;
+  const extra = [];
+  let main;
+  const reopens = row.reopens_at ? `Reopens ${mhWhen(row.reopens_at, d)}` : '';
+  if (row.confirmation_status !== 'confirmed') {
+    return { main: 'Hours pending confirmation', extra: ['The exchange has not finalized its hours for this holiday.'] };
+  }
+  switch (row.exception_type) {
+    case 'closed': main = 'Closed'; break;
+    case 'early_close': main = `Early close: ${mhTime(row.closes_at)}`; break;
+    case 'late_open': main = `Late open: ${mhTime(row.opens_at)}`; break;
+    case 'special_reopen': main = `Reopens ${mhWhen(row.reopens_at, d)}`; break;
+    default: main = 'Modified hours';
+  }
+  const windows = Array.isArray(row.trading_windows) ? row.trading_windows : [];
+  if (row.market_group === 'us_options' && windows.length > 1) {
+    // Only the later close needs its own line: the earlier one is already the headline.
+    windows.filter(w => new Date(w.closes_at) > new Date(row.closes_at)).forEach(w => extra.push(`${w.label}: ${mhTime(w.closes_at)}`));
+  } else {
+    windows.forEach(w => extra.push(`${w.label}: ${mhTime(w.opens_at)} to ${mhTime(w.closes_at)}`));
+  }
+  if (reopens && row.exception_type !== 'special_reopen') extra.push(reopens);
+  if (row.note) extra.push(row.note);
+  return { main, extra };
+}
+
+function mhEventName(rows) {
+  const row = rows.find(r => r.market_group === 'us_equities') || rows[0];
+  return row.is_observed && !/observed/i.test(row.event_name) ? `${row.event_name} (observed)` : row.event_name;
+}
+
+function mhJoin(list) {
+  return list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+}
+
+// "at 1:00 PM ET", or "from 1:00 PM to 1:45 PM ET" when the markets differ
+function mhCloseRange(rows) {
+  const times = rows.filter(r => r.exception_type === 'early_close').map(r => r.closes_at).sort((a, b) => new Date(a) - new Date(b));
+  const first = mhTime(times[0]);
+  const last = mhTime(times[times.length - 1]);
+  return first === last ? `at ${first}` : `from ${first.replace(' ET', '')} to ${last}`;
+}
+
+// "Stocks and options closed · Futures close early from 1:00 PM to 2:30 PM ET"
+function mhSummary(rows) {
+  const kinds = [
+    ['closed', r => r.exception_type === 'closed', 'closed'],
+    ['early', r => r.exception_type === 'early_close', 'close early'],
+    ['other', r => ['late_open', 'modified_hours', 'special_reopen'].includes(r.exception_type), 'on modified hours'],
+    ['pending', r => r.exception_type === 'hours_pending', 'hours pending']
+  ];
+  return kinds.map(([key, test, verb]) => {
+    const groups = [...new Set(rows.filter(test).map(r => r.market_group))];
+    if (!groups.length) return '';
+    const when = key === 'early' ? ` ${mhCloseRange(rows)}` : '';
+    if (groups.length === MH_GROUP_ORDER.length) return { closed: 'All markets closed', early: `All markets close early${when}`, other: 'All markets on modified hours', pending: 'Hours pending' }[key];
+    const futures = ['cme_equity_index', 'comex_metals', 'nymex_energy'];
+    const names = futures.every(g => groups.includes(g)) ? [...groups.filter(g => !futures.includes(g)).map(g => MH_SHORT[g]), 'futures'] : groups.map(g => MH_SHORT[g]);
+    const text = mhJoin(names);
+    return `${text[0].toUpperCase()}${text.slice(1)} ${verb}${when}`;
+  }).filter(Boolean).join(' · ');
+}
+
+// A full closure in any market shows the calendar-off icon. Anything else shows the clock.
+function mhIconFor(rows) { return rows.some(r => r.exception_type === 'closed') ? MH_ICONS.closed : MH_ICONS.hours; }
+
+// A week can hold both, so it shows both.
+function mhWeekIcons(rows) {
+  return (rows.some(r => r.exception_type === 'closed') ? MH_ICONS.closed : '') + (rows.some(r => r.exception_type !== 'closed') ? MH_ICONS.hours : '');
+}
+
+function mhTooltip(rows) {
+  return [mhEventName(rows), ...rows.map(r => {
+    const t = mhDescribe(r);
+    return `${r.market_name}${r.variant === 'all' ? '' : ` (${r.instruments.join(', ')})`}: ${t.main}`;
+  })].join('\n');
+}
+
+// ── calendar ───────────────────────────────────────────────────
+// Puts each blue indicator right after that day's news indicator, whatever its width. In cells too
+// narrow for both it gets slimmer instead of being cut off. The "+" is hidden only where the pair
+// leaves no room for it. The news indicator itself is only measured.
+function mhPlaceHours() {
+  const px = (el, prop) => parseFloat(getComputedStyle(el).getPropertyValue(prop)) || 0;
+  document.querySelectorAll('#calGrid .cal-cell[data-date]').forEach(cell => {
+    const badge = cell.querySelector('.cal-day-hours');
+    let noRoom = false;
+    if (badge && cell.clientWidth) {
+      const news = cell.querySelector('.cal-day-news');
+      const plus = cell.querySelector('.cal-plus');
+      const newsWidth = news ? px(news, 'width') : 0;
+      const width = px(badge, '--mh-width');
+      const gap = news ? px(badge, '--mh-gap') : 0;
+      const start = px(badge, '--mh-inset') + newsWidth;
+      const plusLeft = plus ? cell.clientWidth - px(plus, 'right') - px(plus, 'width') : cell.clientWidth;
+      const free = (news ? cell.clientWidth - 1 : plusLeft - 2) - start;
+      const tight = free < gap + width;
+      const fitGap = tight ? Math.min(gap, 2, Math.max(0, free - 10)) : gap;
+      const fitWidth = tight ? Math.max(8, free - fitGap) : width;
+      const set = (name, value, on) => (on ? badge.style.setProperty(name, `${value}px`) : badge.style.removeProperty(name));
+      set('--mh-news-w', newsWidth, newsWidth > 0);
+      set('--mh-fit-gap', fitGap, tight);
+      set('--mh-fit-w', fitWidth, tight);
+      noRoom = start + fitGap + fitWidth + 2 > plusLeft;
+    }
+    cell.classList.toggle('mh-no-room', noRoom);
+  });
+}
+
+// Runs again when a news indicator changes width (fonts, phone layout, page shown) or the calendar resizes.
+const mhSizes = typeof ResizeObserver === 'function' ? new ResizeObserver(() => mhPlaceHours()) : null;
+function mhWatchSizes() {
+  mhPlaceHours();
+  if (!mhSizes) return;
+  mhSizes.disconnect();
+  const grid = document.getElementById('calGrid');
+  if (!grid || !grid.querySelector('.cal-day-hours')) return;
+  mhSizes.observe(grid);
+  grid.querySelectorAll('.cal-cell:has(.cal-day-hours) .cal-day-news').forEach(el => mhSizes.observe(el));
+}
+
+// The news code repaints its indicators on its own schedule, so follow every repaint.
+if (typeof refreshCalendarEconIndicators === 'function') {
+  const mhOriginalRefreshNews = refreshCalendarEconIndicators;
+  refreshCalendarEconIndicators = function () {
+    const out = mhOriginalRefreshNews.apply(this, arguments);
+    try { mhWatchSizes(); } catch (err) { console.warn('[Market hours] placement failed:', err); }
+    return out;
+  };
+}
+
+function mhPaintCalendar() {
+  const grid = document.getElementById('calGrid');
+  if (!grid) return;
+  grid.querySelectorAll('.cal-day-hours, .cal-week-hours').forEach(el => el.remove());
+  grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+    const rows = mhByDate[cell.dataset.date];
+    if (!rows || !rows.length) return;
+    cell.insertAdjacentHTML('beforeend', `<div class="cal-day-hours" role="img" title="${mhEscape(mhTooltip(rows))}" aria-label="${mhEscape(`${mhEventName(rows)}: ${mhSummary(rows)}`)}">${mhIconFor(rows)}</div>`);
+  });
+  grid.querySelectorAll('.cal-week-cell[data-week-start]').forEach(cell => {
+    const days = mhDaysInRange(cell.dataset.weekStart, cell.dataset.weekEnd);
+    if (!days.length) return;
+    const text = days.map(d => `${mhDayFmt.format(new Date(`${d}T17:00:00Z`))}: ${mhEventName(mhByDate[d])}. ${mhSummary(mhByDate[d])}`).join('\n');
+    cell.insertAdjacentHTML('beforeend', `<div class="cal-week-hours" role="img" title="${mhEscape(text)}" aria-label="${mhEscape(text)}">${mhWeekIcons(days.flatMap(d => mhByDate[d]))}</div>`);
+  });
+  mhWatchSizes();
+}
+
+function mhDaysInRange(start, end) {
+  return Object.keys(mhByDate).filter(d => d >= start && d <= end && mhByDate[d].length).sort();
+}
+
+function mhSyncCalendar() {
+  const grid = document.getElementById('calGrid');
+  const dates = grid ? Array.from(grid.querySelectorAll('.cal-cell[data-date]')).map(c => c.dataset.date).sort() : [];
+  if (!dates.length) return;
+  mhPaintCalendar();
+  mhLoad(mhAddDays(dates[0], -42), mhAddDays(dates[dates.length - 1], 42)).then(() => {
+    mhPaintCalendar();
+    if (mhDayDate && document.getElementById('dayModal')?.classList.contains('active')) mhPaintDay();
+    if (mhWeekRange && document.getElementById('weekModal')?.classList.contains('active')) mhPaintWeek();
+  });
+}
+
+if (typeof renderCalendar === 'function') {
+  const mhOriginalRenderCalendar = renderCalendar;
+  renderCalendar = function () {
+    const out = mhOriginalRenderCalendar.apply(this, arguments);
+    try { mhSyncCalendar(); } catch (err) { console.warn('[Market hours] calendar sync failed:', err); }
+    return out;
+  };
+}
+
+// ── shared detail ──────────────────────────────────────────────
+function mhRowsHtml(rows) {
+  return rows.map(row => {
+    const t = mhDescribe(row);
+    return `<div class="mh-row${row.confirmation_status === 'confirmed' ? '' : ' is-pending'}">
+      <div><div class="mh-market">${mhEscape(row.market_name)}</div><div class="mh-instruments">${mhEscape(row.market_group.startsWith('us_') ? row.exchange : row.instruments.join(', '))}</div></div>
+      <div><div class="mh-main">${mhText(t.main)}</div>${t.extra.map(x => `<div class="mh-extra">${mhText(x)}</div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+function mhFootHtml(rows) {
+  const links = new Map();
+  rows.forEach(r => { if (/^https:\/\//.test(r.source_url || '')) links.set(r.source_url, r.source_name); });
+  return `<div class="mh-foot"><span>Eastern Time. Hours can change, so check with your broker.</span>${[...links].map(([url, name]) =>
+    `<a href="${mhEscape(url)}" target="_blank" rel="noopener">${mhEscape(name)} schedule ↗</a>`).join('')}</div>`;
+}
+
+// ── day modal ──────────────────────────────────────────────────
+function mhPaintDay() {
+  let box = document.getElementById('dayMarketHours');
+  if (!box) {
+    const anchor = document.getElementById('dayEconBlock') || document.getElementById('dayRuleBanner');
+    if (!anchor) return;
+    box = document.createElement('section');
+    box.id = 'dayMarketHours';
+    box.className = 'mh-section';
+    box.setAttribute('aria-label', 'Market Hours & Holidays');
+    box.addEventListener('click', e => {
+      if (!e.target.closest('.mh-head')) return;
+      mhDayOpen = !mhDayOpen;
+      mhPaintDay();
+      box.querySelector('.mh-head')?.focus();
+    });
+    anchor.insertAdjacentElement('afterend', box);
+  }
+  const rows = mhByDate[mhDayDate] || [];
+  box.hidden = !rows.length;
+  box.innerHTML = !rows.length ? '' : `<button type="button" class="mh-head" aria-expanded="${mhDayOpen}">
+      ${mhIconFor(rows)}<span class="mh-head-text"><span class="mh-head-title">Market Hours &amp; Holidays · ${mhEscape(mhEventName(rows))}</span><span class="mh-head-sub">${mhText(mhSummary(rows))}</span></span><span class="mh-chevron" aria-hidden="true"></span>
+    </button><div class="mh-body"${mhDayOpen ? '' : ' hidden'}>${mhRowsHtml(rows)}${mhFootHtml(rows)}</div>`;
+}
+
+function renderDayMarketHours(dateStr) {
+  mhDayDate = dateStr;
+  mhPaintDay();
+  mhLoad(mhAddDays(dateStr, -7), mhAddDays(dateStr, 7)).then(() => { if (mhDayDate === dateStr) mhPaintDay(); });
+}
+
+// ── week modal ─────────────────────────────────────────────────
+function mhPaintWeek() {
+  if (!mhWeekRange) return;
+  let box = document.getElementById('weekMarketHours');
+  if (!box) {
+    const anchor = document.getElementById('weekStats');
+    if (!anchor) return;
+    box = document.createElement('section');
+    box.id = 'weekMarketHours';
+    box.className = 'mh-section';
+    box.setAttribute('aria-label', 'Market Hours & Holidays this week');
+    box.addEventListener('click', e => {
+      const head = e.target.closest('.mh-day-head');
+      if (!head) return;
+      const d = head.dataset.date;
+      if (!mhWeekOpenDays.delete(d)) mhWeekOpenDays.add(d);
+      mhPaintWeek();
+      box.querySelector(`.mh-day-head[data-date="${d}"]`)?.focus();
+    });
+    anchor.insertAdjacentElement('afterend', box);
+  }
+  const days = mhDaysInRange(mhWeekRange.start, mhWeekRange.end);
+  box.hidden = !days.length;
+  if (!days.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="mh-head is-static">${mhWeekIcons(days.flatMap(d => mhByDate[d]))}<span class="mh-head-text"><span class="mh-head-title">Market Hours &amp; Holidays</span><span class="mh-head-sub">${days.length} day${days.length === 1 ? '' : 's'} affected this week</span></span></div>`
+    + days.map(d => {
+      const rows = mhByDate[d];
+      const open = mhWeekOpenDays.has(d);
+      return `<div class="mh-day"><button type="button" class="mh-day-head" data-date="${d}" aria-expanded="${open}">
+          ${mhIconFor(rows)}<span class="mh-head-text"><span class="mh-head-title">${mhEscape(mhDayFmt.format(new Date(`${d}T17:00:00Z`)))} · ${mhEscape(mhEventName(rows))}</span><span class="mh-head-sub">${mhText(mhSummary(rows))}</span></span><span class="mh-chevron" aria-hidden="true"></span>
+        </button><div class="mh-day-body"${open ? '' : ' hidden'}>${open ? mhRowsHtml(rows) : ''}</div></div>`;
+    }).join('') + mhFootHtml(days.flatMap(d => mhByDate[d]));
+}
+
+function renderWeekMarketHours(start, end) {
+  mhWeekRange = { start, end };
+  mhWeekOpenDays = new Set();
+  mhPaintWeek();
+  mhLoad(start, end).then(() => { if (mhWeekRange && mhWeekRange.start === start) mhPaintWeek(); });
 }
 
 // ═══════════════════════════════════════════════════════════════
