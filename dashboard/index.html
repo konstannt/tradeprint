@@ -4675,6 +4675,172 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
   .pf-cor.large .pf-cor-ends { font-size: var(--fs-md); }
 }
 /* =====================================================================
+   PLAYBOOK · tabs, rules, simulator
+   Builds on the panel, tab, meter and chart styles of the Prop Firm Command Center.
+   ===================================================================== */
+#page-strategies [hidden] { display: none !important; }
+#pbPanel-rules b, #pbPanel-simulator b, #pbPanel-simulator td { font-variant-numeric: tabular-nums; }
+#pbPanel-rules .green, #pbPanel-simulator .green { color: var(--success); }
+#pbPanel-rules .red, #pbPanel-simulator .red { color: var(--danger); }
+#pbPanel-rules .pf-columns, #pbPanel-simulator .pf-columns { margin-top: 16px; }
+.pb-gap { margin-top: 16px; }
+.pb-section { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 30px 0 12px; }
+.pb-section h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.pb-section .pf-filters { margin: 0; }
+.pf-empty.pb-quiet { padding: 40px 24px; }
+.pb-quiet h2 { font-size: 16px; }
+.pb-quiet p { margin-bottom: 0; }
+.pb-quiet p + .pf-hint { margin: 10px auto 0; }
+
+/* Labels with a tooltip. The tip opens inside the nearest .pb-label row. */
+.pb-label { position: relative; display: block; color: var(--text2); font-size: var(--fs-sm); }
+.pb-label .pf-tip span { top: calc(100% + 6px); width: 260px; max-width: 260px; }
+.pf-tile .pb-label, .pf-tile .pf-tip, .pf-tile .pf-tip span { display: inline-block; }
+.pf-tile .pf-tip { display: inline-flex; }
+.pf-tile .pb-label { display: block; }
+.pf-tile .pf-tip span { font-size: var(--fs-sm); color: var(--text); }
+th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
+
+/* Rules */
+.pb-rules { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.pb-rule-list { margin: 0; }
+.pb-rule-list .trading-rule-item { padding: 12px 10px 12px 14px; }
+.pb-rule-list .trading-rule-label { white-space: normal; overflow-wrap: anywhere; }
+.pb-rule-list .trading-rule-type { color: var(--text2); font-size: var(--fs-sm); line-height: 1.45; }
+.pb-scope-chips { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 45%; }
+.pb-chip { display: inline-block; max-width: 100%; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text2); font-size: var(--fs-xs); font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+.pb-chip.own { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); }
+.pb-chip.quiet { border-style: dashed; background: none; }
+.pb-active { padding: 11px 0; border-top: 1px solid var(--line-soft); }
+.dashboard-panel-title + .pb-active { padding-top: 0; border-top: 0; }
+.pb-active > b { display: block; margin-bottom: 7px; font-size: var(--fs-md); font-weight: 600; overflow-wrap: anywhere; }
+.pb-active > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.pb-legend { margin-top: 12px; }
+.pb-legend span::before { width: 10px; height: 10px; border: 1px solid var(--line-strong); border-radius: 50%; vertical-align: -1px; }
+.pb-legend .own::before { border-color: var(--accent-line); background: var(--accent-soft); }
+.pb-accounts { display: grid; gap: 2px; max-height: 210px; margin-top: 10px; padding: 8px 12px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--inset); }
+.pf-check { overflow-wrap: anywhere; }
+#propModal .pb-accounts .pf-check { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text); font-size: var(--fs-md); font-weight: 400; }
+#propModal .pb-accounts input { width: 16px; min-height: 0; height: 16px; flex: 0 0 auto; margin: 0; padding: 0; accent-color: var(--accent); }
+.pb-checkin { padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.pb-checkin-rule { margin-bottom: 9px; font-size: var(--fs-base); font-weight: 600; overflow-wrap: anywhere; }
+.pb-checkin-more { display: grid; gap: 8px; margin-top: 10px; }
+.pb-checkin-more[hidden] { display: none; }
+.pb-checkin-more > input { width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-md); outline: none; background: var(--inset); color: var(--text); font: inherit; font-size: var(--fs-base); }
+.pb-checkin-more > input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+#pbPanel-rules .pf-meter, #pbPanel-simulator .pf-meter { padding: 8px 0; }
+#pbPanel-rules .pf-meter-row span { min-width: 0; overflow-wrap: anywhere; }
+#pbPanel-rules .pf-meter-row b { flex: 0 0 auto; }
+.pf-meter-row em { color: var(--text-3); font-size: var(--fs-xs); font-style: normal; }
+#page-strategies .pf-table th[scope="row"] { padding: 9px 10px 9px 0; border-top: 1px solid var(--line-soft); font-size: var(--fs-md); }
+#page-strategies .pf-table th.num { text-align: right; }
+.pb-violation { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 4px 18px; padding: 11px 0; border-top: 1px solid var(--line-soft); font-size: var(--fs-md); }
+.pb-violation:first-child { padding-top: 0; border-top: 0; }
+.pb-violation small { display: block; margin-top: 1px; color: var(--text2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.pb-violation b { font-weight: 600; overflow-wrap: anywhere; }
+.pb-violation b.plain { font-weight: 400; }
+.pb-violation-trades { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.pb-violation-trades .pf-link { padding: 1px 0; text-align: right; font-weight: 500; }
+
+/* Simulator */
+.pb-toolbar { display: flex; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
+.pb-toolbar .pf-seg { flex: 0 0 auto; }
+.pb-toolbar p { color: var(--text2); font-size: var(--fs-md); line-height: 1.5; }
+.pb-sim { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 16px; align-items: start; }
+.pb-settings { padding: 18px; }
+.pb-field { position: relative; margin-bottom: 14px; }
+.pb-field > .pb-label { margin-bottom: 6px; font-weight: 500; }
+.pb-field .tp-select { width: 100%; min-width: 0; }
+.pb-field .pf-seg { display: flex; }
+.pb-field .pf-seg button { flex: 1 1 auto; padding: 0 8px; font-size: var(--fs-sm); }
+.pb-settings input[type="date"], .pb-settings input[type="time"] { width: 100%; min-width: 0; min-height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: var(--r-md); outline: none; background: var(--inset); color: var(--text); font: inherit; font-size: var(--fs-md); }
+.pb-settings input[type="date"]:focus, .pb-settings input[type="time"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -4px 0 14px; }
+.pb-group { margin: 20px 0 11px; padding-top: 16px; border-top: 1px solid var(--line-soft); font-size: var(--fs-md); font-weight: 600; }
+.pb-group .pf-tip span { width: 240px; max-width: 240px; font-weight: 400; }
+.pb-group { position: relative; }
+.pb-more { margin: -6px 0 4px; }
+.pb-rerun { width: 100%; justify-content: center; margin-top: 4px; }
+.pb-results { min-width: 0; transition: opacity var(--dur) var(--ease); }
+.pb-results.busy { opacity: 0.6; }
+.pb-focus { padding-bottom: 16px; }
+.pb-focus .pf-title-row > span:last-child { color: var(--text2); font-size: var(--fs-sm); font-weight: 500; }
+.pb-headline { margin-right: 6px; font-size: 16px; }
+.pb-focus .pf-title-row { justify-content: flex-start; }
+.pb-focus .pf-title-row > span:last-child { margin-left: auto; padding-left: 12px; }
+.pf-chart.tall { height: 380px; }
+.pf-chart .band.wide { fill: var(--accent-softer); }
+.pf-chart .band.mid { fill: var(--accent-soft); }
+.pf-chart .path { stroke: var(--text-3); stroke-width: 1; opacity: 0.28; }
+.pf-chart .start { stroke: var(--text2); stroke-dasharray: 3 4; opacity: 0.6; }
+.pf-chart .actual { stroke: var(--text2); stroke-width: 1.75; stroke-linejoin: round; }
+.pf-chart .flat { fill: var(--accent); }
+.pf-chart .run { stroke-width: 1.25; stroke-linejoin: round; opacity: 0.55; }
+.pf-chart .run.won { stroke: var(--success); }
+.pf-chart .run.lost { stroke: var(--danger); }
+.pf-chart .run.path { stroke: var(--text-3); opacity: 0.5; }
+.pf-chart .run-end.won { fill: var(--success); }
+.pf-chart .run-end.lost { fill: var(--danger); }
+.pb-fan-legend .mid::before, .pb-fan-legend .wide::before { height: 9px; border: 0; border-radius: 2px; vertical-align: -1px; background: var(--accent); opacity: 0.38; }
+.pb-fan-legend .wide::before { opacity: 0.17; }
+.pb-fan-legend .path::before, .pb-fan-legend .actual::before { border-top-color: var(--text-3); }
+.pb-fan-legend .actual::before { border-top-color: var(--text2); }
+.pb-fan-legend .won::before { border-top-color: var(--success); }
+.pb-fan-legend .lost::before { border-top-color: var(--danger); }
+.pb-fan-legend .goal::before { border-top: 2px dashed var(--success); }
+.pf-tile b .pb-range { display: inline; color: inherit; font-size: 17px; }
+.pb-sample { margin-top: 16px; color: var(--text2); font-size: var(--fs-md); line-height: 1.55; }
+.pb-sample b { color: var(--text); font-weight: 600; }
+.pb-sample .warn { color: var(--warn); }
+.pb-split { display: flex; gap: 2px; height: 14px; overflow: hidden; border-radius: 7px; background: var(--line); }
+.pb-split .pos { background: var(--success); }
+.pb-split .neg { background: var(--danger); }
+.pb-split .flat { background: var(--text-3); }
+.pb-split-text { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0 18px; }
+.pb-split-text b { display: block; font-family: var(--font-num); font-size: 24px; font-weight: 600; line-height: 1.2; }
+.pb-split-text span { color: var(--text2); font-size: var(--fs-sm); }
+.pb-examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.pb-examples button { min-height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--inset); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.pb-examples button:hover { border-color: var(--accent); }
+.pb-cond { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; padding: 7px 0; }
+.pb-cond > div { padding-top: 1px; }
+.pb-cond .pb-label { color: var(--text); font-size: var(--fs-md); line-height: 1.45; }
+.pb-cond-inputs { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+.pb-cond-inputs > .pf-input, .pb-cond-inputs > .tp-select { flex: 1 1 100%; width: 100%; min-width: 0; }
+.pb-cond-inputs > input[type="time"] { flex: 1 1 88px; }
+.pb-cond-inputs .pf-check { min-height: 26px; }
+.pb-compare { grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); }
+.pb-compare .pf-row small { display: block; font-size: var(--fs-xs); }
+
+@media (max-width: 1100px) {
+  .pb-rules, .pb-compare { grid-template-columns: minmax(0, 1fr); }
+  .pb-sim { grid-template-columns: 250px minmax(0, 1fr); }
+  .pb-section { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 980px) {
+  .pb-sim { grid-template-columns: minmax(0, 1fr); }
+  .pb-toolbar { flex-direction: column; align-items: flex-start; }
+  .pf-chart.tall { height: 300px; }
+}
+
+@media (max-width: 768px) {
+  .pb-section .pf-filters { align-self: stretch; padding: 0; }
+  .pb-rule-list .trading-rule-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .pb-scope-chips { grid-column: 2; grid-row: 2; justify-content: flex-start; max-width: none; }
+  .pb-rule-list .trading-rule-actions { grid-column: 3; grid-row: 1; }
+  .pb-violation { grid-template-columns: minmax(0, 1fr) auto; }
+  .pb-violation > div:nth-child(2) { grid-column: 1 / -1; order: 3; }
+  .pb-violation-trades { order: 2; }
+  .pf-chart.tall { height: 260px; }
+  .pb-settings input[type="date"], .pb-settings input[type="time"], .pb-field .tp-select-btn, .pb-cond .tp-select-btn { min-height: 44px; }
+  .pb-examples button { min-height: 38px; }
+  .pb-split-text b { font-size: 20px; }
+  .pf-tile b .pb-range { font-size: 14px; }
+}
+
+/* =====================================================================
    PRO · paywall + plan status
    ===================================================================== */
 .pro-paywall { min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center; }
@@ -4777,7 +4943,7 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 
 /* =====================================================================
    SETTINGS · two columns: Profile | Log Trade Defaults on the first row,
-   then Account (plus plan and appearance) | Trading Rules
+   then Account | Plan and appearance
    ===================================================================== */
 .settings-layout {
   display: grid;
@@ -6646,7 +6812,7 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 </a>
       <a class="nav-item" tabindex="0" onclick="showPage('strategies', this)">
         <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        <span class="nav-label">Strategies</span>
+        <span class="nav-label">Playbook</span>
       </a>
       <a class="nav-item" tabindex="0" onclick="showPage('calendar', this)">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -7621,7 +7787,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         </div>
 
         <section class="dashboard-panel">
-          <div class="panel-head"><div><div class="dashboard-panel-title">Your trading rules</div><div class="panel-sub">Automatic rules from Settings, checked against every trade shown here.</div></div></div>
+          <div class="panel-head"><div><div class="dashboard-panel-title">Your trading rules</div><div class="panel-sub">Automatic rules from your Playbook, checked for each account on its own.</div></div></div>
           <div id="tpaRuleTable"></div>
         </section>
       </div>
@@ -7827,7 +7993,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   let base = { source: null, stamp: '', rows: [], skipped: 0, ruleHits: new Map() };
 
   function rulesStamp() {
-    return JSON.stringify(getEnabledAutomaticRules().map(r => [r.id, r.rule_type, r.config]));
+    return JSON.stringify(tradingRules.map(r => [r.id, r.rule_type, r.config, r.enabled, r.scope, r.account_ids, r.effective_from, r.history, r.deleted_at]));
   }
 
   function getBase() {
@@ -7962,8 +8128,9 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   // The app's own rule engine, run once per date exactly like the Calendar.
   function checkRules(rows) {
     const hits = new Map();
-    const rules = getEnabledAutomaticRules();
+    const rules = tradingRules.filter(rule => AUTOMATIC_RULE_TYPES.includes(rule.rule_type));
     if (!rules.length) return hits;
+    const broken = new Set();
 
     const days = new Map();
     rows.forEach(row => {
@@ -7973,11 +8140,15 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     });
 
     days.forEach(day => {
-      const found = getDayRuleViolations(day.map(row => row.t), rules);
-      day.forEach(row => { row.flags = (found.tradeViolations.get(row.id) || []).map(v => v.ruleId); });
+      const found = getDayRuleViolations(day.map(row => row.t));
+      day.forEach(row => { row.flags = [...new Set((found.tradeViolations.get(row.id) || []).map(v => v.ruleId))]; });
+      found.violations.forEach(v => broken.add(v.ruleId));
     });
 
-    rules.forEach(rule => hits.set(rule.id, getTradingRuleLabel(rule)));
+    // Rules that are on now, plus older ones that were broken while they applied.
+    rules.forEach(rule => {
+      if ((rule.enabled && !rule.deleted_at) || broken.has(rule.id)) hits.set(rule.id, `${getTradingRuleLabel(rule)}${rule.scope === 'accounts' ? ` (${rule.account_ids.map(getRuleAccountName).join(', ')})` : ''}${rule.deleted_at ? ' (deleted)' : ''}`);
+    });
     return hits;
   }
 
@@ -9316,7 +9487,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       return;
     }
     if (!view.data.ruleHits.size) {
-      host.innerHTML = emptyHtml('No automatic rules are on', 'Add one in Settings, such as a maximum number of trades per day, and every logged trade is checked against it. <button type="button" class="tpa-link" data-tpa-action="settings">Open Settings</button>');
+      host.innerHTML = emptyHtml('No automatic rules are on', 'Add one in your Playbook, such as a maximum number of trades per day, and every logged trade is checked against it. <button type="button" class="tpa-link" data-tpa-action="settings">Open Rules</button>');
       return;
     }
     const groups = [];
@@ -9330,7 +9501,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const { n, win, net, exp } = COLUMNS;
     const days = { label: 'Days', value: g => g.days, html: g => String(g.days) };
     host.innerHTML = (groups.length ? tableHtml('rules', groups, { first: 'Rule broken', columns: { days, n, win, net, exp }, sort: { col: 'n', dir: -1 }, title: g => `Broke: ${g.label}` }) : emptyHtml('No rule broken in this view', 'Every trade shown here is inside your automatic rules.'))
-      + `<div class="tpa-note">${clean.length && groups.length ? `Not broken here: ${clean.map(esc).join('; ')}. ` : ''}Today's rules are applied to all trades shown, including trades from before you added them.</div>`;
+      + `<div class="tpa-note">${clean.length && groups.length ? `Not broken here: ${clean.map(esc).join('; ')}. ` : ''}Each trade is checked against the rules its account had on that day.</div>`;
   }
 
   // ── insights ─────────────────────────────────────────────────────
@@ -10004,7 +10175,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     'open-bucket': openBucket,
     log: () => openLogTradeFromPage(),
     retry: () => loadTradeprint(),
-    settings: () => showPage('settings', findNavItemForPage('settings'))
+    settings: () => openPlaybookRules()
   };
 
   const SEGMENTS = {
@@ -10137,20 +10308,33 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     
     <div class="page" id="page-strategies">
       <div class="page-header">
-  <div><h1>Strategies</h1><p>Build, refine, and review your trading playbook.</p></div>
+  <div><h1>Playbook</h1><p>Build, test, and refine your trading system.</p></div>
   <div class="page-header-actions">
-    <button class="btn-primary" onclick="openStrategyModal()">
+    <button class="btn-primary" data-pb-for="strategies" onclick="openStrategyModal()">
       <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       New Strategy
     </button>
-    <div id="strategiesAccountControls"></div>
+    <button class="btn-primary" type="button" data-pb-for="rules" onclick="openRuleForm()" hidden>
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Rule
+    </button>
+    <div id="strategiesAccountControls" data-pb-for="strategies rules"></div>
   </div>
 </div>
+      <div class="pf-tabs" role="tablist" aria-label="Playbook" onkeydown="playbookTabKeydown(event)">
+        <button type="button" role="tab" id="pbTab-strategies" aria-controls="pbPanel-strategies" aria-selected="true" onclick="setPlaybookTab('strategies')">Strategies</button>
+        <button type="button" role="tab" id="pbTab-rules" aria-controls="pbPanel-rules" aria-selected="false" tabindex="-1" onclick="setPlaybookTab('rules')">Rules</button>
+        <button type="button" role="tab" id="pbTab-simulator" aria-controls="pbPanel-simulator" aria-selected="false" tabindex="-1" onclick="setPlaybookTab('simulator')">Simulator</button>
+      </div>
+      <div id="pbPanel-strategies" role="tabpanel" aria-labelledby="pbTab-strategies">
       <div class="strategies-grid" id="strategiesGrid">
   <div class="empty-strategies"><span>⚡</span>No strategies yet. Hit "New Strategy" to get started.</div>
 </div>
             <div class="strategy-playbook" id="strategyPlaybook"></div>
             <div class="strategy-playbook" id="executionChecklistManager"></div>
+      </div>
+      <div id="pbPanel-rules" role="tabpanel" aria-labelledby="pbTab-rules" hidden></div>
+      <div id="pbPanel-simulator" role="tabpanel" aria-labelledby="pbTab-simulator" hidden></div>
     </div>
 
 <div class="page" id="page-calendar">
@@ -10653,7 +10837,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       <div class="page-header">
         <div class="page-heading">
           <h1>Settings</h1>
-          <p>Manage your profile, sign-in details, trading defaults and rules.</p>
+          <p>Manage your profile, sign-in details and trading defaults.</p>
         </div>
       </div>
 
@@ -10779,6 +10963,9 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
             </div>
           </section>
 
+        </div>
+
+        <div class="settings-stack settings-stack-right">
           <section class="settings-section" aria-labelledby="settingsPlanTitle">
             <div class="settings-section-title">
               <span id="settingsPlanTitle">Tradeprint Pro</span>
@@ -10825,48 +11012,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
           </section>
         </div>
 
-        <div class="settings-stack settings-stack-right">
-          <section class="settings-section settings-rules" id="tradingRulesSection" aria-labelledby="settingsRulesTitle">
-            <div class="settings-section-title">
-              <span id="settingsRulesTitle">Trading Rules</span>
-              <span class="settings-section-sub" id="tradingRulesSummary"></span>
-            </div>
-
-            <div class="settings-defaults-copy">
-              Define the rules you want Tradeprint to hold you accountable to. Automatic rules are checked against your logged trades. Custom rules are saved for manual review.
-            </div>
-
-            <div class="trading-rules-list" id="tradingRulesList">
-              <div class="trading-rules-empty">Loading rules...</div>
-            </div>
-
-            <div class="trading-rules-add">
-              <div class="trading-rules-add-title" id="tradingRuleFormTitle">Add a rule</div>
-
-              <div class="settings-field">
-                <label for="newRuleType">Rule Type</label>
-                <select id="newRuleType" onchange="renderTradingRuleConfigInputs()">
-                  <option value="no_trades_before">No trades before a time</option>
-                  <option value="no_trades_after">No trades after a time</option>
-                  <option value="max_trades_per_day">Maximum trades per day</option>
-                  <option value="max_daily_loss_dollars">Maximum daily loss ($)</option>
-                  <option value="max_daily_loss_r">Maximum daily loss (R)</option>
-                  <option value="max_losing_trades_per_day">Maximum losing trades per day</option>
-                  <option value="allowed_weekdays">Allowed trading weekdays</option>
-                  <option value="custom">Custom rule (manual)</option>
-                </select>
-              </div>
-
-              <div id="tradingRuleConfigInputs"></div>
-
-              <div class="trading-rules-add-actions">
-                <div class="msg" id="tradingRulesMsg"></div>
-                <button class="btn-secondary" id="tradingRuleCancelBtn" onclick="cancelTradingRuleEdit()" style="display:none;">Cancel</button>
-                <button class="save-btn" id="tradingRuleSaveBtn" onclick="saveTradingRuleFromForm()">Add Rule</button>
-              </div>
-            </div>
-                    </section>
-        </div>
       </div>
     </div>
 
@@ -14176,6 +14321,8 @@ function refreshAccountScopedViews(options = {}) {
     renderTradeprint();
   }
 
+  playbookOnTradesChanged();
+
   clearTimeout(accountSwitchTimer);
   accountSwitchTimer = setTimeout(async () => {
     await Promise.all([
@@ -16035,8 +16182,6 @@ async function showPage(name, el) {
   await ensureSubscriptionLoaded();
   renderProSettings();
   syncTradeDefaultsInputs();
-  await ensureTradingRulesLoaded();
-  renderTradingRules();
 }
 if (name === 'mentorship') {
   await loadMentorshipPage();
@@ -16047,6 +16192,7 @@ if (name === 'mentor-dashboard') {
 
       pageLoaded[name] = true;
     }
+    if (name === 'strategies') openPlaybookPage();
   } catch (err) {
     console.warn(`Could not load ${name}:`, err);
   }
@@ -18750,6 +18896,7 @@ const displayStrategy = !isSingleAccountActive() ? `${accountName} · ${strategy
         pageLoaded.dashboard = true;
 
     propCenterOnTradesChanged();
+    playbookOnTradesChanged();
 
     return allLoadedTrades;
   })().finally(() => {
@@ -29220,7 +29367,7 @@ const DEFAULT_MISTAKE_TAGS = ['FOMO', 'Overtrading', 'Early Entry', 'Late Entry'
 const MISTAKE_TAG_MAX_LENGTH = 40;
 const RULE_WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const RULE_WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const AUTOMATIC_RULE_TYPES = ['no_trades_before', 'no_trades_after', 'max_trades_per_day', 'max_daily_loss_dollars', 'max_daily_loss_r', 'max_losing_trades_per_day', 'allowed_weekdays'];
+const AUTOMATIC_RULE_TYPES = ['no_trades_before', 'no_trades_after', 'max_trades_per_day', 'max_daily_loss_dollars', 'max_daily_loss_r', 'max_losing_trades_per_day', 'allowed_weekdays', 'max_risk_per_trade', 'max_position_size', 'max_consecutive_losses'];
 const PREVIEW_TRADE_ID = '__tp_preview_trade__';
 
 let selectedMistakes = [];
@@ -29232,7 +29379,6 @@ let tradingRules = [];
 let tradingRulesLoaded = false;
 let tradingRulesLoadError = false;
 let tradingRulesLoadPromise = null;
-let editingTradingRuleId = null;
 
 function ruleApiHeaders(extra = {}) {
   return { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}`, ...extra };
@@ -29483,12 +29629,22 @@ function resetTradeExtras() {
 }
 
 // ── Trading rules: load / persist ─────────────────────────────
+// A rule applies to all accounts or to chosen ones. An account's own rule replaces the all-accounts rule of the
+// same type. Rules also remember their earlier versions: a change applies from its start date, so the trades
+// before it are still checked against the rule as it was. That keeps past violations exactly as they were.
+
+const RULE_NO_ACCOUNT = '';   // trades without an account: only all-accounts rules apply to them
 
 function normalizeTradingRule(rule) {
   return {
     ...rule,
     enabled: rule.enabled !== false,
-    config: rule.config && typeof rule.config === 'object' ? rule.config : {}
+    config: rule.config && typeof rule.config === 'object' ? rule.config : {},
+    scope: rule.scope === 'accounts' ? 'accounts' : 'all',
+    account_ids: rule.scope === 'accounts' && Array.isArray(rule.account_ids) ? rule.account_ids : [],
+    effective_from: rule.effective_from || null,
+    history: Array.isArray(rule.history) ? rule.history : [],
+    deleted_at: rule.deleted_at || null
   };
 }
 
@@ -29513,7 +29669,6 @@ async function loadTradingRules() {
       tradingRulesLoaded = true;
     }
 
-    renderTradingRules();
     refreshRuleDependentViews();
     return tradingRules;
   })().finally(() => { tradingRulesLoadPromise = null; });
@@ -29526,117 +29681,158 @@ async function ensureTradingRulesLoaded() {
   return tradingRules;
 }
 
-function getEnabledAutomaticRules() {
-  return tradingRules.filter(r => r.enabled && AUTOMATIC_RULE_TYPES.includes(r.rule_type));
+// ── Versions and precedence ───────────────────────────────────
+
+function ruleVersionNow(rule) {
+  return { rule_type: rule.rule_type, config: rule.config, enabled: rule.enabled && !rule.deleted_at, scope: rule.scope, account_ids: rule.account_ids };
 }
 
-function setTradingRulesMsg(text, cls = '') {
-  const msg = document.getElementById('tradingRulesMsg');
-  if (!msg) return;
-  msg.textContent = text || '';
-  msg.className = `msg${cls ? ` ${cls}` : ''}`;
-  if (text && cls === 'success') {
-    setTimeout(() => { if (msg.textContent === text) { msg.textContent = ''; msg.className = 'msg'; } }, 2000);
-  }
+// The rule as it was on a date. null when it didn't exist or was off.
+function getRuleVersionOn(rule, date) {
+  if (!rule.effective_from || date >= rule.effective_from) return rule.enabled && !rule.deleted_at ? ruleVersionNow(rule) : null;
+  const past = rule.history.find(v => (!v.from || date >= v.from) && date < v.to);
+  return past ? { rule_type: past.rule_type, config: past.config || {}, enabled: true, scope: past.scope === 'accounts' ? 'accounts' : 'all', account_ids: past.account_ids || [] } : null;
 }
 
-async function saveTradingRuleFromForm() {
-  const btn = document.getElementById('tradingRuleSaveBtn');
-  const type = getTradingRuleFormType();
-  const read = readTradingRuleFormConfig(type);
-  const wasEditing = !!editingTradingRuleId;
+// Every rule in force for one account on one date. Custom rules always add up; for every other type the
+// account's own rule replaces the all-accounts one.
+function getRulesForAccount(accountId, date, rules = tradingRules) {
+  const found = [];
+  rules.forEach(rule => {
+    const v = getRuleVersionOn(rule, date);
+    if (v && (v.scope === 'all' || (accountId && v.account_ids.includes(accountId)))) found.push({ id: rule.id, ...v, own: v.scope === 'accounts' });
+  });
+  const own = new Set(found.filter(r => r.own && r.rule_type !== 'custom').map(r => r.rule_type));
+  return found.filter(r => r.own || r.rule_type === 'custom' || !own.has(r.rule_type));
+}
 
-  setTradingRulesMsg('');
+const RULE_LATEST = '9999-12-31';   // the newest version, including one that starts tomorrow
 
-  if (!read.ok) {
-    setTradingRulesMsg(read.error, 'error');
-    return;
+function getLiveTradingRules() { return tradingRules.filter(r => !r.deleted_at); }
+
+// A change starts today, or tomorrow when one of the accounts it touches has already traded today:
+// otherwise raising a limit right after breaking it would erase the violation.
+function getRuleStartDate(accountIds) {
+  const today = toLocalDateKey(new Date());
+  const latest = (Array.isArray(allLoadedTrades) ? allLoadedTrades : []).reduce((max, t) =>
+    t.date >= today && t.date > max && (!accountIds || accountIds.includes(t.account_id)) ? t.date : max, '');
+  if (!latest) return today;
+  const next = new Date(`${latest}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10);
+}
+
+// Accounts whose results a change can affect. null = every account.
+function getRuleChangeAccounts(rule, next) {
+  if (!rule) return next.scope === 'all' ? null : next.account_ids;
+  return rule.scope === 'all' || next.scope === 'all' ? null : [...new Set([...rule.account_ids, ...next.account_ids])];
+}
+
+// The columns to save so that `next` applies from `start` and everything before it stays as it was.
+// start = null rewrites the past on purpose ("Past trades too").
+function buildRuleChange(rule, next, start) {
+  if (!start) return { ...next, effective_from: null, history: [] };
+  if (!rule) return { ...next, effective_from: start, history: [] };
+
+  const history = rule.history.map(v => ({ ...v, to: v.to < start ? v.to : start })).filter(v => !v.from || v.from < v.to);
+  const now = ruleVersionNow(rule);
+  if (now.enabled && (!rule.effective_from || rule.effective_from < start)) {
+    const { enabled, ...version } = now;
+    history.push({ ...version, from: rule.effective_from, to: start });
   }
 
-  if (btn) btn.disabled = true;
-
-  try {
-    let saved;
-
-    if (editingTradingRuleId) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rules?id=eq.${editingTradingRuleId}`, {
-        method: 'PATCH',
-        headers: ruleApiHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-        body: JSON.stringify({ rule_type: type, config: read.config, updated_at: new Date().toISOString() })
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.[0]) throw new Error(data?.message || `Could not update rule (${res.status})`);
-      saved = normalizeTradingRule(data[0]);
-      tradingRules = tradingRules.map(r => r.id === saved.id ? saved : r);
-    } else {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rules`, {
-        method: 'POST',
-        headers: ruleApiHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
-        body: JSON.stringify({ user_id: user.id, rule_type: type, config: read.config, enabled: true, sort_order: tradingRules.length })
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.[0]) throw new Error(data?.message || `Could not save rule (${res.status})`);
-      saved = normalizeTradingRule(data[0]);
-      tradingRules.push(saved);
-    }
-
-    cancelTradingRuleEdit();
-    renderTradingRules();
-    refreshRuleDependentViews();
-    setTradingRulesMsg(wasEditing ? 'Rule updated.' : 'Rule added.', 'success');
-  } catch (err) {
-    console.warn('[Rules] save failed:', err);
-    setTradingRulesMsg(err.message || 'Could not save the rule.', 'error');
-  } finally {
-    if (btn) btn.disabled = false;
+  // Switched off and on again before the change ever took effect: nothing happened.
+  const last = history[history.length - 1];
+  const same = v => JSON.stringify([v.rule_type, v.config, v.scope, [...(v.account_ids || [])].sort()]);
+  if (last && last.to === start && next.enabled && !next.deleted_at && same(last) === same(next)) {
+    history.pop();
+    return { ...next, effective_from: last.from || null, history };
   }
+  return { ...next, effective_from: start, history };
+}
+
+// ── Saving ────────────────────────────────────────────────────
+
+const RULE_UPDATE_NEEDED = 'The Playbook database update has not been run yet, so nothing was changed.';
+
+async function writeTradingRule(id, payload) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rules${id ? `?id=eq.${id}` : ''}`, {
+    method: id ? 'PATCH' : 'POST',
+    headers: ruleApiHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+    body: JSON.stringify(id ? { ...payload, updated_at: new Date().toISOString() } : { user_id: user.id, sort_order: tradingRules.length, ...payload })
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.[0]) {
+    const missing = /schema cache|rule_type_check/.test(data?.message || '');
+    throw new Error(missing ? RULE_UPDATE_NEEDED : data?.message || 'Could not save the rule. Check your connection and try again.');
+  }
+  const saved = normalizeTradingRule(data[0]);
+  tradingRules = tradingRules.some(r => r.id === saved.id) ? tradingRules.map(r => (r.id === saved.id ? saved : r)) : [...tradingRules, saved];
+  refreshRuleDependentViews();
+  return saved;
+}
+
+// Another rule of the same type that would leave two limits in force for the same account.
+function findRuleConflict(next, ignoreId = null) {
+  if (next.rule_type === 'custom' || next.enabled === false) return null;
+  return getLiveTradingRules().find(r => r.id !== ignoreId && r.enabled && r.rule_type === next.rule_type && r.scope === next.scope
+    && (r.scope === 'all' || r.account_ids.some(id => next.account_ids.includes(id)))) || null;
+}
+
+function describeRuleConflict(conflict, next) {
+  if (conflict.scope === 'all') return `You already have an all-accounts rule for this: ${getTradingRuleLabel(conflict)}. Edit that one, or choose accounts for this rule.`;
+  const names = conflict.account_ids.filter(id => next.account_ids.includes(id)).map(getRuleAccountName).join(', ');
+  return `${names} already has its own rule for this: ${getTradingRuleLabel(conflict)}. Edit that one instead.`;
 }
 
 async function toggleTradingRule(id, enabled) {
   const rule = tradingRules.find(r => r.id === id);
   if (!rule) return;
-
-  const previous = rule.enabled;
-  rule.enabled = !!enabled;
-  renderTradingRules();
-  refreshRuleDependentViews();
-
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rules?id=eq.${id}`, {
-    method: 'PATCH',
-    headers: ruleApiHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
-    body: JSON.stringify({ enabled: !!enabled, updated_at: new Date().toISOString() })
-  });
-
-  if (!res.ok) {
-    rule.enabled = previous;
-    renderTradingRules();
-    refreshRuleDependentViews();
-    setTradingRulesMsg('Could not update the rule.', 'error');
+  const next = { ...ruleVersionNow(rule), enabled: !!enabled };
+  const conflict = findRuleConflict(next, id);
+  if (conflict) { setPlaybookNotice(describeRuleConflict(conflict, next), 'warn'); return; }
+  try {
+    await writeTradingRule(id, buildRuleChange(rule, next, getRuleStartDate(getRuleChangeAccounts(rule, next))));
+  } catch (err) {
+    console.warn('[Rules] toggle failed:', err);
+    setPlaybookNotice(err.message, 'warn');
   }
 }
 
+// A deleted rule keeps its history, so the days it applied to are still checked against it.
 async function deleteTradingRule(id) {
   const rule = tradingRules.find(r => r.id === id);
   if (!rule) return;
-  if (!confirm(`Delete this rule?\n${getTradingRuleLabel(rule)}`)) return;
-
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rules?id=eq.${id}`, {
-    method: 'DELETE',
-    headers: ruleApiHeaders()
-  });
-
-  if (!res.ok) {
-    setTradingRulesMsg('Could not delete the rule.', 'error');
-    return;
+  if (!confirm(`Delete this rule?\n${getTradingRuleLabel(rule)}\n\nPast violations stay in your history.`)) return;
+  try {
+    const next = { ...ruleVersionNow(rule), enabled: false, deleted_at: new Date().toISOString() };
+    await writeTradingRule(id, buildRuleChange(rule, next, getRuleStartDate(getRuleChangeAccounts(rule, next))));
+  } catch (err) {
+    console.warn('[Rules] delete failed:', err);
+    setPlaybookNotice(err.message, 'warn');
   }
-
-  tradingRules = tradingRules.filter(r => r.id !== id);
-  if (editingTradingRuleId === id) cancelTradingRuleEdit();
-  renderTradingRules();
-  refreshRuleDependentViews();
 }
 
 // ── Trading rules: labels ─────────────────────────────────────
+
+const RULE_TYPE_NAMES = {
+  max_daily_loss_dollars: 'Maximum daily loss ($)',
+  max_daily_loss_r: 'Maximum daily loss (R)',
+  max_risk_per_trade: 'Maximum risk per trade ($)',
+  max_position_size: 'Maximum position size',
+  max_trades_per_day: 'Maximum trades per day',
+  max_losing_trades_per_day: 'Maximum losing trades per day',
+  max_consecutive_losses: 'Stop after losses in a row',
+  no_trades_before: 'No trades before a time',
+  no_trades_after: 'No trades after a time',
+  allowed_weekdays: 'Allowed trading weekdays',
+  custom: 'Custom rule (you check in)'
+};
+
+// Breaking one of these is only visible in the result of a trade, so it can't be compared with performance.
+const RULE_TYPES_FROM_RESULT = ['max_daily_loss_dollars', 'max_daily_loss_r', 'max_losing_trades_per_day'];
+
+function getRuleAccountName(id) { return allAccounts.find(a => a.id === id)?.name || (id ? 'Deleted account' : 'No account'); }
 
 function formatRuleMoney(value) {
   return (Number(value) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -29657,21 +29853,25 @@ function pluralTrades(n) {
 
 function getTradingRuleLabel(rule) {
   const cfg = rule?.config || {};
+  const count = Number(cfg.count) || 0;
 
   switch (rule?.rule_type) {
     case 'no_trades_before': return `No trades before ${cfg.time ? formatDisplayTime(cfg.time) : '(no time set)'}`;
     case 'no_trades_after': return `No trades after ${cfg.time ? formatDisplayTime(cfg.time) : '(no time set)'}`;
-    case 'max_trades_per_day': return `Maximum ${pluralTrades(Number(cfg.count) || 0)} per day`;
+    case 'max_trades_per_day': return `Maximum ${pluralTrades(count)} per day`;
     case 'max_daily_loss_dollars': return `Maximum daily loss: $${formatRuleMoney(cfg.amount)}`;
     case 'max_daily_loss_r': return `Maximum daily loss: ${formatRuleR(cfg.r)}R`;
-    case 'max_losing_trades_per_day': return `Maximum ${Number(cfg.count) || 0} losing trade${Number(cfg.count) === 1 ? '' : 's'} per day`;
+    case 'max_losing_trades_per_day': return `Maximum ${count} losing trade${count === 1 ? '' : 's'} per day`;
+    case 'max_consecutive_losses': return `Stop for the day after ${count} loss${count === 1 ? '' : 'es in a row'}`;
+    case 'max_risk_per_trade': return `Maximum risk per trade: $${formatRuleMoney(cfg.amount)}`;
+    case 'max_position_size': return `Maximum position size: ${formatRuleMoney(cfg.size)}`;
     case 'allowed_weekdays': return `Only trade ${formatRuleWeekdays(cfg.days) || '(no days selected)'}`;
     case 'custom': return String(cfg.text || 'Custom rule');
     default: return rule?.rule_type || 'Rule';
   }
 }
 
-// ── Violation engine (derived, never stored) ──────────────────
+// ── Violation engine ──────────────────────────────────────────
 
 function getTradeSortTimeKey(t) {
   return t?.trade_time ? String(t.trade_time).slice(0, 5) : '99:99';
@@ -29698,115 +29898,128 @@ function getTradeSignedR(t) {
   return 0;
 }
 
-// Returns { violations: [{ ruleId, ruleType, message, label }], tradeViolations: Map<tradeId, [{ ruleId, message, label }]> }
-function getDayRuleViolations(trades, rules = getEnabledAutomaticRules()) {
-  const result = { violations: [], tradeViolations: new Map() };
+// One rule against one account's trades of one day, in order.
+// status: 'broken', 'followed', or 'unknown' when a detail it needs was not logged.
+function checkRuleOnDay(rule, ordered, dateStr) {
+  const cfg = rule.config || {};
+  const broken = (message, trades) => ({ status: 'broken', message, trades });
+  const followed = { status: 'followed' };
+  const unknown = need => ({ status: 'unknown', need });
+  const skip = { status: 'none' };   // the rule has no usable limit
+  const timed = ordered.length < 2 || ordered.every(t => t.trade_time);
+
+  switch (rule.rule_type) {
+    case 'no_trades_before':
+    case 'no_trades_after': {
+      if (!cfg.time) return skip;
+      const before = rule.rule_type === 'no_trades_before';
+      const hits = ordered.filter(t => t.trade_time && (before ? getTradeSortTimeKey(t) < cfg.time : getTradeSortTimeKey(t) > cfg.time));
+      if (hits.length) return broken(`Traded ${before ? 'before' : 'after'} ${formatDisplayTime(cfg.time)}`, hits);
+      return ordered.every(t => t.trade_time) ? followed : unknown('entry time');
+    }
+
+    case 'max_trades_per_day': {
+      const max = Number(cfg.count);
+      if (!(max > 0)) return skip;
+      return ordered.length > max ? broken(`Maximum ${pluralTrades(max)} per day exceeded`, ordered.slice(max)) : followed;
+    }
+
+    case 'max_daily_loss_dollars':
+    case 'max_daily_loss_r': {
+      const dollars = rule.rule_type === 'max_daily_loss_dollars';
+      const max = Number(dollars ? cfg.amount : cfg.r);
+      if (!(max > 0)) return skip;
+      const value = t => (dollars ? parseFloat(t.pnl) || 0 : getTradeSignedR(t));
+      let cumulative = 0;
+      for (const t of ordered) {
+        cumulative += value(t);
+        if (cumulative < -max) return broken(`Maximum daily loss of ${dollars ? `$${formatRuleMoney(max)}` : `${formatRuleR(max)}R`} exceeded`, [t]);
+      }
+      if (!dollars && ordered.some(t => !(parseFloat(t.risk_amount) > 0) && !Number.isFinite(parseFloat(t.actual_rr)))) return unknown('risk');
+      // Without entry times the order is a guess, so a day that could have crossed the limit stays open.
+      if (!timed && ordered.reduce((sum, t) => sum + Math.min(0, value(t)), 0) < -max) return unknown('entry time');
+      return followed;
+    }
+
+    case 'max_losing_trades_per_day': {
+      const max = Number(cfg.count);
+      if (!(max >= 0)) return skip;
+      const losses = ordered.filter(t => t.result === 'loss');
+      return losses.length > max ? broken(`Maximum ${max} losing trade${max === 1 ? '' : 's'} per day exceeded`, losses.slice(max)) : followed;
+    }
+
+    case 'max_consecutive_losses': {
+      const max = Number(cfg.count);
+      if (!(max > 0)) return skip;
+      if (!timed) return ordered.length > max && ordered.filter(t => t.result === 'loss').length >= max ? unknown('entry time') : followed;
+      let run = 0;
+      for (let i = 0; i < ordered.length; i++) {
+        if (run >= max) return broken(`Kept trading after ${max} loss${max === 1 ? '' : 'es in a row'}`, ordered.slice(i));
+        if (ordered[i].result === 'loss') run++; else if (ordered[i].result === 'win') run = 0;   // a breakeven neither adds nor resets
+      }
+      return followed;
+    }
+
+    case 'max_risk_per_trade':
+    case 'max_position_size': {
+      const isRisk = rule.rule_type === 'max_risk_per_trade';
+      const max = Number(isRisk ? cfg.amount : cfg.size);
+      if (!(max > 0)) return skip;
+      const value = t => parseFloat(isRisk ? t.risk_amount : t.position_size);
+      const hits = ordered.filter(t => value(t) > max + 0.005);
+      if (hits.length) return broken(isRisk ? `Risked more than $${formatRuleMoney(max)} on a trade` : `Position size above ${formatRuleMoney(max)}`, hits);
+      return ordered.every(t => value(t) > 0) ? followed : unknown(isRisk ? 'risk amount' : 'size');
+    }
+
+    case 'allowed_weekdays': {
+      const days = Array.isArray(cfg.days) ? cfg.days.map(Number) : [];
+      if (!days.length || !dateStr) return skip;
+      const dow = new Date(dateStr + 'T12:00:00').getDay();
+      return days.includes(dow) ? followed : broken(`Traded on ${RULE_WEEKDAY_NAMES[dow]}`, ordered);
+    }
+  }
+  return skip;
+}
+
+// The trades of one day, checked account by account. A trade logged in several accounts is checked in each of
+// them with that account's own P&L, risk, size and rules, then reported on the trade you see.
+// Returns { violations: [{ ruleId, ruleType, config, accountId, message, label }], tradeViolations: Map<tradeId, [...]>, checks }
+function getDayRuleViolations(trades, rules = tradingRules) {
+  const result = { violations: [], tradeViolations: new Map(), checks: [] };
   const list = Array.isArray(trades) ? trades : [];
   if (!list.length || !rules.length) return result;
 
-  const ordered = sortTradesForRuleCheck(list);
-  const dateStr = ordered[0]?.date || '';
+  const byAccount = new Map();
+  list.forEach(t => getTradeExecutions(t).forEach(row => {
+    const key = row.account_id || RULE_NO_ACCOUNT;
+    if (!byAccount.has(key)) byAccount.set(key, []);
+    byAccount.get(key).push({ row, shown: t });
+  }));
 
-  const record = (rule, message) => {
-    if (!result.violations.some(v => v.ruleId === rule.id)) {
-      result.violations.push({ ruleId: rule.id, ruleType: rule.rule_type, message, label: getTradingRuleLabel(rule) });
-    }
-  };
+  const several = byAccount.size > 1;
+  byAccount.forEach((items, accountId) => {
+    const shownBy = new Map(items.map(({ row, shown }) => [row, shown]));
+    const ordered = sortTradesForRuleCheck(items.map(item => item.row));
+    const dateStr = list[0]?.date || '';
 
-  const flag = (trade, rule, message) => {
-    if (!trade?.id) return;
-    const arr = result.tradeViolations.get(trade.id) || [];
-    if (!arr.some(v => v.ruleId === rule.id)) arr.push({ ruleId: rule.id, message, label: getTradingRuleLabel(rule) });
-    result.tradeViolations.set(trade.id, arr);
-  };
+    getRulesForAccount(accountId, dateStr, rules).forEach(rule => {
+      if (!AUTOMATIC_RULE_TYPES.includes(rule.rule_type)) return;
+      const check = checkRuleOnDay(rule, ordered, dateStr);
+      if (check.status === 'none') return;
+      const base = { ruleId: rule.id, ruleType: rule.rule_type, config: rule.config, own: rule.own, accountId, label: getTradingRuleLabel(rule) };
+      result.checks.push({ ...base, status: check.status, need: check.need || '', message: check.message || '', trades: (check.trades || []).map(row => shownBy.get(row)), rows: check.trades || [] });
+      if (check.status !== 'broken') return;
 
-  rules.forEach(rule => {
-    const cfg = rule.config || {};
-
-    switch (rule.rule_type) {
-      case 'no_trades_before': {
-        if (!cfg.time) break;
-        const msg = `Traded before ${formatDisplayTime(cfg.time)}`;
-        ordered.forEach(t => {
-          if (t.trade_time && getTradeSortTimeKey(t) < cfg.time) { record(rule, msg); flag(t, rule, msg); }
-        });
-        break;
-      }
-
-      case 'no_trades_after': {
-        if (!cfg.time) break;
-        const msg = `Traded after ${formatDisplayTime(cfg.time)}`;
-        ordered.forEach(t => {
-          if (t.trade_time && getTradeSortTimeKey(t) > cfg.time) { record(rule, msg); flag(t, rule, msg); }
-        });
-        break;
-      }
-
-      case 'max_trades_per_day': {
-        const max = Number(cfg.count);
-        if (!(max > 0) || ordered.length <= max) break;
-        const msg = `Maximum ${pluralTrades(max)} per day exceeded`;
-        record(rule, msg);
-        ordered.slice(max).forEach(t => flag(t, rule, msg));
-        break;
-      }
-
-      case 'max_daily_loss_dollars': {
-        const max = Number(cfg.amount);
-        if (!(max > 0)) break;
-        let cumulative = 0;
-        for (const t of ordered) {
-          cumulative += parseFloat(t.pnl) || 0;
-          if (cumulative < -max) {
-            const msg = `Maximum daily loss of $${formatRuleMoney(max)} exceeded`;
-            record(rule, msg);
-            flag(t, rule, msg);
-            break;
-          }
-        }
-        break;
-      }
-
-      case 'max_daily_loss_r': {
-        const max = Number(cfg.r);
-        if (!(max > 0)) break;
-        let cumulative = 0;
-        for (const t of ordered) {
-          cumulative += getTradeSignedR(t);
-          if (cumulative < -max) {
-            const msg = `Maximum daily loss of ${formatRuleR(max)}R exceeded`;
-            record(rule, msg);
-            flag(t, rule, msg);
-            break;
-          }
-        }
-        break;
-      }
-
-      case 'max_losing_trades_per_day': {
-        const max = Number(cfg.count);
-        if (!(max >= 0)) break;
-        const msg = `Maximum ${max} losing trade${max === 1 ? '' : 's'} per day exceeded`;
-        let losses = 0;
-        ordered.forEach(t => {
-          if (t.result !== 'loss') return;
-          losses++;
-          if (losses > max) { record(rule, msg); flag(t, rule, msg); }
-        });
-        break;
-      }
-
-      case 'allowed_weekdays': {
-        const days = Array.isArray(cfg.days) ? cfg.days.map(Number) : [];
-        if (!days.length || !dateStr) break;
-        const dow = new Date(dateStr + 'T12:00:00').getDay();
-        if (days.includes(dow)) break;
-        const msg = `Traded on ${RULE_WEEKDAY_NAMES[dow]}`;
-        record(rule, msg);
-        ordered.forEach(t => flag(t, rule, msg));
-        break;
-      }
-    }
+      const message = several ? `${getRuleAccountName(accountId)}: ${check.message}` : check.message;
+      result.violations.push({ ...base, message });
+      check.trades.forEach(row => {
+        const shown = shownBy.get(row);
+        if (!shown?.id) return;
+        const flags = result.tradeViolations.get(shown.id) || [];
+        flags.push({ ruleId: rule.id, ruleType: rule.rule_type, accountId, message, ruleLabel: base.label, label: several ? `${base.label} (${getRuleAccountName(accountId)})` : base.label });
+        result.tradeViolations.set(shown.id, flags);
+      });
+    });
   });
 
   return result;
@@ -29917,6 +30130,15 @@ function getRuleBreakdownFacts(ruleType, cfg, trades, dateStr) {
       };
     }
 
+    case 'max_consecutive_losses':
+      return { facts: [['Stop after', `${Number(cfg.count) || 0} in a row`], ['Trades taken', String(trades.length)]], listTitle: 'Trades after the stop' };
+
+    case 'max_risk_per_trade':
+      return { facts: [['Limit', `$${formatRuleMoney(cfg.amount)}`]], listTitle: 'Trades above the limit' };
+
+    case 'max_position_size':
+      return { facts: [['Limit', formatRuleMoney(cfg.size)]], listTitle: 'Trades above the limit' };
+
     default:
       return { facts: [], listTitle: 'Violated by' };
   }
@@ -29929,8 +30151,7 @@ function renderRuleBreakdownContent() {
 
   const breakdown = dayRuleBreakdown;
   const violations = breakdown?.result?.violations || [];
-  const tradeViolations = breakdown?.result?.tradeViolations || new Map();
-  const trades = sortTradesForRuleCheck(breakdown?.trades || []);
+  const trades = breakdown?.trades || [];
 
   if (subtitle) {
     subtitle.textContent = breakdown?.dateStr
@@ -29944,15 +30165,15 @@ function renderRuleBreakdownContent() {
   }
 
   content.innerHTML = `<div class="rule-breakdown-list">${violations.map(v => {
-    const rule = tradingRules.find(r => r.id === v.ruleId) || null;
-    const cfg = rule?.config || {};
-    const flagged = trades.filter(t => (tradeViolations.get(t.id) || []).some(x => x.ruleId === v.ruleId));
-    const details = getRuleBreakdownFacts(rule?.rule_type || v.ruleType, cfg, trades, breakdown.dateStr);
+    // Only the account that broke the rule, with the limit that applied to it that day.
+    const accountTrades = sortTradesForRuleCheck(trades.flatMap(getTradeExecutions).filter(t => (t.account_id || '') === v.accountId));
+    const flagged = breakdown.result.checks.find(c => c.ruleId === v.ruleId && c.accountId === v.accountId)?.rows || [];
+    const details = getRuleBreakdownFacts(v.ruleType, v.config, accountTrades, breakdown.dateStr);
 
     return `
       <div class="rule-breakdown-item">
         <div class="rule-breakdown-title">⚠ ${escapeHtml(v.message)}</div>
-        <div class="rule-breakdown-rule">Rule: ${escapeHtml(v.label)}</div>
+        <div class="rule-breakdown-rule">Rule: ${escapeHtml(v.label)}${v.own ? ' (this account only)' : ''}</div>
         ${details.facts.length ? `<div class="rule-breakdown-facts">${details.facts.map(([k, val]) => `<div class="rule-breakdown-fact"><span>${escapeHtml(k)}</span><b>${escapeHtml(val)}</b></div>`).join('')}</div>` : ''}
         <div class="rule-breakdown-list-title">${escapeHtml(details.listTitle)}</div>
         ${flagged.length
@@ -29972,6 +30193,7 @@ function refreshRuleDependentViews() {
   if (document.getElementById('dayModal')?.classList.contains('active')) renderDayTrades();
   if (document.getElementById('weekModal')?.classList.contains('active')) renderWeekTrades();
   updateTradeRuleWarning();
+  playbookOnRulesChanged();
 }
 
 // ── Log Trade warning (pre-save, never blocks) ────────────────
@@ -29981,32 +30203,31 @@ function hideTradeRuleWarning() {
   if (el) { el.classList.remove('active'); el.innerHTML = ''; }
 }
 
+// The trade in the form, as one row per selected account with that account's own P&L, risk and size.
 function buildPreviewTradeFromLogForm(dateStr) {
-  let result = document.getElementById('tradeResult')?.value || 'win';
-  let pnl = parseFloat(document.getElementById('tradePnl')?.value) || 0;
-  let risk = parseFloat(document.getElementById('advancedRiskAmount')?.value) || null;
-  if (result === 'loss' && pnl > 0) pnl = -pnl;
-  if (result === 'win' && pnl < 0) pnl = Math.abs(pnl);
-
-  if (isMultiAccountTrade()) {
-    const risks = tradeAccountForm.selected.map(key => parseFloat(tradeAccountForm.drafts.get(key)?.advanced.risk_amount));
-    result = getTradeFormResult();
-    pnl = getTradeFormPnl().total;
-    risk = risks.every(Number.isFinite) ? risks.reduce((sum, value) => sum + value, 0) : null;
-  }
-
   const original = editingTradeId ? findCachedTradeById(editingTradeId) : null;
-
-  return {
-    id: PREVIEW_TRADE_ID,
+  const shared = {
     date: dateStr,
     trade_time: parseTradeTime(document.getElementById('tradeTime')?.value || '', document.getElementById('tradeAmPm')?.value || 'AM'),
-    result,
-    pnl,
     actual_rr: parseFloat(document.getElementById('tradeActualRR')?.value) || null,
-    risk_amount: risk,
     created_at: original?.created_at || '9999-12-31T23:59:59.000Z'
   };
+  const { selected, drafts } = tradeAccountForm;
+  const multi = isMultiAccountTrade();
+  const keys = selected.length ? selected : [''];
+  const executions = keys.map(key => {
+    const draft = multi ? drafts.get(key) : readShownAccountDraft();
+    return {
+      ...shared,
+      id: `${PREVIEW_TRADE_ID}${key}`,
+      account_id: getTradeFormAccountId(key) || null,
+      result: multi ? getDraftResult(draft) : document.getElementById('tradeResult')?.value || 'win',
+      pnl: parseFloat(draft?.pnl) || 0,
+      risk_amount: parseFloat(draft?.advanced.risk_amount) || null,
+      position_size: parseFloat(draft?.advanced.position_size) || null
+    };
+  });
+  return { ...shared, id: PREVIEW_TRADE_ID, executions };
 }
 
 function updateTradeRuleWarning() {
@@ -30014,219 +30235,1384 @@ function updateTradeRuleWarning() {
   const modal = document.getElementById('logTradeModal');
   if (!el || !modal?.classList.contains('active')) return;
 
-  const rules = getEnabledAutomaticRules();
   const dateStr = logFromPage ? (document.getElementById('tradeDate')?.value || '') : (selectedDate || '');
+  if (!getLiveTradingRules().length || !dateStr) { hideTradeRuleWarning(); return; }
 
-  if (!rules.length || !dateStr) { hideTradeRuleWarning(); return; }
-
-  const preview = buildPreviewTradeFromLogForm(dateStr);
+  // Every trade of that day, whichever accounts are being viewed: each account is checked on its own.
   const editingIds = new Set([editingTradeId, ...tradeAccountForm.saved.values()]);
-  const others = getActiveAccountTrades().filter(t => t.date === dateStr && !getTradeExecutions(t).some(x => editingIds.has(x.id)));
-  const found = getDayRuleViolations([...others, preview], rules).tradeViolations.get(PREVIEW_TRADE_ID) || [];
+  const others = (Array.isArray(allLoadedTrades) ? allLoadedTrades : []).filter(t => t.date === dateStr && !editingIds.has(t.id));
+  const preview = buildPreviewTradeFromLogForm(dateStr);
+  const named = preview.executions.length > 1;
+  const used = new Set(preview.executions.map(x => x.account_id || ''));
+  const found = (getDayRuleViolations([preview, ...others.filter(t => used.has(t.account_id || ''))]).tradeViolations.get(PREVIEW_TRADE_ID) || []);
 
   if (!found.length) { hideTradeRuleWarning(); return; }
 
-  el.innerHTML = found.map(v => `<div>⚠ Rule violation: ${escapeHtml(v.label)}</div>`).join('');
+  el.innerHTML = found.map(v => `<div>⚠ Rule violation: ${escapeHtml(named ? `${v.ruleLabel} (${getRuleAccountName(v.accountId)})` : v.ruleLabel)}</div>`).join('');
   el.classList.add('active');
 }
 
 document.getElementById('logTradeModal')?.addEventListener('input', () => updateTradeRuleWarning());
 document.getElementById('logTradeModal')?.addEventListener('change', () => updateTradeRuleWarning());
 
-// ── Settings: rules list + form ───────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+// PLAYBOOK · tabs: Strategies, Rules, Simulator
+// The page keeps its old id (page-strategies), so every existing link still works.
+// ═══════════════════════════════════════════════════════════════
+const PB_TABS = ['strategies', 'rules', 'simulator'];
+const PB_ROW_LIMIT = 1000;   // Supabase returns at most this many rows per request
 
-function renderTradingRules() {
-  const list = document.getElementById('tradingRulesList');
-  if (!list) return;
+const pb = {
+  tab: 'strategies', notice: null, ready: false, loadError: '',
+  fullTrades: null, fullFor: null,             // complete history, only fetched when the journal's own list was cut off
+  checkins: [], checkinsError: false,
+  period: 'all', source: 'auto', rows: 20,     // Rule adherence
+  tool: 'monte'
+};
 
-  if (!tradingRulesLoaded) {
-    list.innerHTML = '<div class="trading-rules-empty">Loading rules...</div>';
+function isPlaybookActive() { return !!document.getElementById('page-strategies')?.classList.contains('active'); }
+
+function setPlaybookNotice(text, tone = 'info') { pb.notice = text ? { text, tone } : null; if (isPlaybookActive() && pb.tab === 'rules') renderPlaybookRules(); }
+
+function setPlaybookTab(tab, focus = false) {
+  pb.tab = PB_TABS.includes(tab) ? tab : 'strategies';
+  PB_TABS.forEach(key => {
+    const on = key === pb.tab, btn = document.getElementById(`pbTab-${key}`);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    document.getElementById(`pbPanel-${key}`).hidden = !on;
+  });
+  document.querySelectorAll('#page-strategies [data-pb-for]').forEach(el => { el.hidden = !el.dataset.pbFor.split(' ').includes(pb.tab); });
+  if (focus) document.getElementById(`pbTab-${pb.tab}`).focus();
+  if (pb.tab !== 'strategies') openPlaybookTab();
+}
+
+function playbookTabKeydown(e) {
+  const now = PB_TABS.indexOf(pb.tab);
+  const next = { ArrowRight: (now + 1) % 3, ArrowLeft: (now + 2) % 3, Home: 0, End: 2 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  setPlaybookTab(PB_TABS[next], true);
+}
+
+async function openPlaybookRules() {
+  pb.tab = 'rules';
+  await showPage('strategies', findNavItemForPage('strategies'));
+}
+
+function openPlaybookPage() { setPlaybookTab(pb.tab); }
+
+// Loads what Rules and Simulator need, then draws the open tab.
+async function openPlaybookTab() {
+  const tab = pb.tab;
+  if (!pb.ready) document.getElementById(`pbPanel-${tab}`).innerHTML = '<div class="pf-loading" role="status">Loading your trades...</div>';
+  try {
+    await Promise.all([
+      tradesLoaded || allLoadedTrades.length ? null : loadTrades(),
+      strategiesLoaded || allStrategies.length ? null : loadStrategies({ renderLoading: false }),
+      ensureTradingRulesLoaded(),
+      loadRuleCheckins()
+    ]);
+    await loadPlaybookTrades();
+    pb.ready = true;
+    pb.loadError = '';
+  } catch (err) {
+    console.warn('[Playbook] could not load:', err);
+    pb.loadError = "Your trades couldn't be loaded. Check your connection and try again.";
+  }
+  if (pb.tab === tab) renderPlaybookTab();
+}
+
+function renderPlaybookTab() {
+  if (!isPlaybookActive() || pb.tab === 'strategies') return;
+  if (pb.loadError) {
+    document.getElementById(`pbPanel-${pb.tab}`).innerHTML = `<div class="pf-empty"><h2>${escapeHtml(pb.loadError)}</h2><button class="btn-secondary" type="button" onclick="openPlaybookTab()">Try again</button></div>`;
     return;
   }
+  if (!pb.ready) return;
+  if (pb.tab === 'rules') renderPlaybookRules(); else renderPlaybookSimulator();
+}
 
+// The journal loads trades in one request, which stops at 1,000 rows. Statistics need every trade.
+async function loadPlaybookTrades() {
+  if (allLoadedTrades.length < PB_ROW_LIMIT) { pb.fullTrades = null; pb.fullFor = null; return; }
+  if (pb.fullFor === allLoadedTrades && pb.fullTrades) return;
+  const source = allLoadedTrades, rows = [];
+  for (let offset = 0; ; offset += PB_ROW_LIMIT) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/trades?user_id=eq.${user.id}&select=*,strategies(name),broker_accounts(name)&order=date.asc,id.asc&limit=${PB_ROW_LIMIT}&offset=${offset}`, { headers: ruleApiHeaders() });
+    const page = await res.json().catch(() => null);
+    if (!res.ok || !Array.isArray(page)) throw new Error('Could not load every trade.');
+    rows.push(...page);
+    if (page.length < PB_ROW_LIMIT) break;
+  }
+  pb.fullTrades = rows;
+  pb.fullFor = source;
+}
+
+// One entry per account row, exactly as saved. Never changed by anything on this page.
+function pbTradeRows() { return pb.fullTrades || (Array.isArray(allLoadedTrades) ? allLoadedTrades : []); }
+
+// Hooks for loadTrades(), account switching and rule changes
+function playbookOnTradesChanged() {
+  if (!isPlaybookActive() || pb.tab === 'strategies' || !pb.ready) return;
+  loadPlaybookTrades().then(renderPlaybookTab).catch(err => console.warn('[Playbook] refresh failed:', err));
+}
+function playbookOnRulesChanged() { if (isPlaybookActive() && pb.ready && pb.tab === 'rules') renderPlaybookRules(); }
+
+// ── Shared numbers ────────────────────────────────────────────
+// The same definitions as the Tradeprint tab: order, R, win rate, profit factor, drawdown and streaks.
+function pbRow(t, index = 0) {
+  const saved = parseFloat(t.pnl), risk = parseFloat(t.risk_amount), rr = parseFloat(t.actual_rr);
+  return {
+    t, id: t.id, index, date: getTradeDateKey(t), time: parseClockMinutes(t.trade_time),
+    outcome: ['win', 'loss', 'breakeven'].includes(t.result) ? t.result : '',
+    pnl: Number.isFinite(saved) ? saved : null,
+    r: !(risk > 0) && !Number.isFinite(rr) ? null : getTradeSignedR(t),
+    account: t.account_id || '', strategy: t.strategy_id || '', direction: normalizeDirection(t.direction) || '',
+    asset: String(t.asset || '').trim().toUpperCase(), grade: String(t.setup_grade || '').trim().toUpperCase()
+  };
+}
+
+function pbSort(rows) {
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  return rows.sort((a, b) => cmp(a.date, b.date) || cmp(String(a.t.trade_time || ''), String(b.t.trade_time || '')) || cmp(String(a.t.created_at || ''), String(b.t.created_at || '')) || a.index - b.index);
+}
+
+function pbStats(rows) {
+  const s = { n: rows.length, wins: 0, losses: 0, net: 0, gain: 0, pain: 0, down: 0, rN: 0, rSum: 0 };
+  let equity = 0, peak = 0, drawdown = 0;
+  rows.forEach(r => {
+    const pnl = r.pnl || 0;
+    if (r.outcome === 'win') s.wins++; else if (r.outcome === 'loss') s.losses++;
+    s.net += pnl;
+    if (pnl > 0) s.gain += pnl;
+    if (pnl < 0) { s.pain -= pnl; s.down++; }
+    if (r.r != null) { s.rN++; s.rSum += r.r; }
+    equity += pnl;
+    peak = Math.max(peak, equity);
+    drawdown = Math.max(drawdown, peak - equity);
+  });
+  s.net = propCents(s.net);
+  s.drawdown = propCents(drawdown);
+  s.winRate = s.n ? s.wins / s.n * 100 : null;
+  s.expectancy = s.n ? s.net / s.n : null;
+  s.pf = s.down ? s.gain / s.pain : null;
+  s.avgR = s.rN ? s.rSum / s.rN : null;
+  return s;
+}
+
+const pbPct = v => (v == null ? '–' : propPctText(v));
+const pbR = v => (v == null ? '–' : `${v > 0 ? '+' : ''}${(Math.round(v * 100) / 100).toFixed(2)}R`);
+const pbRound = v => propMoney(Math.round(v));
+const pbRoundSigned = v => propSigned(Math.round(v));
+function pbLabel(text, tip = '') { return `<span class="pb-label">${escapeHtml(text)}${propTip(tip)}</span>`; }
+
+// ═══════════════════════════════════════════════════════════════
+// PLAYBOOK · RULES
+// ═══════════════════════════════════════════════════════════════
+async function loadRuleCheckins() {
+  if (pb.checkinsLoaded) return;
+  try {
+    const rows = [];
+    for (let offset = 0; ; offset += PB_ROW_LIMIT) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rule_checkins?user_id=eq.${user.id}&select=*&order=checkin_date.asc,id.asc&limit=${PB_ROW_LIMIT}&offset=${offset}`, { headers: ruleApiHeaders() });
+      const page = await res.json().catch(() => null);
+      if (!res.ok || !Array.isArray(page)) throw new Error(page?.message || `Check-ins load failed: ${res.status}`);
+      rows.push(...page);
+      if (page.length < PB_ROW_LIMIT) break;
+    }
+    pb.checkins = rows;
+    pb.checkinsLoaded = true;
+    pb.checkinsError = false;
+  } catch (err) {
+    console.warn('[Playbook] could not load check-ins:', err);
+    pb.checkinsError = true;
+  }
+}
+
+function pbInView(accountId) { return isAllAccountsActive() || activeAccountIds.includes(accountId || ''); }
+
+function renderPlaybookRules() {
+  const host = document.getElementById('pbPanel-rules');
+  if (!host || !pb.ready) return;
+  const main = document.querySelector('.main'), top = main?.scrollTop;
   if (tradingRulesLoadError) {
-    list.innerHTML = '<div class="trading-rules-empty" style="color:var(--danger);">Trading rules could not be loaded. Run the trading_rules migration in Supabase, then refresh.</div>';
+    host.innerHTML = '<div class="pf-empty"><h2>Your rules could not be loaded. Check your connection and try again.</h2><button class="btn-secondary" type="button" onclick="retryPlaybookRules()">Try again</button></div>';
     return;
   }
+  const notice = pb.notice ? `<div class="pf-note ${pb.notice.tone}" role="status"><div>${escapeHtml(pb.notice.text)}</div><button type="button" class="pf-link" onclick="setPlaybookNotice('')">Dismiss</button></div>` : '';
+  host.innerHTML = notice + renderRuleList() + renderRuleAdherence();
+  drawAdherenceChart();
+  if (main) main.scrollTop = top;
+}
 
-  if (!tradingRules.length) {
-    list.innerHTML = '<div class="trading-rules-empty">No rules yet. Add your first rule below.</div>';
-    return;
+async function retryPlaybookRules() { tradingRulesLoaded = false; await openPlaybookTab(); }
+
+const pbIcon = { edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>', trash: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' };
+
+function pbNames(ids) {
+  const names = ids.map(getRuleAccountName);
+  return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(names.length === 2 ? ' and ' : ', ');
+}
+
+// ── My Rules ──────────────────────────────────────────────────
+function renderRuleList() {
+  const live = getLiveTradingRules();
+  const viewing = isAllAccountsActive() ? null : activeAccountIds;
+  const rules = live.filter(r => !viewing || r.scope === 'all' || r.account_ids.some(id => viewing.includes(id)));
+  const custom = live.some(r => r.enabled && r.rule_type === 'custom');
+  const today = toLocalDateKey(new Date());
+
+  if (!live.length) {
+    return `<div class="pf-empty"><h2>Set the rules you trade by</h2><p>Daily loss limits, trade counts, hours, risk and size are checked against every trade you log. Give each account its own limits, or use one rule for all of them.</p><button class="btn-primary" type="button" onclick="openRuleForm()">Add your first rule</button></div>`;
   }
 
-  list.innerHTML = tradingRules.map(rule => `
-    <div class="trading-rule-item${rule.enabled ? '' : ' disabled'}">
-      <label class="switch">
-        <input type="checkbox" ${rule.enabled ? 'checked' : ''} onchange="toggleTradingRule('${rule.id}', this.checked)"/>
-        <span class="slider"></span>
-      </label>
-      <div class="trading-rule-main">
-        <div class="trading-rule-label">${escapeHtml(getTradingRuleLabel(rule))}</div>
-        <div class="trading-rule-type">${rule.rule_type === 'custom' ? 'Custom · manual review' : 'Automatic'}</div>
-      </div>
-      <div class="trading-rule-actions">
-        <button class="strategy-action-btn" type="button" title="Edit rule" onclick="startEditingTradingRule('${rule.id}')">
-          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="strategy-action-btn delete" type="button" title="Delete rule" onclick="deleteTradingRule('${rule.id}')">
-          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
-        </button>
-      </div>
-    </div>
-  `).join('');
+  const row = r => {
+    const others = r.enabled && r.rule_type !== 'custom' ? live.filter(o => o.id !== r.id && o.enabled && o.rule_type === r.rule_type) : [];
+    const replacedFor = r.scope === 'all' ? [...new Set(others.filter(o => o.scope === 'accounts').flatMap(o => o.account_ids))] : [];
+    const replaces = r.scope === 'accounts' ? others.find(o => o.scope === 'all') : null;
+    const twin = r.scope === 'all' ? others.find(o => o.scope === 'all') : others.find(o => o.scope === 'accounts' && o.account_ids.some(id => r.account_ids.includes(id)));
+    const notes = [
+      replacedFor.length ? `Not used for ${pbNames(replacedFor)}, which ${replacedFor.length === 1 ? 'has its' : 'have their'} own limit` : '',
+      replaces ? `Used instead of your all-accounts rule: ${getTradingRuleLabel(replaces)}` : '',
+      twin ? 'You have two rules like this, and both are checked. Delete one if that is not what you want' : '',
+      r.effective_from && r.effective_from > today ? `${r.enabled ? 'Starts' : 'Off from'} ${propDateLabel(r.effective_from)}` : ''
+    ].filter(Boolean);
+    return `
+      <div class="trading-rule-item${r.enabled ? '' : ' disabled'}">
+        <label class="switch"><input type="checkbox" ${r.enabled ? 'checked' : ''} aria-label="${escapeHtml(getTradingRuleLabel(r))}" onchange="toggleTradingRule('${r.id}', this.checked)"/><span class="slider"></span></label>
+        <div class="trading-rule-main">
+          <div class="trading-rule-label">${escapeHtml(getTradingRuleLabel(r))}</div>
+          ${notes.length ? `<div class="trading-rule-type">${escapeHtml(notes.join('. '))}.</div>` : ''}
+        </div>
+        <div class="pb-scope-chips"><span class="pb-chip${r.scope === 'accounts' ? ' own' : ''}">${escapeHtml(r.scope === 'all' ? 'All accounts' : pbNames(r.account_ids))}</span>${r.rule_type === 'custom' ? '<span class="pb-chip quiet">You check in</span>' : ''}</div>
+        <div class="trading-rule-actions">
+          <button class="strategy-action-btn" type="button" title="Edit rule" aria-label="Edit rule: ${escapeHtml(getTradingRuleLabel(r))}" onclick="openRuleForm('${r.id}')">${pbIcon.edit}</button>
+          <button class="strategy-action-btn delete" type="button" title="Delete rule" aria-label="Delete rule: ${escapeHtml(getTradingRuleLabel(r))}" onclick="deleteTradingRule('${r.id}')">${pbIcon.trash}</button>
+        </div>
+      </div>`;
+  };
+
+  const accounts = allAccounts.filter(a => !viewing || viewing.includes(a.id));
+  const active = accounts.map(a => {
+    const list = getRulesForAccount(a.id, RULE_LATEST);
+    return `<div class="pb-active"><b>${escapeHtml(a.name)}</b><div>${list.length ? list.map(r => `<span class="pb-chip${r.own ? ' own' : ''}">${escapeHtml(getTradingRuleLabel(r))}</span>`).join('') : '<span class="pf-dash">No rules</span>'}</div></div>`;
+  }).join('');
+
+  return `
+    <div class="pb-rules">
+      <section class="dashboard-panel">
+        <div class="dashboard-panel-title pf-title-row">My rules${custom && !pb.checkinsError ? '<button type="button" class="pf-link" onclick="openRuleCheckin()">Check in on custom rules</button>' : ''}</div>
+        ${rules.length ? `<div class="trading-rules-list pb-rule-list">${rules.map(row).join('')}</div>` : '<div class="pf-none small">No rules apply to the accounts you selected.</div>'}
+      </section>
+      ${accounts.length ? `<section class="dashboard-panel"><div class="dashboard-panel-title">Active on each account</div>${active}<div class="pf-legend pb-legend"><span class="own">This account's own rule</span><span class="all">All-accounts rule</span></div></section>` : ''}
+    </div>`;
 }
 
-function getTradingRuleFormType() {
-  return document.getElementById('newRuleType')?.value || 'no_trades_before';
+// ── Add / edit ────────────────────────────────────────────────
+let ruleForm = null;   // { id, scope, starts }
+
+function openRuleForm(id = null) {
+  const rule = id ? tradingRules.find(r => r.id === id) : null;
+  if (id && !rule) return;
+  const viewing = !rule && !isAllAccountsActive() ? activeAccountIds.filter(a => allAccounts.some(x => x.id === a)) : [];
+  ruleForm = { id, scope: rule ? rule.scope : viewing.length ? 'accounts' : 'all', starts: 'now' };
+  const picked = rule ? rule.account_ids : viewing;
+  const gone = picked.filter(a => !allAccounts.some(x => x.id === a));
+
+  openPropModal({
+    title: rule ? 'Edit rule' : 'Add a rule',
+    body: `${propField('Rule', `<select id="newRuleType" onchange="renderTradingRuleConfigInputs(); updateRuleForm()">${propOptions(Object.entries(RULE_TYPE_NAMES), rule?.rule_type || 'max_daily_loss_dollars')}</select>`)}
+      <div id="tradingRuleConfigInputs"></div>
+      <div class="form-field"><label id="ruleScopeLabel">Applies to</label><div class="pf-seg" role="group" aria-labelledby="ruleScopeLabel"><button type="button" data-rule-scope="all" onclick="setRuleScope('all')">All accounts</button><button type="button" data-rule-scope="accounts" onclick="setRuleScope('accounts')">Chosen accounts</button></div>
+        <div id="ruleAccounts" class="pb-accounts">${allAccounts.map(a => `<label class="pf-check"><input type="checkbox" value="${a.id}" ${picked.includes(a.id) ? 'checked' : ''} onchange="updateRuleForm()"/>${escapeHtml(a.name)}</label>`).join('')}${gone.map(a => `<label class="pf-check"><input type="checkbox" value="${escapeHtml(a)}" checked onchange="updateRuleForm()"/>Deleted account</label>`).join('')}</div>
+        <div class="pf-hint" id="ruleScopeHint"></div></div>
+      <div class="form-field"><label id="ruleStartsLabel">Which trades?</label><div class="pf-seg" role="group" aria-labelledby="ruleStartsLabel"><button type="button" data-rule-starts="now" onclick="setRuleStarts('now')">From now on</button><button type="button" data-rule-starts="past" onclick="setRuleStarts('past')">Past trades too</button></div>
+        <div class="pf-hint" id="ruleStartsHint"></div></div>`,
+    footer: `<button type="button" class="btn-secondary" onclick="closePropModal()">Cancel</button><button type="button" class="btn-primary" id="propFormSave" onclick="saveTradingRuleFromForm()">${rule ? 'Save rule' : 'Add rule'}</button>`
+  });
+  renderTradingRuleConfigInputs(rule);
+  updateRuleForm();
 }
+
+function setRuleScope(scope) { ruleForm.scope = scope; updateRuleForm(); }
+function setRuleStarts(starts) { ruleForm.starts = starts; updateRuleForm(); }
+
+function readRuleForm() {
+  const type = getTradingRuleFormType(), read = readTradingRuleFormConfig(type);
+  const rule = ruleForm.id ? tradingRules.find(r => r.id === ruleForm.id) : null;
+  const account_ids = ruleForm.scope === 'accounts' ? [...document.querySelectorAll('#ruleAccounts input:checked')].map(el => el.value) : [];
+  return { rule, read, next: { rule_type: type, config: read.config || {}, enabled: rule ? rule.enabled : true, scope: ruleForm.scope, account_ids } };
+}
+
+function updateRuleForm() {
+  const press = (attr, value) => document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(`data-${attr}`) === value)));
+  press('rule-scope', ruleForm.scope);
+  press('rule-starts', ruleForm.starts);
+  document.getElementById('ruleAccounts').style.display = ruleForm.scope === 'accounts' ? '' : 'none';
+  const { rule, next } = readRuleForm();
+
+  const global = next.rule_type !== 'custom' && next.scope === 'accounts' && next.account_ids.length ? getLiveTradingRules().find(r => r.id !== ruleForm.id && r.enabled && r.scope === 'all' && r.rule_type === next.rule_type) : null;
+  const own = next.rule_type !== 'custom' && next.scope === 'all' ? [...new Set(getLiveTradingRules().filter(r => r.id !== ruleForm.id && r.enabled && r.scope === 'accounts' && r.rule_type === next.rule_type).flatMap(r => r.account_ids))] : [];
+  document.getElementById('ruleScopeHint').textContent = global ? `Used instead of your all-accounts rule (${getTradingRuleLabel(global)}) for ${next.account_ids.length === 1 ? 'this account' : 'these accounts'}.`
+    : own.length ? `${pbNames(own)} ${own.length === 1 ? 'keeps its' : 'keep their'} own limit.` : next.scope === 'accounts' ? 'Each account is checked on its own trades, never added together.' : '';
+
+  const start = getRuleStartDate(getRuleChangeAccounts(rule, next)), later = start > toLocalDateKey(new Date());
+  document.getElementById('ruleStartsHint').textContent = ruleForm.starts === 'past'
+    ? (rule ? 'Checks your whole history against this version. Past violations are recalculated.' : 'Checks your whole history against this rule.')
+    : `${later ? `Starts ${propDateLabel(start)}, because you already traded on ${propShortDate(propAddDays(start, -1))}.` : 'Starts today.'}${rule ? ' Earlier trades keep the rule as it was.' : ''}`;
+}
+
+async function saveTradingRuleFromForm() {
+  const btn = document.getElementById('propFormSave');
+  if (btn.disabled) return;
+  const { rule, read, next } = readRuleForm();
+  if (!read.ok) { setPropModalMsg(read.error, 'error'); return; }
+  if (next.scope === 'accounts' && !next.account_ids.length) { setPropModalMsg('Choose at least one account.', 'error'); return; }
+  const unchanged = rule && rule.rule_type === next.rule_type && rule.scope === next.scope && JSON.stringify([...rule.account_ids].sort()) === JSON.stringify([...next.account_ids].sort());
+  const conflict = unchanged ? null : findRuleConflict(next, ruleForm.id);
+  if (conflict) { setPropModalMsg(describeRuleConflict(conflict, next), 'error'); return; }
+  if (rule && ruleForm.starts === 'now' && unchanged && JSON.stringify(rule.config) === JSON.stringify(next.config)) { closePropModal(); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const start = ruleForm.starts === 'past' ? null : getRuleStartDate(getRuleChangeAccounts(rule, next));
+    await writeTradingRule(ruleForm.id, buildRuleChange(rule, next, start));
+    closePropModal();
+    pb.notice = null;
+    renderPlaybookTab();
+  } catch (err) {
+    console.warn('[Rules] save failed:', err);
+    setPropModalMsg(err.message, 'error');
+  } finally {
+    if (btn.isConnected) { btn.disabled = false; btn.textContent = rule ? 'Save rule' : 'Add rule'; }
+  }
+}
+
+function getTradingRuleFormType() { return document.getElementById('newRuleType')?.value || 'max_daily_loss_dollars'; }
 
 function renderTradingRuleConfigInputs(rule = null) {
   const container = document.getElementById('tradingRuleConfigInputs');
   if (!container) return;
-
-  const type = rule?.rule_type || getTradingRuleFormType();
-  const cfg = rule?.config || {};
-  const enterSaves = `onkeydown="if(event.key==='Enter'){event.preventDefault();saveTradingRuleFromForm();}"`;
-  let html = '';
+  const type = rule?.rule_type || getTradingRuleFormType(), cfg = rule?.config || {};
+  const number = (id, label, value, hint, step = '0.01') => propField(label, `<input type="number" inputmode="decimal" id="${id}" min="0" step="${step}" value="${escapeHtml(value ?? '')}"/>`, hint);
+  let html;
 
   if (type === 'no_trades_before' || type === 'no_trades_after') {
-    let timeValue = '';
-    let ampm = 'AM';
-
-    if (cfg.time) {
-      const [h, m] = String(cfg.time).split(':').map(Number);
-      ampm = h >= 12 ? 'PM' : 'AM';
-      timeValue = `${h % 12 || 12}:${String(m || 0).padStart(2, '0')}`;
-    }
-
-    html = `
-      <div class="settings-field">
-        <label>Time</label>
-        <div class="time-input-row">
-          <input type="text" id="ruleTimeInput" placeholder="e.g. 9:35" maxlength="5" value="${escapeHtml(timeValue)}" oninput="this.value=this.value.replace(/[^0-9:]/g,'').slice(0,5)" ${enterSaves}/>
-          <select id="ruleTimeAmPm">
-            <option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option>
-            <option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option>
-          </select>
-        </div>
-      </div>`;
-  } else if (type === 'max_trades_per_day' || type === 'max_losing_trades_per_day') {
-    html = `
-      <div class="settings-field">
-        <label>${type === 'max_trades_per_day' ? 'Maximum trades per day' : 'Maximum losing trades per day'}</label>
-        <input type="number" id="ruleCountInput" min="1" step="1" placeholder="e.g. 2" value="${cfg.count != null ? escapeHtml(cfg.count) : ''}" ${enterSaves}/>
-      </div>`;
-  } else if (type === 'max_daily_loss_dollars') {
-    html = `
-      <div class="settings-field">
-        <label>Maximum daily loss ($)</label>
-        <input type="number" id="ruleAmountInput" min="0" step="0.01" placeholder="e.g. 300" value="${cfg.amount != null ? escapeHtml(cfg.amount) : ''}" ${enterSaves}/>
-      </div>`;
-  } else if (type === 'max_daily_loss_r') {
-    html = `
-      <div class="settings-field">
-        <label>Maximum daily loss (R)</label>
-        <input type="number" id="ruleRInput" min="0" step="0.1" placeholder="e.g. 2" value="${cfg.r != null ? escapeHtml(cfg.r) : ''}" ${enterSaves}/>
-        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Uses Risk Amount from Advanced Details when set, otherwise the R:R field.</div>
-      </div>`;
-  } else if (type === 'allowed_weekdays') {
+    const [h, m] = cfg.time ? String(cfg.time).split(':').map(Number) : [9, 30];
+    const value = cfg.time ? `${h % 12 || 12}:${String(m || 0).padStart(2, '0')}` : '';
+    html = propField('Time', `<div class="time-input-row"><input type="text" id="ruleTimeInput" placeholder="e.g. 9:35" maxlength="5" value="${value}" oninput="this.value=this.value.replace(/[^0-9:]/g,'').slice(0,5)"/><select id="ruleTimeAmPm">${propOptions([['AM', 'AM'], ['PM', 'PM']], h >= 12 ? 'PM' : 'AM')}</select></div>`, 'In the time zone you log your trades in.');
+  } else if (type === 'max_trades_per_day') html = number('ruleCountInput', 'Trades per day', cfg.count, '', '1');
+  else if (type === 'max_losing_trades_per_day') html = number('ruleCountInput', 'Losing trades per day', cfg.count, '', '1');
+  else if (type === 'max_consecutive_losses') html = number('ruleCountInput', 'Losses in a row', cfg.count, 'Any trade after that on the same day breaks the rule. Breakevens neither add nor reset the count.', '1');
+  else if (type === 'max_daily_loss_dollars') html = number('ruleAmountInput', 'Amount ($)', cfg.amount, 'Checked on closed trades. Open losses are not in your journal.');
+  else if (type === 'max_risk_per_trade') html = number('ruleAmountInput', 'Amount ($)', cfg.amount, 'Uses Risk Amount from Advanced Details. Trades without it are shown as not checked.');
+  else if (type === 'max_position_size') html = number('ruleSizeInput', 'Size', cfg.size, 'In whatever you log as Size: contracts, shares or lots. Trades without it are shown as not checked.');
+  else if (type === 'max_daily_loss_r') html = number('ruleRInput', 'Loss (R)', cfg.r, 'Uses Risk Amount from Advanced Details when set, otherwise the R:R field.', '0.1');
+  else if (type === 'allowed_weekdays') {
     const days = Array.isArray(cfg.days) ? cfg.days.map(Number) : [1, 2, 3, 4, 5];
-    html = `
-      <div class="settings-field">
-        <label>Allowed weekdays</label>
-        <div class="weekday-chips" id="ruleWeekdayChips">
-          ${RULE_WEEKDAY_SHORT.map((d, i) => `<button type="button" class="weekday-chip${days.includes(i) ? ' active' : ''}" data-day="${i}" onclick="this.classList.toggle('active')">${d}</button>`).join('')}
-        </div>
-      </div>`;
-  } else {
-    html = `
-      <div class="settings-field">
-        <label>Rule</label>
-        <input type="text" id="ruleCustomText" maxlength="200" placeholder="e.g. Never add to a losing position" value="${escapeHtml(cfg.text || '')}" ${enterSaves}/>
-        <div style="font-size:12px;color:var(--text2);margin-top:6px;">Custom rules are saved for manual review. Tradeprint does not detect violations for them yet.</div>
-      </div>`;
-  }
+    html = propField('Days', `<div class="weekday-chips" id="ruleWeekdayChips">${RULE_WEEKDAY_SHORT.map((d, i) => `<button type="button" class="weekday-chip${days.includes(i) ? ' active' : ''}" aria-pressed="${days.includes(i)}" data-day="${i}" onclick="this.classList.toggle('active'); this.setAttribute('aria-pressed', this.classList.contains('active'))">${d}</button>`).join('')}</div>`);
+  } else html = propField('Your rule', `<input type="text" id="ruleCustomText" maxlength="200" placeholder="e.g. Never add to a losing position" value="${escapeHtml(cfg.text || '')}"/>`, "Your journal can't show this one, so you check in on it yourself.");
 
   container.innerHTML = html;
-  container.querySelectorAll('select').forEach(enhanceSelect);
+  container.querySelectorAll('select').forEach(sel => enhanceSelect(sel));
   syncPrettySelects();
 }
 
 function readTradingRuleFormConfig(type) {
+  const num = id => parseFloat(document.getElementById(id)?.value);
   if (type === 'no_trades_before' || type === 'no_trades_after') {
     const time = parseTradeTime(document.getElementById('ruleTimeInput')?.value || '', document.getElementById('ruleTimeAmPm')?.value || 'AM');
-    if (!time) return { ok: false, error: 'Enter a valid time like 9:35.' };
-    return { ok: true, config: { time } };
+    return time ? { ok: true, config: { time } } : { ok: false, error: 'Enter a valid time like 9:35.' };
   }
-
-  if (type === 'max_trades_per_day' || type === 'max_losing_trades_per_day') {
-    const count = parseInt(document.getElementById('ruleCountInput')?.value, 10);
-    if (!Number.isFinite(count) || count < 1) return { ok: false, error: 'Enter a whole number of 1 or more.' };
-    return { ok: true, config: { count } };
+  if (['max_trades_per_day', 'max_losing_trades_per_day', 'max_consecutive_losses'].includes(type)) {
+    const count = num('ruleCountInput');
+    return Number.isInteger(count) && count >= 1 ? { ok: true, config: { count } } : { ok: false, error: 'Enter a whole number of 1 or more.' };
   }
-
-  if (type === 'max_daily_loss_dollars') {
-    const amount = Math.abs(parseFloat(document.getElementById('ruleAmountInput')?.value));
-    if (!Number.isFinite(amount) || amount <= 0) return { ok: false, error: 'Enter a dollar amount greater than 0.' };
-    return { ok: true, config: { amount } };
+  if (type === 'max_daily_loss_dollars' || type === 'max_risk_per_trade') {
+    const amount = Math.abs(num('ruleAmountInput'));
+    return amount > 0 ? { ok: true, config: { amount } } : { ok: false, error: 'Enter a dollar amount greater than 0.' };
   }
-
-  if (type === 'max_daily_loss_r') {
-    const r = Math.abs(parseFloat(document.getElementById('ruleRInput')?.value));
-    if (!Number.isFinite(r) || r <= 0) return { ok: false, error: 'Enter an R value greater than 0.' };
-    return { ok: true, config: { r } };
-  }
-
+  if (type === 'max_position_size') { const size = num('ruleSizeInput'); return size > 0 ? { ok: true, config: { size } } : { ok: false, error: 'Enter a size greater than 0.' }; }
+  if (type === 'max_daily_loss_r') { const r = Math.abs(num('ruleRInput')); return r > 0 ? { ok: true, config: { r } } : { ok: false, error: 'Enter an R value greater than 0.' }; }
   if (type === 'allowed_weekdays') {
-    const days = Array.from(document.querySelectorAll('#ruleWeekdayChips .weekday-chip.active')).map(el => Number(el.dataset.day));
-    if (!days.length) return { ok: false, error: 'Select at least one weekday.' };
-    return { ok: true, config: { days } };
+    const days = [...document.querySelectorAll('#ruleWeekdayChips .weekday-chip.active')].map(el => Number(el.dataset.day));
+    return days.length ? { ok: true, config: { days } } : { ok: false, error: 'Select at least one weekday.' };
+  }
+  const text = String(document.getElementById('ruleCustomText')?.value || '').trim().slice(0, 200);
+  return text ? { ok: true, config: { text } } : { ok: false, error: 'Write the rule first.' };
+}
+
+// ── Check-ins on custom rules ─────────────────────────────────
+function openRuleCheckin(date = toLocalDateKey(new Date()), accountId = null) {
+  const accounts = allAccounts.filter(a => pbInView(a.id));
+  const traded = pbTradeRows().filter(t => t.date === date).map(t => t.account_id);
+  const chosen = accountId ?? (accounts.find(a => traded.includes(a.id)) || accounts[0])?.id ?? '';
+  openPropModal({
+    title: 'Check in on your custom rules', subtitle: 'Only what you report here is counted. Days without a check-in are left out.',
+    body: `<div class="pf-two">${propField('Day', `<input type="date" id="checkinDate" max="${toLocalDateKey(new Date())}" value="${escapeHtml(date)}" onchange="renderRuleCheckinRows()"/>`)}${propField('Account', `<select id="checkinAccount" onchange="renderRuleCheckinRows()">${propOptions((accounts.length ? accounts : allAccounts).map(a => [a.id, a.name]).concat(accounts.length || allAccounts.length ? [] : [['', 'No account']]), chosen)}</select>`)}</div><div id="checkinRows"></div>`,
+    footer: '<button type="button" class="btn-secondary" onclick="closePropModal()">Cancel</button><button type="button" class="btn-primary" id="propFormSave" onclick="saveRuleCheckins()">Save check-in</button>'
+  });
+  renderRuleCheckinRows();
+}
+
+function pbFindCheckin(ruleId, date, account) { return pb.checkins.find(c => c.rule_id === ruleId && c.checkin_date === date && (c.account_id || '') === account); }
+
+function renderRuleCheckinRows() {
+  const date = document.getElementById('checkinDate').value, account = document.getElementById('checkinAccount').value;
+  const host = document.getElementById('checkinRows');
+  const reported = new Set(pb.checkins.filter(c => c.checkin_date === date && (c.account_id || '') === account).map(c => c.rule_id));
+  const active = new Set(date ? getRulesForAccount(account, date).filter(r => r.rule_type === 'custom').map(r => r.id) : []);
+  // A custom rule that is on today can be reported for any earlier day too: you are the one who knows.
+  const rules = getLiveTradingRules().filter(r => r.rule_type === 'custom' && (reported.has(r.id) || active.has(r.id) || (r.enabled && (r.scope === 'all' || r.account_ids.includes(account)))));
+  const trades = sortTradesForRuleCheck(pbTradeRows().filter(t => t.date === date && (t.account_id || '') === account));
+  host.innerHTML = rules.length ? rules.map(r => {
+    const c = pbFindCheckin(r.id, date, account);
+    return `<div class="pb-checkin" data-rule="${r.id}" data-status="${c?.status || ''}">
+      <div class="pb-checkin-rule">${escapeHtml(getTradingRuleLabel(r))}</div>
+      <div class="pf-seg" role="group" aria-label="${escapeHtml(getTradingRuleLabel(r))}">${[['followed', 'Followed'], ['broken', 'Broken'], ['', 'No answer']].map(([v, label]) => `<button type="button" data-checkin="${v}" aria-pressed="${(c?.status || '') === v}" onclick="setRuleCheckin(this)">${label}</button>`).join('')}</div>
+      <div class="pb-checkin-more" ${c?.status === 'broken' ? '' : 'hidden'}>${trades.length ? `<select aria-label="Trade">${propOptions([['', 'No specific trade'], ...trades.map(t => [t.id, formatRuleBreakdownTradeLine(t)])], c?.trade_id)}</select>` : ''}<input type="text" maxlength="300" placeholder="What happened? (optional)" aria-label="Note" value="${escapeHtml(c?.note || '')}"/></div></div>`;
+  }).join('') : '<div class="pf-none small">No custom rules apply to this account.</div>';
+  host.querySelectorAll('select').forEach(sel => enhanceSelect(sel));
+  syncPrettySelects();
+}
+
+function setRuleCheckin(btn) {
+  const row = btn.closest('.pb-checkin');
+  row.dataset.status = btn.dataset.checkin;
+  row.querySelectorAll('[data-checkin]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  row.querySelector('.pb-checkin-more').hidden = btn.dataset.checkin !== 'broken';
+}
+
+async function saveRuleCheckins() {
+  const btn = document.getElementById('propFormSave');
+  if (btn.disabled) return;
+  const date = document.getElementById('checkinDate').value, account = document.getElementById('checkinAccount').value;
+  if (!/^(19|20)\d{2}-\d{2}-\d{2}$/.test(date) || date > toLocalDateKey(new Date())) { setPropModalMsg('Choose a day up to today.', 'error'); return; }
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    for (const row of document.querySelectorAll('.pb-checkin')) {
+      const { rule, status } = row.dataset, now = pbFindCheckin(rule, date, account);
+      const trade_id = status === 'broken' ? row.querySelector('select')?.value || null : null;
+      const note = status === 'broken' ? row.querySelector('.pb-checkin-more input').value.trim() || null : null;
+      if ((now?.status || '') === status && (now?.trade_id || null) === trade_id && (now?.note || null) === note) continue;
+      if (!status) { if (now) { await pbCheckinRequest('DELETE', now.id); pb.checkins = pb.checkins.filter(c => c.id !== now.id); } continue; }
+      const saved = await pbCheckinRequest(now ? 'PATCH' : 'POST', now?.id, now ? { status, trade_id, note, updated_at: new Date().toISOString() } : { user_id: user.id, rule_id: rule, account_id: account || null, checkin_date: date, status, trade_id, note });
+      pb.checkins = [...pb.checkins.filter(c => c.id !== saved.id), saved];
+    }
+    closePropModal();
+    renderPlaybookTab();
+  } catch (err) {
+    console.warn('[Playbook] check-in failed:', err);
+    setPropModalMsg(err.message, 'error');
+  } finally {
+    if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Save check-in'; }
+  }
+}
+
+async function pbCheckinRequest(method, id, body) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/trading_rule_checkins${id ? `?id=eq.${id}` : ''}`, { method, headers: ruleApiHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }), body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || (method !== 'DELETE' && !data?.[0])) throw new Error("Couldn't save your check-in. Check your connection and try again.");
+  return data?.[0];
+}
+
+// ── Adherence ─────────────────────────────────────────────────
+// One check = one rule, one account, one day it applied and you traded. Followed ÷ (followed + broken).
+// Checks that need a detail you didn't log are counted as "not checked", never as followed.
+const PB_PERIODS = [['all', 'All time'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['year', 'This year']];
+
+function pbPeriodRange(period, from = '', to = '') {
+  const today = toLocalDateKey(new Date());
+  if (period === 'year') return { from: `${today.slice(0, 4)}-01-01`, to: '' };
+  if (/^\d+$/.test(period)) return { from: propAddDays(today, -(Number(period) - 1)), to: '' };
+  if (period === 'custom') return { from, to };
+  return { from: '', to: '' };
+}
+const pbInRange = (d, r) => (!r.from || d >= r.from) && (!r.to || d <= r.to);
+
+function getRuleChecks(range) {
+  const byDate = new Map();
+  pbTradeRows().forEach(t => {
+    if (!t.date || !pbInRange(t.date, range) || !pbInView(t.account_id)) return;
+    if (!byDate.has(t.date)) byDate.set(t.date, []);
+    byDate.get(t.date).push(t);
+  });
+  const checks = [];
+  byDate.forEach((rows, date) => getDayRuleViolations(rows).checks.forEach(c => checks.push({ ...c, date, manual: false })));
+  pb.checkins.forEach(c => {
+    const rule = tradingRules.find(r => r.id === c.rule_id);
+    if (!rule || !pbInRange(c.checkin_date, range) || !pbInView(c.account_id)) return;
+    const v = getRuleVersionOn(rule, c.checkin_date) || ruleVersionNow(rule);
+    checks.push({ ruleId: rule.id, ruleType: 'custom', accountId: c.account_id || '', label: getTradingRuleLabel(v), status: c.status, message: c.note || 'Reported by you', date: c.checkin_date, rows: pbTradeRows().filter(t => t.id === c.trade_id), manual: true });
+  });
+  return checks;
+}
+
+function pbTally(checks) {
+  const t = { followed: 0, broken: 0, unknown: 0 };
+  checks.forEach(c => { t[c.status]++; });
+  t.known = t.followed + t.broken;
+  t.rate = t.known ? t.followed / t.known * 100 : null;
+  return t;
+}
+
+function pbGroup(list, key) {
+  const map = new Map();
+  list.forEach(x => { const k = key(x); if (!map.has(k)) map.set(k, []); map.get(k).push(x); });
+  return map;
+}
+
+// Followed vs broke, one outcome per trade. Rules you can only break by losing are left out: they would make
+// the "broke" side look bad by definition.
+function pbRulePerformance(checks, range) {
+  const rows = pbTradeRows().filter(t => t.date && pbInRange(t.date, range) && pbInView(t.account_id));
+  const trades = mergeLinkedTrades(rows).map(pbRow).filter(r => r.outcome || r.pnl != null);
+  if (pb.source === 'marked') {
+    return { broke: trades.filter(r => r.t.followed_rules === false), kept: trades.filter(r => r.t.followed_rules === true), other: trades.filter(r => typeof r.t.followed_rules !== 'boolean').length };
+  }
+  const usable = pbGroup(checks.filter(c => !c.manual && !RULE_TYPES_FROM_RESULT.includes(c.ruleType)), c => `${c.accountId}|${c.date}`);
+  const broke = [], kept = [];
+  let other = 0;
+  trades.forEach(r => {
+    const mine = getTradeExecutions(r.t).flatMap(x => (usable.get(`${x.account_id || ''}|${x.date}`) || []).map(c => ({ c, hit: c.rows.some(row => row.id === x.id) })));
+    if (mine.some(m => m.hit)) broke.push(r);
+    else if (mine.length && mine.every(m => m.c.status !== 'unknown')) kept.push(r);
+    else other++;
+  });
+  return { broke, kept, other };
+}
+
+function renderRuleAdherence() {
+  const range = pbPeriodRange(pb.period), checks = getRuleChecks(range), t = pbTally(checks);
+  if (!tradingRules.length && !pb.checkins.length) return '';
+  const seg = `<div class="pf-filters pb-periods" role="group" aria-label="Period">${PB_PERIODS.map(([k, label]) => `<button type="button" aria-pressed="${pb.period === k}" onclick="setAdherencePeriod('${k}')">${label}</button>`).join('')}</div>`;
+  const head = `<div class="pb-section"><h2>Rule adherence</h2>${seg}</div>`;
+  if (!checks.length) return `${head}<div class="pf-empty pb-quiet"><h2>Nothing to check yet</h2><p>Rules are checked from the day they start. Trades you log after that show up here.</p></div>`;
+
+  const tile = (label, value, sub, tone = '') => `<div class="pf-tile"><span>${label}</span><b class="${tone}">${value}</b><small>${sub}</small></div>`;
+  const days = pbGroup(checks.filter(c => c.status !== 'unknown'), c => `${c.accountId}|${c.date}`);
+  const clean = [...days.values()].filter(list => !list.some(c => c.status === 'broken')).length;
+  const rows = pbTradeRows().filter(x => x.date && pbInRange(x.date, range) && pbInView(x.account_id));
+  const marked = mergeLinkedTrades(rows).filter(x => typeof x.followed_rules === 'boolean'), yes = marked.filter(x => x.followed_rules).length;
+  const manual = checks.filter(c => c.manual).length;
+
+  const byRule = [...pbGroup(checks, c => c.ruleId)].map(([id, list]) => {
+    const rule = tradingRules.find(r => r.id === id);
+    return { id, label: rule ? getTradingRuleLabel(rule) : list[0].label, scope: rule?.scope === 'accounts' ? pbNames(rule.account_ids) : '', gone: !!rule?.deleted_at, t: pbTally(list) };
+  }).sort((a, b) => b.t.broken - a.t.broken || (a.t.rate ?? 101) - (b.t.rate ?? 101));
+  const byAccount = [...pbGroup(checks, c => c.accountId)].map(([id, list]) => ({ name: getRuleAccountName(id), t: pbTally(list) })).sort((a, b) => (a.t.rate ?? 101) - (b.t.rate ?? 101));
+  const needs = [...new Set(checks.filter(c => c.status === 'unknown').map(c => c.need))];
+
+  return `${head}
+    <section class="pf-tape four" aria-label="Rule adherence">
+      ${tile('Adherence rate', pbPct(t.rate), t.known ? `${t.followed} of ${t.known} checks followed` : 'Nothing could be checked')}
+      ${tile('Violations', t.broken, manual ? `Includes ${propPlural(checks.filter(c => c.manual && c.status === 'broken').length, 'check-in')}` : 'Per rule, day and account', t.broken ? 'red' : '')}
+      ${tile('Clean days', days.size ? pbPct(clean / days.size * 100) : '–', `${clean} of ${propPlural(days.size, 'trading day')}${isSingleAccountActive() ? '' : ', per account'}`)}
+      ${tile('What you marked', marked.length ? pbPct(yes / marked.length * 100) : '–', marked.length ? `${yes} of ${propPlural(marked.length, 'trade')} marked as following` : 'No trades marked')}
+    </section>
+    ${t.unknown ? `<p class="pf-hint pb-gap">${propPlural(t.unknown, 'check')} left out because a trade had no ${escapeHtml(needs.join(' or '))}. Missing details never count as followed.</p>` : ''}
+    <div class="pf-columns pf-fin-pair">
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Adherence over time</div><div class="pf-readout" id="pbAdherenceReadout"></div><div class="pf-chart" id="pbAdherenceChart"></div></section>
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Most broken rules</div>
+        ${byRule.slice(0, 6).map(r => `<div class="pf-meter"><div class="pf-meter-row"><span>${escapeHtml(r.label)}${r.scope ? ` <em>${escapeHtml(r.scope)}</em>` : ''}${r.gone ? ' <em>Deleted</em>' : ''}</span><b>${r.t.known ? `${r.t.broken} of ${r.t.known}` : 'Not checked'}<small>${pbPct(r.t.rate == null ? null : 100 - r.t.rate)}</small></b></div>${propBar(r.t.rate == null ? 0 : 100 - r.t.rate, 'red')}</div>`).join('')}
+        ${byRule.length > 6 ? `<div class="pf-meter-sub">${byRule.length - 6} more broken less often.</div>` : ''}</section>
+    </div>
+    <div class="pf-columns pf-fin-pair">
+      <section class="dashboard-panel"><div class="dashboard-panel-title">By account</div>
+        ${byAccount.map(a => `<div class="pf-meter"><div class="pf-meter-row"><span>${escapeHtml(a.name)}</span><b>${pbPct(a.t.rate)}<small>${propPlural(a.t.broken, 'violation')}</small></b></div>${propBar(a.t.rate ?? 0, 'green')}</div>`).join('')}</section>
+      ${renderRulePerformance(checks, range)}
+    </div>
+    ${renderViolationHistory(checks)}`;
+}
+
+function renderRulePerformance(checks, range) {
+  const { broke, kept, other } = pbRulePerformance(checks, range);
+  const a = pbStats(kept), b = pbStats(broke);
+  const line = (label, get, tone) => `<tr><th scope="row">${label}</th>${[a, b].map(s => { const v = s.n ? get(s) : '–'; return `<td class="num ${s.n && tone ? propTone(tone(s)) : ''}">${v}</td>`; }).join('')}</tr>`;
+  const small = Math.min(a.n, b.n) < 20 && a.n && b.n;
+  return `<section class="dashboard-panel"><div class="dashboard-panel-title pf-title-row">Following vs breaking<div class="tpa-seg" role="group" aria-label="Based on"><button type="button" aria-pressed="${pb.source === 'auto'}" onclick="setAdherenceSource('auto')">Checked</button><button type="button" aria-pressed="${pb.source === 'marked'}" onclick="setAdherenceSource('marked')">What you marked</button></div></div>
+    ${a.n || b.n ? `<table class="pf-table"><thead><tr><th></th><th class="num">Followed</th><th class="num">Broke a rule</th></tr></thead><tbody>
+      ${line('Trades', s => s.n)}${line('Win rate', s => pbPct(s.winRate))}${line('Average trade', s => propSigned(s.expectancy), s => s.expectancy)}${line('Net P&amp;L', s => propSigned(s.net), s => s.net)}${line('Average R', s => pbR(s.avgR))}</tbody></table>` : '<div class="pf-none small">No trades to compare yet.</div>'}
+    <div class="pf-hint">${pb.source === 'auto' ? `Loss limits are left out here, because only a losing trade can break one.` : 'The log form starts on Yes, so this can read higher than it should.'}${other ? ` ${propPlural(other, 'trade')} not compared.` : ''}${small ? ' Small sample, so treat the gap as a hint.' : ''}</div></section>`;
+}
+
+function renderViolationHistory(checks) {
+  const list = checks.filter(c => c.status === 'broken').sort((x, y) => y.date.localeCompare(x.date) || x.label.localeCompare(y.label));
+  const shown = list.slice(0, pb.rows);
+  return `<section class="dashboard-panel pf-txns"><div class="dashboard-panel-title pf-title-row">Violation history<span>${list.length}</span></div>
+    ${list.length ? `<div class="pb-violations">${shown.map(c => `<div class="pb-violation"><div class="pb-violation-date">${escapeHtml(propDateLabel(c.date))}<small>${escapeHtml(getRuleAccountName(c.accountId))}</small></div><div><b>${escapeHtml(c.label)}</b><small>${escapeHtml(c.message)}${c.manual && c.message !== 'Reported by you' ? ' (reported by you)' : ''}</small></div><div class="pb-violation-trades">${c.rows.map(t => `<button type="button" class="pf-link" onclick="openEditTradeFromList('${t.id}')">${escapeHtml(formatRuleBreakdownTradeLine(t))}</button>`).join('')}${c.manual ? `<button type="button" class="pf-link" onclick="openRuleCheckin('${c.date}', '${c.accountId}')">Edit check-in</button>` : ''}</div></div>`).join('')}</div>` : '<div class="pf-none">No violations in this period.</div>'}
+    ${list.length > shown.length ? `<button type="button" class="pf-link" onclick="showMoreViolations()">Show ${Math.min(20, list.length - shown.length)} more of ${list.length}</button>` : ''}</section>`;
+}
+
+function setAdherencePeriod(period) { pb.period = period; pb.rows = 20; renderPlaybookRules(); document.querySelector('.pb-periods [aria-pressed="true"]')?.focus({ preventScroll: true }); }
+function setAdherenceSource(source) { pb.source = source; renderPlaybookRules(); }
+function showMoreViolations() { pb.rows += 20; renderPlaybookRules(); }
+
+// ── Charts ────────────────────────────────────────────────────
+const pbObservers = new Map();
+
+function pbPaintChart(id, paint) {
+  const host = document.getElementById(id);
+  pbObservers.get(id)?.disconnect();
+  if (!host) return;
+  paint(host);
+  if (typeof ResizeObserver !== 'function') return;
+  let width = host.clientWidth;
+  const watch = new ResizeObserver(() => { if (host.clientWidth && host.clientWidth !== width) { width = host.clientWidth; paint(host); } });
+  watch.observe(host);
+  pbObservers.set(id, watch);
+}
+
+function drawAdherenceChart() {
+  if (!document.getElementById('pbAdherenceChart')) return;
+  const checks = getRuleChecks(pbPeriodRange(pb.period)).filter(c => c.status !== 'unknown').sort((a, b) => a.date.localeCompare(b.date));
+  const readout = document.getElementById('pbAdherenceReadout');
+  if (!checks.length) { document.getElementById('pbAdherenceChart').innerHTML = '<div class="pf-none small">Nothing could be checked in this period.</div>'; return; }
+  const day = d => Date.parse(`${d}T12:00:00Z`) / 864e5;
+  const weekly = day(checks[checks.length - 1].date) - day(checks[0].date) <= 200;
+  const start = d => (weekly ? propAddDays(d, -new Date(`${d}T12:00:00Z`).getUTCDay()) : `${d.slice(0, 7)}-01`);
+  const points = [...pbGroup(checks, c => start(c.date))].map(([key, list]) => ({ key, ...pbTally(list), label: weekly ? `Week of ${propDateLabel(key)}` : new Date(`${key}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }));
+  const total = pbTally(checks);
+  pbPaintChart('pbAdherenceChart', host => {
+    const W = host.clientWidth, H = host.clientHeight, L = 44, R = 12, T = 10, B = 22;
+    if (!W || !H) return;
+    const first = day(points[0].key), span = day(points[points.length - 1].key) - first;
+    const x = i => (span ? L + 6 + (day(points[i].key) - first) / span * (W - L - R - 12) : (L + W - R) / 2), y = v => T + (100 - v) / 100 * (H - T - B);
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Adherence rate by ${weekly ? 'week' : 'month'}">${[0, 25, 50, 75, 100].map(v => `<line class="${v ? 'grid' : 'zero'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join('')}
+      <path class="balance" d="${points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.rate).toFixed(1)}`).join('')}"/>${points.length <= 60 ? points.map((p, i) => `<circle class="dot" r="3.5" cx="${x(i).toFixed(1)}" cy="${y(p.rate).toFixed(1)}"/>`).join('') : ''}
+      <text x="${span ? L + 6 : x(0)}" y="${H - 4}" text-anchor="${span ? 'start' : 'middle'}">${propShortDate(points[0].key)}</text>${span ? `<text x="${W - R}" y="${H - 4}" text-anchor="end">${propShortDate(points[points.length - 1].key)}</text>` : ''}<line class="cursor" y1="${T}" y2="${H - B}" x1="0" x2="0"/></svg>`;
+    const cursor = host.querySelector('.cursor');
+    const show = i => { cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); host.classList.add('on'); readout.textContent = `${points[i].label}: ${pbPct(points[i].rate)}, ${points[i].broken} broken of ${points[i].known}`; };
+    const hide = () => { host.classList.remove('on'); readout.textContent = `${pbPct(total.rate)} over ${propPlural(points.length, weekly ? 'week' : 'month')} with trades`; };
+    propHover(host, points.length, x, show, hide);
+    hide();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PLAYBOOK · SIMULATOR · CALCULATIONS
+// Works on copies of numbers. Nothing here can reach a saved trade, account or prop account.
+// ═══════════════════════════════════════════════════════════════
+
+// Repeatable random numbers: the same seed always gives the same runs (mulberry32).
+function pbRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Value below which p percent of a sorted list falls, interpolated between neighbors.
+function pbQuantile(sorted, p) {
+  if (!sorted.length) return null;
+  const at = (sorted.length - 1) * p / 100, lo = Math.floor(at), hi = Math.ceil(at);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (at - lo);
+}
+
+// Gives the page a turn every few milliseconds, so a long run never freezes it. Throws when a newer run replaced it.
+function pbBreather(isCurrent, onProgress) {
+  let last = performance.now();
+  return async done => {
+    if (performance.now() - last < 14) return;
+    onProgress?.(done);
+    await new Promise(resolve => setTimeout(resolve));
+    if (!isCurrent()) throw new Error('superseded');
+    last = performance.now();
+  };
+}
+
+// days    [[pnl, pnl], [pnl], ...] historical results in dollars, grouped by trading day, in order
+// method  'replace' picks single trades and can pick one again
+//         'days'    picks whole days and can pick one again; the last day is cut to land on the number of trades
+//         'shuffle' uses every trade exactly once, in a new order
+// A run stops when the balance reaches $0: there is nothing left to trade with.
+async function pbMonteCarlo({ days, method, trades, runs, start, limit = null, seed = 1, samples = 40 }, isCurrent = () => true, onProgress = null) {
+  const pool = days.flat(), random = pbRandom(seed), breathe = pbBreather(isCurrent, onProgress);
+  const steps = method === 'shuffle' ? pool.length : trades;
+  const cols = Math.min(steps, 160), grid = Array.from({ length: cols + 1 }, (_, k) => Math.round(k * steps / cols));
+  const table = Array.from({ length: cols + 1 }, () => new Float64Array(runs));
+  const ends = new Float64Array(runs), drawdowns = new Float64Array(runs), lossRuns = new Float64Array(runs), winRuns = new Float64Array(runs);
+  const order = Float64Array.from(pool);
+  let breached = 0, ruined = 0, profitable = 0;
+
+  for (let run = 0; run < runs; run++) {
+    if (method === 'shuffle') for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); const v = order[i]; order[i] = order[j]; order[j] = v; }
+    let balance = start, peak = start, worst = 0, wins = 0, losses = 0, bestWins = 0, bestLosses = 0, hit = false, broke = false, col = 1;
+    let day = null, at = 0;
+    table[0][run] = start;
+    for (let i = 0; i < steps; i++) {
+      let pnl;
+      if (method === 'shuffle') pnl = order[i];
+      else if (method === 'days') { if (!day || at >= day.length) { day = days[Math.floor(random() * days.length)]; at = 0; } pnl = day[at++]; }
+      else pnl = pool[Math.floor(random() * pool.length)];
+
+      if (!broke) {
+        balance += pnl;
+        if (pnl > 0) { wins++; losses = 0; if (wins > bestWins) bestWins = wins; }
+        else if (pnl < 0) { losses++; wins = 0; if (losses > bestLosses) bestLosses = losses; }
+        if (balance > peak) peak = balance; else if (peak - balance > worst) worst = peak - balance;
+        if (limit != null && worst >= limit - 0.005) hit = true;
+        if (balance <= 0) broke = true;
+      }
+      if (grid[col] === i + 1) { table[col][run] = balance; col++; }
+    }
+    ends[run] = balance; drawdowns[run] = worst; lossRuns[run] = bestLosses; winRuns[run] = bestWins;
+    if (hit) breached++;
+    if (broke) ruined++;
+    if (balance > start + 0.005) profitable++;
+    await breathe(run / runs);
   }
 
-  const text = String(document.getElementById('ruleCustomText')?.value || '').trim().slice(0, 200);
-  if (!text) return { ok: false, error: 'Write the rule first.' };
-  return { ok: true, config: { text } };
+  const shown = Math.min(samples, runs), paths = Array.from({ length: shown }, (_, run) => table.map(col => col[run]));
+  const bands = [];
+  for (let k = 0; k <= cols; k++) {
+    table[k].sort();
+    bands.push([5, 25, 50, 75, 95].map(p => pbQuantile(table[k], p)));
+    await breathe(1);
+  }
+  [ends, drawdowns, lossRuns, winRuns].forEach(list => list.sort());
+  return { steps, runs, start, grid, bands, paths, ends, drawdowns, lossRuns, winRuns, profitable: profitable / runs, breached: limit == null ? null : breached / runs, ruined: ruined / runs };
 }
 
-function startEditingTradingRule(id) {
-  const rule = tradingRules.find(r => r.id === id);
-  if (!rule) return;
+// Equal-width bars over the middle 99% of results; the few beyond it are added to the outer bars.
+function pbHistogram(sorted, bins = 24) {
+  const lo = pbQuantile(sorted, 0.5), hi = pbQuantile(sorted, 99.5);
+  if (hi - lo < 0.01) return [{ from: lo, to: hi, n: sorted.length }];
+  const width = (hi - lo) / bins, out = Array.from({ length: bins }, (_, i) => ({ from: lo + i * width, to: lo + (i + 1) * width, n: 0 }));
+  sorted.forEach(v => { out[Math.max(0, Math.min(bins - 1, Math.floor((v - lo) / width)))].n++; });
+  return out;
+}
 
-  editingTradingRuleId = id;
+// Whole-number results, one bar per value (days to pass, streak length)
+function pbCounts(values, maxBars = 30) {
+  if (!values.length) return [];
+  const lo = Math.min(...values), hi = Math.max(...values), size = Math.max(1, Math.ceil((hi - lo + 1) / maxBars));
+  const out = Array.from({ length: Math.ceil((hi - lo + 1) / size) }, (_, i) => ({ from: lo + i * size, to: lo + (i + 1) * size - 1, n: 0 }));
+  values.forEach(v => out[Math.floor((v - lo) / size)].n++);
+  return out;
+}
 
-  const typeSelect = document.getElementById('newRuleType');
-  if (typeSelect) typeSelect.value = rule.rule_type;
+// One evaluation per run, day by day, with the same balance, floor and consistency rules as propWalkAccount().
+// days  [{ steps: [pnl, ...] }] whole trading days; steps is the day's total when its order is not known
+// dailyEnds  true: hitting the daily loss limit fails the run. false: trading stops for that day only.
+// Order inside a day: drawdown first, then the daily limit. Passing is decided at the end of a day.
+async function pbPropRuns({ days, rules, start, runs, maxDays, dailyEnds, seed = 1, samples = 40 }, isCurrent = () => true, onProgress = null) {
+  const random = pbRandom(seed), breathe = pbBreather(isCurrent, onProgress);
+  const target = propNum(rules.profitTarget), minDays = propNum(rules.minDays) || 0, consistency = propNum(rules.consistencyPct);
+  const dailyLimit = propNum(rules.dailyLoss) > 0 ? propNum(rules.dailyLoss) : null;
+  const passed = [], failedAt = [], reasons = { drawdown: 0, daily: 0 }, paths = [];
+  let undecided = 0, dailyStops = 0;
+
+  for (let run = 0; run < runs; run++) {
+    const floor = pbFloor(rules, start), path = run < samples ? [start] : null;
+    let balance = start, bestDay = 0, outcome = '';
+    for (let day = 1; day <= maxDays && !outcome; day++) {
+      const { steps } = days[Math.floor(random() * days.length)];
+      const open = balance;
+      for (const step of steps) {
+        balance = propCents(balance + step);
+        if (floor.reached(balance)) { outcome = 'drawdown'; break; }
+        if (dailyLimit != null && propCents(balance - open) <= -dailyLimit) { if (dailyEnds) outcome = 'daily'; else dailyStops++; break; }
+      }
+      path?.push(balance);
+      if (outcome) { reasons[outcome]++; failedAt.push(day); break; }
+      floor.close(balance);
+      const profit = propCents(balance - start);
+      bestDay = Math.max(bestDay, propCents(balance - open));
+      const steady = !(consistency > 0) || (profit > 0 && propCents(Math.max(0, bestDay / (consistency / 100) - profit)) < 0.01);
+      if (profit >= target && day >= minDays && steady) { outcome = 'passed'; passed.push(day); }
+    }
+    if (!outcome) undecided++;
+    if (path) paths.push({ outcome, path });
+    await breathe(run / runs);
+  }
+  passed.sort((a, b) => a - b);
+  return { runs, start, target: start + target, maxDays, pass: passed.length / runs, fail: failedAt.length / runs, open: undecided / runs, passed, reasons, dailyStops, paths, firstFloor: pbFloor(rules, start).level };
+}
+
+// The drawdown floor of propWalkAccount() for closed days, without payouts, reports or adjustments.
+function pbFloor(rules, start) {
+  const maxLoss = propNum(rules.maxLoss) > 0 && rules.drawdownType !== 'none' ? propNum(rules.maxLoss) : null;
+  if (maxLoss == null) return { level: null, reached: () => false, close: () => {} };
+  const type = ['static', 'intraday'].includes(rules.drawdownType) ? rules.drawdownType : 'eod';
+  const offset = type === 'static' ? null : propNum(rules.drawdownLockOffset);
+  const trail = high => (offset == null ? high - maxLoss : Math.min(high - maxLoss, start + offset));
+  let level = type === 'static' ? start - maxLoss : trail(start), peak = start;
+  const raise = high => { if (high > peak) { peak = high; level = Math.max(level, trail(peak)); } };
+  return {
+    get level() { return level; },
+    reached: balance => { if (type === 'intraday') raise(balance); return balance <= level; },
+    close: balance => { if (type !== 'static') raise(balance); }
+  };
+}
+
+// ── What-If ───────────────────────────────────────────────────
+// Every condition says which detail it needs (missing) and whether it keeps a trade (test).
+//   live      could have been checked before the entry
+//   hindsight uses something you wrote down after the trade
+// Filters are applied first. Daily limits then count only the trades that are left, in the order they were taken,
+// separately for each account.
+const PB_WHATIF = {
+  strategy: { group: 'live', test: (r, c) => r.strategy === c.value, why: () => 'Another strategy' },
+  window: { group: 'live', missing: r => r.time == null, need: 'entry time', test: (r, c) => r.time >= c.from && r.time <= c.to, why: c => `Outside ${pbClock(c.from)} to ${pbClock(c.to)}` },
+  weekdays: { group: 'live', test: (r, c) => c.days.includes(new Date(`${r.date}T12:00:00`).getDay()), why: () => 'Weekday not included' },
+  direction: { group: 'live', missing: r => !r.direction, need: 'direction', test: (r, c) => r.direction === c.value, why: c => (c.value === 'long' ? 'Not a long' : 'Not a short') },
+  asset: { group: 'live', missing: r => !r.asset, need: 'instrument', test: (r, c) => r.asset === c.value, why: c => `Not ${c.value}` },
+  confluences: { group: 'live', test: (r, c) => c.list.every(x => (r.t.confluences_used || []).includes(x)), why: () => 'Missing a required confluence' },
+  rules: { group: 'hindsight', missing: (r, c, x) => (c.source === 'marked' ? typeof r.t.followed_rules !== 'boolean' : x.unchecked.has(r.id) && !x.flagged.has(r.id)), need: 'rule result', test: (r, c, x) => (c.source === 'marked' ? r.t.followed_rules : !x.flagged.has(r.id)), why: c => (c.source === 'marked' ? 'You marked it as breaking your rules' : 'Broke one of your rules') },
+  grade: { group: 'hindsight', missing: r => pbGradeRank(r.grade) == null, need: 'letter grade', test: (r, c) => pbGradeRank(r.grade) <= c.max, why: () => 'Graded lower' },
+  mistakes: { group: 'hindsight', test: (r, c) => { const list = (r.t.mistakes || []).map(m => String(m).toLowerCase()); return c.value ? !list.includes(c.value.toLowerCase()) : !list.length; }, why: c => (c.value ? `Tagged ${c.value}` : 'Tagged with a mistake') },
+  maxTrades: { group: 'live', order: true, why: c => `After ${c.n === 1 ? 'the first trade' : `the first ${c.n} trades`} of the day` },
+  lossStop: { group: 'live', order: true, why: (c, limit) => `After reaching the ${propMoney(limit)} daily loss limit` },
+  streakStop: { group: 'live', order: true, why: c => `After ${c.n} loss${c.n === 1 ? '' : 'es in a row'}` },
+  risk: { group: 'size', missing: r => r.r == null, need: 'risk amount or R:R' }
+};
+const PB_WHATIF_ORDER = ['strategy', 'direction', 'asset', 'confluences', 'weekdays', 'window', 'rules', 'grade', 'mistakes', 'maxTrades', 'lossStop', 'streakStop', 'risk'];
+
+// A+ = -1, A = 0, A- = 1, B+ = 9, B = 10 ... null when it is not a letter grade
+function pbGradeRank(grade) {
+  const m = /^([A-F])(\+{0,2}|-{0,2})$/.exec(grade);
+  return m ? (m[1].charCodeAt(0) - 65) * 10 + (m[2][0] === '+' ? -m[2].length : m[2].length) : null;
+}
+
+function pbClock(minutes) { return formatDisplayTime(`${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`); }
+
+// rows   account rows (pbRow) in order   conds  { key: settings }
+// extra  { flagged, unchecked: Set of row ids, limitFor(accountId, date) → $ or null }
+function pbWhatIf(rows, conds, extra) {
+  const active = PB_WHATIF_ORDER.filter(key => conds[key]).map(key => ({ key, c: conds[key], ...PB_WHATIF[key] }));
+  const filters = active.filter(a => a.test), needsOrder = active.some(a => a.order), risk = conds.risk?.amount || null;
+  const left = new Map();   // row id → detail it lacks: left out of both sides
+  const out = new Map();    // row id → { key, why }
+
+  rows.forEach(r => { const lacking = active.find(a => a.missing?.(r, a.c, extra)); if (lacking) left.set(r.id, lacking.need); });
+
+  pbGroup(rows, r => `${r.account}|${r.date}`).forEach(day => {
+    // With no entry time there is no telling which trade came first.
+    if (needsOrder && day.length > 1 && day.some(r => r.time == null)) { day.forEach(r => { if (!left.has(r.id)) left.set(r.id, 'entry time'); }); return; }
+    let taken = 0, net = 0, run = 0, stop = null;
+    const limit = conds.lossStop ? conds.lossStop.amount || extra.limitFor(day[0].account, day[0].date) : null;
+    day.forEach(r => {
+      if (left.has(r.id)) return;
+      const failed = filters.find(a => !a.test(r, a.c, extra));
+      if (failed) { out.set(r.id, { key: failed.key, why: failed.why(failed.c) }); return; }
+      if (stop) { out.set(r.id, stop); return; }
+      if (conds.maxTrades && taken >= conds.maxTrades.n) { out.set(r.id, { key: 'maxTrades', why: PB_WHATIF.maxTrades.why(conds.maxTrades) }); return; }
+      taken++;
+      net += risk ? r.r * risk : r.pnl;
+      if (r.outcome === 'loss') run++; else if (r.outcome === 'win') run = 0;
+      if (limit != null && net <= -limit + 0.005) stop = { key: 'lossStop', why: PB_WHATIF.lossStop.why(conds.lossStop, limit) };
+      else if (conds.streakStop && run >= conds.streakStop.n) stop = { key: 'streakStop', why: PB_WHATIF.streakStop.why(conds.streakStop) };
+    });
+  });
+
+  const used = rows.filter(r => !left.has(r.id)), kept = used.filter(r => !out.has(r.id));
+  const sized = risk ? kept.map(r => ({ ...r.t, pnl: r.r * risk, risk_amount: risk })) : kept.map(r => r.t);
+  const merge = list => pbSort(mergeLinkedTrades(list).map(pbRow));
+  const before = merge(used.map(r => r.t)), after = merge(sized);
+
+  // What each change added or took away. The parts add up to the difference in net P&L.
+  const parts = active.filter(a => a.key !== 'risk').map(a => {
+    const removed = used.filter(r => out.get(r.id)?.key === a.key);
+    return { key: a.key, n: mergeLinkedTrades(removed.map(r => r.t)).length, effect: propCents(-removed.reduce((s, r) => s + r.pnl, 0)) };
+  });
+  if (risk) parts.push({ key: 'risk', n: kept.length, effect: propCents(kept.reduce((s, r) => s + r.r * risk - r.pnl, 0)) });
+
+  return { used, kept, before, after, parts, out, left, excluded: used.filter(r => out.has(r.id)) };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PLAYBOOK · SIMULATOR · PAGE
+// ═══════════════════════════════════════════════════════════════
+const PB_SIM_PERIODS = [['all', 'All time'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['year', 'This year'], ['custom', 'Custom dates']];
+const PB_MIN_TRADES = 10;    // fewer than this: no simulation
+const PB_FEW_TRADES = 30;    // fewer than this: marked as a small sample
+
+const pbMc = { account: null, strategy: '', period: 'all', from: '', to: '', direction: '', asset: '', start: 50000, trades: 100, runs: 1000, sizing: 'dollars', risk: 100, method: 'replace', limit: 2000, seed: 1, mode: 'balance', prop: '', maxDays: 60, dailyEnds: true, more: false, busy: 0, result: null, error: '' };
+const pbWi = { account: null, period: 'all', from: '', to: '', conds: {}, rows: 20, result: null,
+  saved: { strategy: { value: '' }, window: { from: 570, to: 630 }, weekdays: { days: [1, 2, 3, 4, 5] }, direction: { value: 'long' }, asset: { value: '' }, confluences: { list: [] }, rules: { source: 'auto' }, grade: { max: 1 }, mistakes: { value: '' }, maxTrades: { n: 1 }, lossStop: { amount: null }, streakStop: { n: 2 }, risk: { amount: 100 } } };
+
+function renderPlaybookSimulator() {
+  const host = document.getElementById('pbPanel-simulator');
+  const only = isSingleAccountActive() ? activeAccountIds[0] : '';
+  [pbMc, pbWi].forEach(s => { if (s.account == null || (s.account && s.account !== '__none' && !allAccounts.some(a => a.id === s.account))) s.account = only; });
+  host.innerHTML = `
+    <div class="pb-toolbar"><div class="pf-seg" role="group" aria-label="Simulator">${[['monte', 'Monte Carlo'], ['whatif', 'What-If']].map(([k, label]) => `<button type="button" aria-pressed="${pb.tool === k}" onclick="setPlaybookTool('${k}')">${label}</button>`).join('')}</div>
+      <p>${pb.tool === 'monte' ? 'Replays your past results in random orders, many times over, to show the range of what could happen.' : 'Replays your past trades under different rules to show what would have changed.'} Hypothetical, not a prediction. Your journal is never changed.</p></div>
+    <div class="pb-sim"><aside class="dashboard-panel pb-settings" id="pbSettings"></aside><div class="pb-results" id="pbResults" aria-live="polite"></div></div>`;
+  renderSimSettings();
+  if (pb.tool === 'monte') runMonteCarlo(); else runWhatIf();
+}
+
+function setPlaybookTool(tool) {
+  pb.tool = tool;
+  renderPlaybookSimulator();
+  document.querySelector('.pb-toolbar [aria-pressed="true"]')?.focus({ preventScroll: true });
+}
+
+function renderSimSettings() {
+  const host = document.getElementById('pbSettings');
+  if (!host) return;
+  host.innerHTML = pb.tool === 'monte' ? renderMonteSettings() : renderWhatIfSettings();
+  host.querySelectorAll('select').forEach(sel => { enhanceSelect(sel); sel.nextElementSibling?.querySelector('.tp-select-btn')?.setAttribute('aria-label', `${sel.getAttribute('aria-label') || ''}: ${sel.selectedOptions[0]?.textContent || ''}`); });
   syncPrettySelects();
-
-  renderTradingRuleConfigInputs(rule);
-
-  const title = document.getElementById('tradingRuleFormTitle');
-  const btn = document.getElementById('tradingRuleSaveBtn');
-  const cancel = document.getElementById('tradingRuleCancelBtn');
-
-  if (title) title.textContent = 'Edit rule';
-  if (btn) btn.textContent = 'Update Rule';
-  if (cancel) cancel.style.display = '';
-
-  setTradingRulesMsg('');
-  document.getElementById('tradingRuleConfigInputs')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-function cancelTradingRuleEdit() {
-  editingTradingRuleId = null;
+// ── Shared settings ───────────────────────────────────────────
+function pbField(label, input, tip = '') { return `<div class="pb-field">${pbLabel(label, tip)}${input}</div>`; }
+function pbSelect(key, label, options, value) { return `<select data-sim="${key}" aria-label="${escapeHtml(label)}">${propOptions(options, value)}</select>`; }
+function pbNumber(key, label, value, unit = '', extra = '') { return `<div class="pf-input${unit === '$' ? ' money' : ''}">${unit ? `<i>${unit}</i>` : ''}<input type="number" inputmode="decimal" data-sim="${key}" aria-label="${escapeHtml(label)}" value="${escapeHtml(value ?? '')}" ${extra}/></div>`; }
 
-  const title = document.getElementById('tradingRuleFormTitle');
-  const btn = document.getElementById('tradingRuleSaveBtn');
-  const cancel = document.getElementById('tradingRuleCancelBtn');
-
-  if (title) title.textContent = 'Add a rule';
-  if (btn) btn.textContent = 'Add Rule';
-  if (cancel) cancel.style.display = 'none';
-
-  renderTradingRuleConfigInputs();
+function pbSourceFields(s) {
+  const none = pbTradeRows().some(t => !t.account_id);
+  return pbField('Account', pbSelect('account', 'Account', [['', allAccounts.length > 1 ? 'All accounts together' : 'All accounts'], ...allAccounts.map(a => [a.id, a.name]), ...(none ? [['__none', 'No account']] : [])], s.account), 'All accounts together: a trade you copied to several accounts counts once, with its P&L added up, because it was one decision and one market move.')
+    + pbField('Dates', pbSelect('period', 'Dates', PB_SIM_PERIODS, s.period))
+    + (s.period === 'custom' ? `<div class="pb-pair"><input type="date" data-sim="from" aria-label="From" value="${escapeHtml(s.from)}"/><input type="date" data-sim="to" aria-label="To" value="${escapeHtml(s.to)}"/></div>` : '');
 }
 
-renderTradingRuleConfigInputs();
+const pbStrategyOptions = () => getOrderedStrategies(allStrategies).map(s => [s.id, s.name]);
+const pbAssetOptions = () => [...new Set(pbTradeRows().map(t => String(t.asset || '').trim().toUpperCase()).filter(Boolean))].sort().map(a => [a, a]);
+
+// Account rows in the chosen account and dates, in order. Rows without a saved P&L or date can't be simulated.
+function pbSourceRows(s) {
+  const range = pbPeriodRange(s.period, s.from, s.to);
+  const rows = pbSort(pbTradeRows().filter(t => (!s.account || (s.account === '__none' ? !t.account_id : t.account_id === s.account)) && (!t.date || pbInRange(t.date, range))).map(pbRow));
+  const ok = rows.filter(r => r.date && r.pnl != null);
+  return { rows: ok, incomplete: rows.length - ok.length };
+}
+
+document.addEventListener('change', e => {
+  const key = e.target.dataset?.sim;
+  if (!key || !document.getElementById('pbSettings')?.contains(e.target)) return;
+  const s = pb.tool === 'monte' ? pbMc : pbWi, value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (key.includes('.')) return pbSetCondition(key, value, e.target);
+  if (key === 'prop') s.propPicked = true;
+  const numeric = ['start', 'trades', 'risk', 'limit', 'maxDays'].includes(key);
+  s[key] = numeric ? (value === '' ? null : Number(value)) : key === 'runs' ? Number(value) : key === 'dailyEnds' ? value === 'end' : value;
+  // The dropdown closes itself first
+  setTimeout(() => { if (['period', 'account', 'prop', 'method', 'sizing'].includes(key)) renderSimSettings(); (pb.tool === 'monte' ? runMonteCarlo : runWhatIf)(); }, 0);
+});
+
+// ── Monte Carlo · settings ────────────────────────────────────
+function setMonte(key, value) { pbMc[key] = value; if (key === 'mode' && value === 'prop') loadSimPropData(); renderSimSettings(); runMonteCarlo(); }
+function newMonteSeed() { pbMc.seed = Math.floor(Math.random() * 1e6) + 1; runMonteCarlo(); }
+
+async function loadSimPropData() {
+  if (!hasPro || propState.loaded) return;
+  await loadPropCenter().catch(console.warn);
+  if (pb.tool === 'monte' && pbMc.mode === 'prop' && pb.tab === 'simulator') { renderSimSettings(); runMonteCarlo(); }
+}
+
+// Everything an evaluation can be simulated from: real prop accounts, saved templates, generic presets.
+function getSimPropSources() {
+  const usable = rules => propNum(rules.profitTarget) > 0 && (propNum(rules.maxLoss) > 0 || propNum(rules.dailyLoss) > 0);
+  const accounts = propState.accounts.filter(a => a.stage_key === 'evaluation').map(a => ({ key: `a:${a.id}`, name: propAccountName(a), rules: getPropEffectiveRules(a), size: a.account_size }));
+  const templates = propState.templates.filter(t => t.account_type === 'evaluation').map(t => ({ key: `t:${t.id}`, name: `Template: ${t.name}`, rules: { ...PROP_BLANK_RULES, ...t.rules }, size: Number(t.account_size) }));
+  const presets = PROP_PRESETS.map(p => ({ key: `p:${p.size}`, name: `Generic ${propSizeLabel(p.size)} evaluation`, rules: propPresetRules(p.size, 'evaluation'), size: p.size }));
+  return [...accounts, ...templates, ...presets].filter(s => usable(s.rules)).map(s => ({ ...s, start: propNum(s.rules.startingBalance) ?? s.size }));
+}
+
+function renderMonteSettings() {
+  const s = pbMc, seg = (key, value, options) => `<div class="pf-seg" role="group">${options.map(([v, label]) => `<button type="button" aria-pressed="${value === v}" onclick="setMonte('${key}', '${v}')">${label}</button>`).join('')}</div>`;
+  const prop = s.mode === 'prop';
+  const sources = prop ? getSimPropSources() : [];
+  // Starts on your own evaluation when you have one, until you pick something else
+  if (prop && (!s.propPicked || !sources.some(x => x.key === s.prop))) s.prop = sources[0]?.key || '';
+  return `
+    ${pbField('Simulate', seg('mode', s.mode, [['balance', 'Account balance'], ['prop', 'Prop evaluation']]))}
+    <div class="pb-group">Your history</div>
+    ${pbSourceFields(s)}
+    ${pbField('Strategy', pbSelect('strategy', 'Strategy', [['', 'All strategies'], ...pbStrategyOptions()], s.strategy))}
+    ${s.more || s.direction || s.asset ? pbField('Direction', pbSelect('direction', 'Direction', [['', 'Longs and shorts'], ['long', 'Longs'], ['short', 'Shorts']], s.direction)) + pbField('Instrument', pbSelect('asset', 'Instrument', [['', 'All instruments'], ...pbAssetOptions()], s.asset)) : '<button type="button" class="pf-link pb-more" onclick="setMonte(\'more\', true)">More filters</button>'}
+    <div class="pb-group">Assumptions</div>
+    ${prop ? pbField('Rules to test', pbSelect('prop', 'Rules to test', sources.map(x => [x.key, x.name]), s.prop), 'Your evaluations and saved templates from the Prop Firm Command Center, plus generic presets. Nothing is created or changed there.') : pbField('Starting balance', pbNumber('start', 'Starting balance', s.start, '$', 'min="1"'))}
+    ${pbField('Trade results', seg('sizing', s.sizing, [['dollars', 'As traded ($)'], ['r', 'Fixed risk (R)']]), 'As traded: the dollar P&L you logged. Fixed risk: your recorded R on each trade times one dollar amount. Trades with no Risk Amount and no R:R are left out, never guessed.')}
+    ${s.sizing === 'r' ? pbField('Risk per trade', pbNumber('risk', 'Risk per trade', s.risk, '$', 'min="0.01" step="any"')) : ''}
+    ${prop ? `${pbField('Stop after', pbNumber('maxDays', 'Stop after this many trading days', s.maxDays, 'days', 'min="1" max="250" step="1"'), 'Runs that neither pass nor fail by then count as undecided.')}
+      ${pbField('Daily loss limit', pbSelect('dailyEnds', 'Daily loss limit', [['end', 'Fails the evaluation'], ['stop', 'Stops the day only']], s.dailyEnds ? 'end' : 'stop'), 'Firms differ here. Check which one yours uses.')}`
+    : `${pbField('How to draw trades', pbSelect('method', 'How to draw trades', [['replace', 'One at a time, with repeats'], ['days', 'Whole trading days, with repeats'], ['shuffle', 'Shuffle my exact trades']], s.method), 'With repeats: each result is drawn from your history and can come up again, so it shows what a similar run of trading could do. Whole days: keeps wins and losses that came together, together. Shuffle: every run is your same trades in a new order, so only the path and drawdown change, never the ending balance.')}
+      ${s.method === 'shuffle' ? '' : pbField('Trades per run', pbNumber('trades', 'Trades per run', s.trades, '', 'min="1" max="1000" step="1"'))}
+      ${pbField('Drawdown limit', pbNumber('limit', 'Drawdown limit', s.limit, '$', 'min="0" placeholder="None"'), 'The largest drop from the highest balance so far that you could live with. Closed trades only.')}`}
+    ${pbField('Runs', pbSelect('runs', 'Runs', [[1000, '1,000'], [5000, '5,000'], [10000, '10,000']], s.runs))}
+    <button type="button" class="btn-secondary pb-rerun" onclick="newMonteSeed()">Run again with new draws</button>
+    <div class="pf-hint" id="pbSeed"></div>`;
+}
+
+// ── Monte Carlo · run ─────────────────────────────────────────
+async function runMonteCarlo() {
+  const token = ++pbMc.busy, s = pbMc, isCurrent = () => token === pbMc.busy;
+  const host = document.getElementById('pbResults');
+  if (!host) return;
+  document.getElementById('pbSeed').innerHTML = `Seed ${s.seed}. The same seed and settings always give the same result.`;
+
+  const source = pbSourceRows(s);
+  // One decision, one outcome: copies in several accounts are merged before anything is drawn.
+  let rows = pbSort(mergeLinkedTrades(source.rows.map(r => r.t)).map(pbRow)).filter(r => (!s.strategy || r.strategy === s.strategy) && (!s.direction || r.direction === s.direction) && (!s.asset || r.asset === s.asset));
+  const found = rows.length, notes = [];
+  if (s.sizing === 'r') rows = rows.filter(r => r.r != null);
+  const values = rows.map(r => (s.sizing === 'r' ? r.r * s.risk : r.pnl));
+  if (found > rows.length) notes.push(`${propPlural(found - rows.length, 'trade')} left out: no Risk Amount or R:R logged.`);
+  if (source.incomplete) notes.push(`${propPlural(source.incomplete, 'trade')} left out: no P&L or date saved.`);
+
+  const dayList = [...pbGroup(rows.map((r, i) => ({ r, v: values[i] })), x => x.r.date).values()];
+  const prop = s.mode === 'prop' ? getSimPropSources().find(x => x.key === s.prop) : null;
+  const bad = s.mode === 'prop' ? (!prop ? 'Choose rules that have a profit target and a drawdown or daily loss limit.' : !(Number.isInteger(s.maxDays) && s.maxDays >= 1 && s.maxDays <= 250) ? 'Stop after: enter 1 to 250 days.' : '')
+    : !(s.start > 0) ? 'Enter a starting balance above $0.' : s.method !== 'shuffle' && !(Number.isInteger(s.trades) && s.trades >= 1 && s.trades <= 1000) ? 'Trades per run: enter a whole number from 1 to 1,000.' : s.limit != null && !(s.limit > 0) ? 'Drawdown limit: enter an amount above $0, or leave it blank.' : '';
+  const error = bad || (s.sizing === 'r' && !(s.risk > 0) ? 'Enter a risk per trade above $0.' : '');
+  if (error) { host.innerHTML = `<div class="pf-empty pb-quiet"><h2>${escapeHtml(error)}</h2></div>`; return; }
+  if (rows.length < PB_MIN_TRADES) {
+    host.innerHTML = `<div class="pf-empty pb-quiet"><h2>Not enough trades yet</h2><p>${rows.length ? `Only ${propPlural(rows.length, 'trade')} fit${rows.length === 1 ? 's' : ''} these settings` : 'No trades fit these settings'}. A simulation needs at least ${PB_MIN_TRADES}. Try a wider date range or fewer filters.</p>${notes.length ? `<p class="pf-hint">${escapeHtml(notes.join(' '))}</p>` : ''}</div>`;
+    return;
+  }
+
+  const byDay = s.mode === 'prop' || s.method === 'days';
+  if (rows.length < PB_FEW_TRADES) notes.unshift(`Small sample: ${rows.length} trades. The spread shown here is probably narrower than reality.`);
+  if (byDay && dayList.length < 20) notes.push(`Drawn from only ${propPlural(dayList.length, 'trading day')}, so the same days repeat a lot.`);
+  const facts = { rows, values, days: dayList.length, notes };
+  if (!host.querySelector('.pb-ready')) host.innerHTML = '<div class="pf-loading" role="status">Running...</div>';
+  host.classList.add('busy');
+  try {
+    const progress = done => { const el = host.querySelector('.pf-loading'); if (el) el.textContent = `Running... ${Math.round(done * 100)}%`; };
+    let result;
+    if (prop) {
+      // Trades keep their order inside the day. Without entry times only the day's total is known.
+      const days = dayList.map(list => ({ steps: list.length > 1 && list.some(x => x.r.time == null) ? [propCents(list.reduce((sum, x) => sum + x.v, 0))] : list.map(x => x.v) }));
+      result = await pbPropRuns({ days, rules: prop.rules, start: prop.start, runs: s.runs, maxDays: s.maxDays, dailyEnds: s.dailyEnds, seed: s.seed }, isCurrent, progress);
+    } else {
+      result = await pbMonteCarlo({ days: dayList.map(list => list.map(x => x.v)), method: s.method, trades: s.trades, runs: s.runs, start: s.start, limit: s.limit, seed: s.seed }, isCurrent, progress);
+    }
+    if (!isCurrent() || !host.isConnected) return;
+    pbMc.result = { result, prop, facts };
+    host.innerHTML = `<div class="pb-ready">${prop ? renderPropSim(result, prop, facts) : renderMonte(result, facts)}</div>`;
+    if (prop) drawPropSim(result); else drawMonte(result);
+  } catch (err) {
+    if (err.message === 'superseded') return;
+    console.warn('[Playbook] simulation failed:', err);
+    host.innerHTML = '<div class="pf-empty pb-quiet"><h2>The simulation could not finish. Change a setting to try again.</h2></div>';
+  } finally {
+    if (isCurrent()) host.classList.remove('busy');
+  }
+}
+
+// 1,000 of 1,000 runs is still not certainty.
+function pbChance(p, runs) { return p <= 0 ? `Under ${propPctText(100 / runs)}` : p >= 1 ? `Over ${propPctText(100 - 100 / runs)}` : propPctText(p * 100); }
+const pbTile = (label, value, sub, tone = '', tip = '') => `<div class="pf-tile">${pbLabel(label, tip)}<b class="${tone}">${value}</b><small>${sub}</small></div>`;
+
+function pbSampleLine(f) {
+  const st = pbStats(f.rows.map((r, i) => ({ ...r, pnl: f.values[i] })));
+  return `<div class="pb-sample"><p>Based on <b>${propPlural(f.rows.length, 'trade')}</b> over ${propPlural(f.days, 'trading day')}, ${propDateLabel(f.rows[0].date)} to ${propDateLabel(f.rows[f.rows.length - 1].date)}. ${pbPct(st.winRate)} win rate, ${propSigned(st.expectancy)} average trade.</p>${f.notes.map(n => `<p class="${n.startsWith('Small sample') ? 'warn' : ''}">${escapeHtml(n)}</p>`).join('')}</div>`;
+}
+
+function renderMonte(m, f) {
+  const q = (list, p) => pbQuantile(list, p), shuffled = pbMc.method === 'shuffle';
+  const end = q(m.ends, 50), streak = (list, p) => `${Math.round(q(list, p))}`;
+  return `
+    <section class="dashboard-panel pb-focus">
+      <div class="dashboard-panel-title pf-title-row">${m.runs.toLocaleString('en-US')} simulated runs of ${propPlural(m.steps, 'trade')}<span>Hypothetical</span></div>
+      <div class="pf-readout" id="pbFanReadout"></div><div class="pf-chart tall" id="pbFanChart"></div>
+      <div class="pf-legend pb-fan-legend"><span class="balance">Median</span><span class="mid">Half of runs</span><span class="wide">9 in 10 runs</span><span class="path">Single runs</span></div>
+    </section>
+    <section class="pf-tape four pb-gap" aria-label="Simulation results">
+      ${pbTile('Median ending balance', pbRound(end), shuffled ? 'The same in every shuffled run' : `${pbRoundSigned(end - m.start)} from the start`, propTone(end - m.start), 'Half of the runs ended above it and half below.')}
+      ${shuffled ? pbTile('Median drawdown', pbRound(q(m.drawdowns, 50)), `1 in 20 runs reached ${pbRound(q(m.drawdowns, 95))}`) : pbTile('9 in 10 runs ended', `<span class="pb-range">${pbRound(q(m.ends, 5))} to ${pbRound(q(m.ends, 95))}</span>`, '1 in 20 below, 1 in 20 above', '', 'The 5th to 95th percentile of ending balances.')}
+      ${shuffled ? pbTile('Longest losing streak', `${streak(m.lossRuns, 50)} trades`, `1 in 20 runs reached ${streak(m.lossRuns, 95)}`) : pbTile('Ended in profit', pbChance(m.profitable, m.runs), 'Of runs, under these assumptions')}
+      ${m.breached == null ? pbTile('Drawdown limit', '–', 'Set one to see how often it is reached') : pbTile(`Reached a ${pbRound(pbMc.limit)} drawdown`, pbChance(m.breached, m.runs), 'At any point in the run', m.breached >= 0.25 ? 'red' : '')}
+    </section>
+    <div class="pf-columns pf-fin-pair">
+      ${shuffled ? '' : '<section class="dashboard-panel"><div class="dashboard-panel-title">Ending balance</div><div class="pf-readout" id="pbEndsReadout"></div><div class="pf-chart short" id="pbEndsChart"></div></section>'}
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Largest drawdown in each run</div><div class="pf-readout" id="pbDrawReadout"></div><div class="pf-chart short" id="pbDrawChart"></div></section>
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Range of outcomes</div><table class="pf-table"><thead><tr><th></th><th class="num">Rough</th><th class="num">Median</th><th class="num">Good</th></tr></thead><tbody>
+        ${shuffled ? '' : `<tr><th scope="row">Ending balance</th><td class="num">${pbRound(q(m.ends, 5))}</td><td class="num">${pbRound(end)}</td><td class="num">${pbRound(q(m.ends, 95))}</td></tr>`}
+        <tr><th scope="row">Largest drawdown</th><td class="num">${pbRound(q(m.drawdowns, 95))}</td><td class="num">${pbRound(q(m.drawdowns, 50))}</td><td class="num">${pbRound(q(m.drawdowns, 5))}</td></tr>
+        <tr><th scope="row">Longest losing streak</th><td class="num">${streak(m.lossRuns, 95)}</td><td class="num">${streak(m.lossRuns, 50)}</td><td class="num">${streak(m.lossRuns, 5)}</td></tr>
+        <tr><th scope="row">Longest winning streak</th><td class="num">${streak(m.winRuns, 5)}</td><td class="num">${streak(m.winRuns, 50)}</td><td class="num">${streak(m.winRuns, 95)}</td></tr></tbody></table>
+        <div class="pf-hint">Rough and good are 1 in 20 outcomes, each row on its own.${m.ruined ? ` ${pbChance(m.ruined, m.runs)} of runs ran out of money and stopped.` : ''}</div></section>
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Longest losing streak in each run</div><div class="pf-readout" id="pbLossReadout"></div><div class="pf-chart short" id="pbLossChart"></div></section>
+    </div>
+    ${pbSampleLine(f)}
+    <p class="pf-foot">Assumes your future trades look like your past ones, ${pbMc.method === 'replace' ? 'and that each trade is independent of the last' : pbMc.method === 'days' ? 'and that each day is independent of the last' : 'in a different order'}. Markets change, and fees count only if your P&amp;L includes them.</p>`;
+}
+
+function drawMonte(m) {
+  pbPaintChart('pbFanChart', host => pbFan(host, document.getElementById('pbFanReadout'), m));
+  const histogram = (id, readout, sorted, text, mark) => { if (document.getElementById(id)) pbPaintChart(id, host => pbBars(host, document.getElementById(readout), pbHistogram(sorted), { text, idle: `Median ${pbRound(pbQuantile(sorted, 50))}`, axis: v => pbAxisMoney(v, sorted), tone: mark })); };
+  histogram('pbEndsChart', 'pbEndsReadout', m.ends, (b, n) => `${pbRound(b.from)} to ${pbRound(b.to)}: ${propPctText(n * 100)} of runs`, b => ((b.from + b.to) / 2 >= m.start ? 'pos' : 'neg'));
+  histogram('pbDrawChart', 'pbDrawReadout', m.drawdowns, (b, n) => `${pbRound(Math.max(0, b.from))} to ${pbRound(b.to)}: ${propPctText(n * 100)} of runs`, b => (pbMc.limit != null && (b.from + b.to) / 2 >= pbMc.limit ? 'neg' : 'flat'));
+  pbPaintChart('pbLossChart', host => pbBars(host, document.getElementById('pbLossReadout'), pbCounts([...m.lossRuns]), { text: (b, n) => `${b.from === b.to ? `${b.from} loss${b.from === 1 ? '' : 'es'}` : `${b.from} to ${b.to} losses`} in a row: ${propPctText(n * 100)} of runs`, idle: `Median ${Math.round(pbQuantile(m.lossRuns, 50))} in a row`, axis: (v, b) => String(b.from) }));
+}
+
+function pbAxisMoney(v, sorted) { return pbQuantile(sorted, 95) - pbQuantile(sorted, 5) < 3000 ? pbRound(v) : propAxisText(Math.round(v / 100) * 100); }
+
+// The main picture: single runs in the back, the range of all runs, the middle run on top.
+function pbFan(host, readout, m) {
+  const W = host.clientWidth, H = host.clientHeight, L = 58, R = 12, T = 10, B = 24;
+  if (!W || !H) return;
+  const all = [...m.bands.map(b => b[0]), ...m.bands.map(b => b[4]), ...m.paths.flatMap(p => [Math.min(...p), Math.max(...p)]), m.start];
+  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0 || 1) * 0.04, lo = Math.max(lo0 - pad, lo0 >= 0 ? 0 : -Infinity), hi = hi0 + pad;
+  const x = k => L + m.grid[k] / m.steps * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const pts = f => m.grid.map((_, k) => `${x(k).toFixed(1)} ${y(f(k)).toFixed(1)}`);
+  const line = f => `M${pts(f).join('L')}`, band = (a, b) => `M${pts(k => m.bands[k][b]).join('L')}L${pts(k => m.bands[k][a]).reverse().join('L')}Z`;
+  const last = m.grid.length - 1;
+  host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Simulated balance after ${m.steps} trades: median ${pbRound(m.bands[last][2])}, 9 in 10 runs between ${pbRound(m.bands[last][0])} and ${pbRound(m.bands[last][4])}">
+    ${propAxisGrid(lo, hi, propAxisStep(hi - lo), y, L, R, W).replace(/class="zero"/g, 'class="grid"')}
+    <path class="band wide" d="${band(0, 4)}"/>${m.paths.map(p => `<path class="path" d="${line(k => p[k])}"/>`).join('')}<path class="band mid" d="${band(1, 3)}"/>
+    <line class="start" x1="${L}" x2="${W - R}" y1="${y(m.start).toFixed(1)}" y2="${y(m.start).toFixed(1)}"/><path class="balance" d="${line(k => m.bands[k][2])}"/>
+    <text x="${L}" y="${H - 5}">Start</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${propPlural(m.steps, 'trade')}</text>
+    <line class="cursor" y1="${T}" y2="${H - B}" x1="0" x2="0"/><circle class="dot" r="4" cx="0" cy="0"/></svg>`;
+  const cursor = host.querySelector('.cursor'), dot = host.querySelector('.dot');
+  const put = k => { cursor.setAttribute('x1', x(k)); cursor.setAttribute('x2', x(k)); dot.setAttribute('cx', x(k)); dot.setAttribute('cy', y(m.bands[k][2])); readout.textContent = `After ${propPlural(m.grid[k], 'trade')}: median ${pbRound(m.bands[k][2])}, 9 in 10 between ${pbRound(m.bands[k][0])} and ${pbRound(m.bands[k][4])}`; };
+  propHover(host, m.grid.length, x, k => { host.classList.add('on'); put(k); }, () => { host.classList.remove('on'); put(last); });
+  put(last);
+}
+
+// list [{ from, to, n }]
+function pbBars(host, readout, list, { text, idle, axis, tone = () => 'flat' }) {
+  const W = host.clientWidth, H = host.clientHeight, L = 8, R = 8, T = 8, B = 22;
+  if (!W || !H || !list.length) return;
+  const total = list.reduce((s, b) => s + b.n, 0), max = Math.max(...list.map(b => b.n)), slot = (W - L - R) / list.length, bw = Math.min(46, Math.max(1, slot - 2)), x = i => L + slot * (i + 0.5);
+  const y = n => T + (1 - n / max) * (H - T - B), every = Math.max(1, Math.ceil(list.length / Math.max(2, Math.floor((W - L - R) / 92))));
+  host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(idle)}">
+    <line class="zero" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>${list.map((b, i) => `<rect class="${tone(b)}" x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(y(b.n), y(0) - (b.n ? 1.5 : 0)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(b.n ? 1.5 : 0, y(0) - y(b.n)).toFixed(1)}" rx="1.5"/>`).join('')}
+    ${list.map((b, i) => ((i - Math.floor(every / 2)) % every || x(i) < 24 || x(i) > W - 24 ? '' : `<text x="${x(i).toFixed(1)}" y="${H - 5}" text-anchor="middle">${escapeHtml(axis((b.from + b.to) / 2, b))}</text>`)).join('')}</svg>`;
+  const bars = host.querySelectorAll('rect');
+  propHover(host, list.length, x, i => { bars.forEach((b, j) => b.classList.toggle('dim', j !== i)); readout.textContent = text(list[i], list[i].n / total); }, () => { bars.forEach(b => b.classList.remove('dim')); readout.textContent = idle; });
+  readout.textContent = idle;
+}
+
+// ── Prop evaluation · results ─────────────────────────────────
+function renderPropSim(m, prop, f) {
+  const r = prop.rules, failed = m.reasons.drawdown + m.reasons.daily, share = n => (failed ? n / failed * 100 : 0);
+  const intraday = r.drawdownType === 'intraday' && propNum(r.maxLoss) > 0;
+  const tested = [`${propMoney(propNum(r.profitTarget))} target`, propNum(r.maxLoss) > 0 ? `${propMoney(r.maxLoss)} ${(PROP_DD_LABELS[r.drawdownType] || PROP_DD_LABELS.eod).toLowerCase()} drawdown` : '', propNum(r.dailyLoss) > 0 ? `${propMoney(r.dailyLoss)} daily loss limit` : '', propNum(r.minDays) > 0 ? propPlural(r.minDays, 'trading day') + ' minimum' : '', propNum(r.consistencyPct) > 0 ? `${propPctText(Number(r.consistencyPct))} consistency` : ''].filter(Boolean);
+  const untested = [propNum(r.maxContracts) != null || propNum(r.maxMicros) != null ? 'contract limits' : '', r.sessionClose ? 'the flat-by time' : '', r.overnight || r.weekend ? 'holding rules' : ''].filter(Boolean);
+  const mid = m.passed.length ? pbQuantile(m.passed, 50) : null;
+  return `
+    <section class="dashboard-panel pb-focus">
+      <div class="dashboard-panel-title pf-title-row">${escapeHtml(prop.name)}, ${m.runs.toLocaleString('en-US')} simulated attempts<span>Estimate</span></div>
+      <div class="pb-split" role="img" aria-label="Passed ${propPctText(m.pass * 100)}, failed ${propPctText(m.fail * 100)}, undecided ${propPctText(m.open * 100)}">${[['pos', m.pass], ['neg', m.fail], ['flat', m.open]].map(([c, v]) => (v > 0 ? `<i class="${c}" style="width:${(v * 100).toFixed(2)}%"></i>` : '')).join('')}</div>
+      <div class="pb-split-text"><div><b class="green">${pbChance(m.pass, m.runs)}</b><span>Passed</span></div><div><b class="red">${pbChance(m.fail, m.runs)}</b><span>Failed</span></div><div><b>${m.open > 0 ? propPctText(m.open * 100) : '0%'}</b><span>Undecided after ${propPlural(m.maxDays, 'day')}</span></div></div>
+      <div class="pf-chart tall" id="pbPropChart"></div>
+      <div class="pf-legend pb-fan-legend"><span class="won">Passed</span><span class="lost">Failed</span><span class="path">Undecided</span><span class="goal">Profit target</span></div>
+      <div class="pf-hint">${m.paths.length} of the ${m.runs.toLocaleString('en-US')} attempts, day by day. Tested: ${escapeHtml(tested.join(', '))}.</div>
+    </section>
+    <div class="pf-columns pf-fin-pair">
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Trading days to pass</div>${m.passed.length ? '<div class="pf-readout" id="pbDaysReadout"></div><div class="pf-chart short" id="pbDaysChart"></div>' : '<div class="pf-none small">No run passed.</div>'}${mid != null ? `<div class="pf-hint">Half of passing runs needed ${Math.round(mid)} days or fewer. 9 in 10 needed between ${Math.round(pbQuantile(m.passed, 5))} and ${Math.round(pbQuantile(m.passed, 95))}.</div>` : ''}</section>
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Why runs failed</div>${failed ? [['Drawdown floor reached', m.reasons.drawdown], ['Daily loss limit reached', m.reasons.daily]].filter(([, n]) => n).map(([label, n]) => `<div class="pf-meter"><div class="pf-meter-row"><span>${label}</span><b>${n.toLocaleString('en-US')}<small>${propPctText(share(n))}</small></b></div>${propBar(share(n), 'red')}</div>`).join('') : '<div class="pf-none small">No run failed.</div>'}
+        ${m.dailyStops ? `<div class="pf-hint">The daily loss limit stopped trading for the day ${m.dailyStops.toLocaleString('en-US')} times across all runs.</div>` : ''}</section>
+    </div>
+    ${pbSampleLine(f)}
+    <div class="pf-note pb-gap${intraday ? ' warn' : ''}"><div><b>What this can't see.</b> ${intraday ? 'This drawdown follows open profit, which your journal does not record. The real floor can sit higher, so the true pass rate is probably lower. ' : ''}Limits are checked on closed trades only, so a loss that was larger while the trade was open is missed.${untested.length ? ` Not tested: ${escapeHtml(untested.join(', '))}.` : ''} Each day is one of your real trading days, drawn at random. Your firm decides what passes.</div></div>`;
+}
+
+function drawPropSim(m) {
+  pbPaintChart('pbPropChart', host => {
+    const W = host.clientWidth, H = host.clientHeight, L = 58, R = 12, T = 10, B = 24;
+    if (!W || !H) return;
+    const flat = m.paths.flatMap(p => p.path), lo0 = Math.min(m.start, m.firstFloor ?? m.start, ...flat), hi0 = Math.max(m.target, ...flat), pad = (hi0 - lo0) * 0.05, lo = lo0 - pad, hi = hi0 + pad;
+    const end = Math.max(1, ...m.paths.map(p => p.path.length - 1)), x = d => L + d / end * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const cls = { passed: 'won', '': 'path' };
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Balance of ${m.paths.length} simulated attempts by trading day">${propAxisGrid(lo, hi, propAxisStep(hi - lo), y, L, R, W)}
+      <line class="target" x1="${L}" x2="${W - R}" y1="${y(m.target).toFixed(1)}" y2="${y(m.target).toFixed(1)}"/><line class="start" x1="${L}" x2="${W - R}" y1="${y(m.start).toFixed(1)}" y2="${y(m.start).toFixed(1)}"/>
+      ${m.paths.map(({ outcome, path }) => `<path class="run ${cls[outcome] ?? 'lost'}" d="M${path.map((v, d) => `${x(d).toFixed(1)} ${y(v).toFixed(1)}`).join('L')}"/>${outcome ? `<circle class="run-end ${cls[outcome] ?? 'lost'}" r="3" cx="${x(path.length - 1).toFixed(1)}" cy="${y(path[path.length - 1]).toFixed(1)}"/>` : ''}`).join('')}
+      <text x="${L}" y="${H - 5}">Start</text><text x="${W - R}" y="${H - 5}" text-anchor="end">Day ${end}</text></svg>`;
+  });
+  if (m.passed.length) pbPaintChart('pbDaysChart', host => pbBars(host, document.getElementById('pbDaysReadout'), pbCounts(m.passed), { text: (b, n) => `${b.from === b.to ? propPlural(b.from, 'day') : `${b.from} to ${b.to} days`}: ${propPctText(n * 100)} of passing runs`, idle: `Median ${Math.round(pbQuantile(m.passed, 50))} days`, axis: (v, b) => String(b.from) }));
+}
+
+// ── What-If · settings ────────────────────────────────────────
+const PB_EXAMPLES = [
+  ['One trade a day', { maxTrades: { n: 1 } }],
+  ['First hour only', { window: { from: 570, to: 630 } }],
+  ['Stop at my loss limit', { lossStop: { amount: null } }],
+  ['Stop after 2 losses', { streakStop: { n: 2 } }],
+  ['No broken rules', { rules: { source: 'auto' } }],
+  ['A setups only', { grade: { max: 1 } }]
+];
+
+function applyWhatIfExample(i) {
+  const conds = PB_EXAMPLES[i][1];
+  Object.entries(conds).forEach(([k, v]) => { pbWi.saved[k] = { ...v }; });
+  pbWi.conds = Object.fromEntries(Object.keys(conds).map(k => [k, true]));
+  pbWi.rows = 20;
+  renderSimSettings();
+  runWhatIf();
+}
+
+function clearWhatIf() { pbWi.conds = {}; renderSimSettings(); runWhatIf(); }
+
+// key is "condition.setting", or "condition.on" for its switch
+function pbSetCondition(path, value, el) {
+  const [key, field] = path.split('.'), c = pbWi.saved[key];
+  if (field === 'on') {
+    if (value) pbWi.conds[key] = true; else delete pbWi.conds[key];
+    if (key === 'strategy' && !c.value) c.value = pbStrategyOptions()[0]?.[0] || '';
+    if (key === 'asset' && !c.value) c.value = pbAssetOptions()[0]?.[0] || '';
+  } else if (field === 'from' || field === 'to') { const m = /^(\d{2}):(\d{2})/.exec(value); if (!m) return; c[field] = Number(m[1]) * 60 + Number(m[2]); }
+  else if (field === 'n') c.n = Math.max(1, Math.round(Number(value) || 1));
+  else if (field === 'amount') c.amount = Number(value) > 0 ? Number(value) : key === 'risk' ? c.amount : null;
+  else if (field === 'max') c.max = Number(value);
+  else if (field === 'list') c.list = value ? [...new Set([...c.list, el.value])] : c.list.filter(x => x !== el.value);
+  else if (field === 'day') c.days = value ? [...new Set([...c.days, Number(el.value)])] : c.days.filter(d => d !== Number(el.value));
+  else c[field] = value;
+  pbWi.rows = 20;
+  setTimeout(() => { if (field !== 'list' && field !== 'day') renderSimSettings(); runWhatIf(); if (field === 'on') document.querySelector(`[data-sim="${path}"]`)?.focus({ preventScroll: true }); }, 0);
+}
+
+function pbTimeValue(m) { return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+
+function renderWhatIfSettings() {
+  const v = pbWi.saved, on = pbWi.conds, strategies = pbStrategyOptions(), assets = pbAssetOptions();
+  const confluences = [...new Set((on.strategy ? allStrategies.filter(s => s.id === v.strategy.value) : allStrategies).flatMap(s => s.confluences || []).concat(v.confluences.list))];
+  const mistakes = [...new Map(pbTradeRows().flatMap(t => t.mistakes || []).map(m => [String(m).toLowerCase(), String(m)])).values()].sort();
+  const row = (key, label, inputs = '', tip = '') => `<div class="pb-cond${on[key] ? ' on' : ''}"><label class="switch"><input type="checkbox" data-sim="${key}.on" ${on[key] ? 'checked' : ''} aria-label="${escapeHtml(label)}"/><span class="slider"></span></label><div>${pbLabel(label, tip)}${on[key] && inputs ? `<div class="pb-cond-inputs">${inputs}</div>` : ''}</div></div>`;
+  const num = (key, field, value, unit, label) => pbNumber(`${key}.${field}`, label, value, unit, `min="1" step="${unit === '$' ? 'any' : '1'}"`);
+  return `
+    ${pbSourceFields(pbWi)}
+    <div class="pb-group">Try an example</div>
+    <div class="pb-examples">${PB_EXAMPLES.map(([label], i) => `<button type="button" onclick="applyWhatIfExample(${i})">${label}</button>`).join('')}</div>
+    <div class="pb-group">Known before the entry</div>
+    ${row('maxTrades', 'Limit trades per day', num('maxTrades', 'n', v.maxTrades.n, '', 'Trades per day'), 'Keeps the first trades of each day in the order you took them, per account. Never the best ones.')}
+    ${row('window', 'Only trade certain hours', `<input type="time" data-sim="window.from" aria-label="From" value="${pbTimeValue(v.window.from)}"/><input type="time" data-sim="window.to" aria-label="To" value="${pbTimeValue(v.window.to)}"/>`, 'Compared with the entry times you logged, in the time zone you log them in.')}
+    ${row('lossStop', 'Stop after a daily loss', num('lossStop', 'amount', v.lossStop.amount ?? '', '$', 'Daily loss').replace('<input', '<input placeholder="My own rules"'), 'Blank uses the daily loss limit ($) each account had that day in your Rules. The trade that reaches the limit still counts; later ones that day do not.')}
+    ${row('streakStop', 'Stop after losses in a row', num('streakStop', 'n', v.streakStop.n, '', 'Losses in a row'))}
+    ${strategies.length ? row('strategy', 'One strategy only', pbSelect('strategy.value', 'Strategy', strategies, v.strategy.value)) : ''}
+    ${confluences.length ? row('confluences', 'Require confluences', confluences.map(c => `<label class="pf-check"><input type="checkbox" data-sim="confluences.list" value="${escapeHtml(c)}" ${v.confluences.list.includes(c) ? 'checked' : ''}/>${escapeHtml(c)}</label>`).join(''), 'Keeps trades where you ticked all of these.') : ''}
+    ${row('weekdays', 'Only certain weekdays', RULE_WEEKDAY_SHORT.map((d, i) => `<label class="pf-check"><input type="checkbox" data-sim="weekdays.day" value="${i}" ${v.weekdays.days.includes(i) ? 'checked' : ''}/>${d}</label>`).join(''))}
+    ${row('direction', 'One direction only', pbSelect('direction.value', 'Direction', [['long', 'Longs'], ['short', 'Shorts']], v.direction.value))}
+    ${assets.length > 1 ? row('asset', 'One instrument only', pbSelect('asset.value', 'Instrument', assets, v.asset.value)) : ''}
+    <div class="pb-group">Hindsight${propTip('These use something you wrote down after the trade, so you could not have traded this way live. Good for spotting what costs you money, not for judging a strategy.')}</div>
+    ${row('rules', 'Leave out rule breaks', pbSelect('rules.source', 'Rule breaks', [['auto', 'Found by your Rules'], ['marked', 'Marked by you']], v.rules.source))}
+    ${row('grade', 'Only better setups', pbSelect('grade.max', 'Grade', [[-1, 'A+ only'], [1, 'A- or better'], [11, 'B- or better'], [21, 'C- or better']], v.grade.max))}
+    ${row('mistakes', 'Leave out mistakes', pbSelect('mistakes.value', 'Mistake', [['', 'Any mistake'], ...mistakes.map(m => [m, m])], v.mistakes.value))}
+    <div class="pb-group">Sizing</div>
+    ${row('risk', 'Risk the same every time', num('risk', 'amount', v.risk.amount, '$', 'Risk per trade'), 'Uses the R you recorded on each trade. Trades without a Risk Amount or R:R are left out of both sides.')}
+    ${Object.keys(on).length ? '<button type="button" class="btn-secondary pb-rerun" onclick="clearWhatIf()">Clear all changes</button>' : ''}`;
+}
+
+// ── What-If · run ─────────────────────────────────────────────
+function runWhatIf() {
+  const host = document.getElementById('pbResults');
+  if (!host) return;
+  const source = pbSourceRows(pbWi), conds = Object.fromEntries(Object.keys(pbWi.conds).map(k => [k, pbWi.saved[k]]));
+
+  // Which trades broke a rule, judged on each account's whole day.
+  const flagged = new Set(), unchecked = new Set();
+  if (conds.rules?.source === 'auto') {
+    pbGroup(source.rows.map(r => r.t), t => `${t.account_id || ''}|${t.date}`).forEach(day => {
+      const { checks } = getDayRuleViolations(day);
+      checks.filter(c => c.status === 'broken').forEach(c => c.rows.forEach(t => flagged.add(t.id)));
+      if (checks.some(c => c.status === 'unknown')) day.forEach(t => unchecked.add(t.id));
+    });
+  }
+  let limits = 0;
+  const limitFor = (account, date) => { const rule = getRulesForAccount(account, date).filter(r => r.rule_type === 'max_daily_loss_dollars').map(r => Number(r.config.amount)).filter(v => v > 0).sort((a, b) => a - b)[0] ?? null; if (rule) limits++; return rule; };
+  const w = pbWhatIf(source.rows, conds, { flagged, unchecked, limitFor });
+  pbWi.result = w;
+  const changed = Object.keys(conds).length;
+
+  const notes = [];
+  if (w.left.size) {
+    const byNeed = [...pbGroup(source.rows.filter(r => w.left.has(r.id)), r => w.left.get(r.id))].map(([need, rows]) => `${mergeLinkedTrades(rows.map(r => r.t)).length} with no ${need}`);
+    notes.push(`Left out of both sides because they can't be tested: ${byNeed.join(', ')}.`);
+  }
+  if (source.incomplete) notes.push(`${propPlural(source.incomplete, 'trade')} left out: no P&L or date saved.`);
+  if (conds.lossStop && !conds.lossStop.amount && !limits) notes.push('None of these days had a daily loss limit ($) in your Rules, so that change did nothing. Enter an amount to test one.');
+  if (conds.rules?.source === 'auto' && !flagged.size) notes.push('None of these trades broke one of your automatic rules.');
+
+  if (!w.before.length) {
+    host.innerHTML = `<div class="pf-empty pb-quiet"><h2>${source.rows.length ? 'None of these trades can be tested' : 'No trades in this selection'}</h2><p>${escapeHtml(notes.join(' ') || 'Try another account or a wider date range.')}</p></div>`;
+    return;
+  }
+
+  const a = pbStats(w.before), b = pbStats(w.after), diff = propCents(b.net - a.net);
+  const hindsight = Object.keys(conds).some(k => PB_WHATIF[k].group === 'hindsight');
+  const cmp = (label, get, show, better, tip = '') => {
+    const x = get(a), y = get(b), d = x == null || y == null ? null : y - x;
+    return `<tr><th scope="row">${pbLabel(label, tip)}</th><td class="num">${x == null ? '–' : show(x)}</td><td class="num">${changed ? (y == null ? '–' : show(y)) : '–'}</td><td class="num ${changed && d != null && better && Math.abs(d) > 1e-9 ? (d * better > 0 ? 'green' : 'red') : ''}">${!changed || d == null ? '–' : Math.abs(d) < 1e-9 ? 'Same' : `${d > 0 ? '+' : ''}${show(d)}`}</td></tr>`;
+  };
+  const two = v => (Math.round(v * 100) / 100).toFixed(2), r2 = v => `${two(v)}R`;
+
+  host.innerHTML = `<div class="pb-ready">
+    <section class="dashboard-panel pb-focus">
+      <div class="dashboard-panel-title pf-title-row">${changed ? `<span class="pb-headline ${propTone(diff)}">${propSigned(diff)}</span> compared with what you did` : 'What you did'}<span>${changed ? 'Hypothetical' : `${a.n} trades`}</span></div>
+      <div class="pf-readout" id="pbWhatReadout"></div><div class="pf-chart tall" id="pbWhatChart"></div>
+      <div class="pf-legend pb-fan-legend"><span class="actual">Actual</span>${changed ? '<span class="balance">What-if</span>' : ''}</div>
+    </section>
+    ${hindsight ? '<div class="pf-note warn pb-gap"><div><b>Uses hindsight.</b> Part of this relies on things you wrote down after the trade, so it is not a result you could have traded live. It shows what those trades cost you.</div></div>' : ''}
+    ${!changed ? '<div class="pf-empty pb-quiet pb-gap"><h2>Change something to compare</h2><p>Pick an example or switch on a change. You can combine as many as you like.</p></div>' : ''}
+    <div class="pf-columns pb-compare">
+      <section class="dashboard-panel"><div class="dashboard-panel-title">Comparison</div><div class="pf-table-wrap"><table class="pf-table"><thead><tr><th></th><th class="num">Actual</th><th class="num">What-if</th><th class="num">Change</th></tr></thead><tbody>
+        ${cmp('Net P&L', s => s.net, propMoney, 1)}${cmp('Trades', s => s.n, v => String(v), 0)}${cmp('Win rate', s => s.winRate, propPctText, 1)}${cmp('Profit factor', s => s.pf, two, 1, 'Dollars won for every dollar lost.')}${cmp('Average trade', s => s.expectancy, propMoney, 1, 'Expectancy: net P&L divided by the number of trades.')}${cmp('Average R', s => s.avgR, r2, 1)}${cmp('Largest drawdown', s => s.drawdown, propMoney, -1, 'The largest drop from a peak in running P&L, on closed trades.')}</tbody></table></div>
+        ${changed && b.n && b.n < 20 ? `<div class="pf-hint">Only ${propPlural(b.n, 'trade')} left. Too few to read much into.</div>` : ''}${notes.map(n => `<div class="pf-hint">${escapeHtml(n)}</div>`).join('')}</section>
+      ${changed ? `<section class="dashboard-panel"><div class="dashboard-panel-title">What made the difference</div>
+        ${w.parts.map(p => `<div class="pf-row"><span>${escapeHtml(pbPartLabel(p.key, conds))}<small>${p.key === 'risk' ? `${propPlural(p.n, 'trade')} resized` : `${propPlural(p.n, 'trade')} removed`}</small></span><b class="${propTone(p.effect)}">${propSigned(p.effect)}</b></div>`).join('')}
+        <div class="pf-row total"><span>Change in net P&amp;L</span><b class="${propTone(diff)}">${propSigned(diff)}</b></div>
+        ${w.parts.length > 1 ? '<div class="pf-hint">A trade several changes would remove counts under the first one listed.</div>' : ''}</section>` : ''}
+    </div>
+    ${changed ? renderExcludedTrades(w, a.n) : ''}
+    <p class="pf-foot">Assumes every trade you keep would have ended the same way. Skipping one could have changed what you did next.</p></div>`;
+  pbPaintChart('pbWhatChart', chart => drawWhatIf(chart, document.getElementById('pbWhatReadout'), w, !!changed));
+}
+
+function pbPartLabel(key, conds) {
+  const c = conds[key];
+  switch (key) {
+    case 'maxTrades': return `At most ${propPlural(c.n, 'trade')} a day`;
+    case 'window': return `Only ${pbClock(c.from)} to ${pbClock(c.to)}`;
+    case 'lossStop': return c.amount ? `Stop after losing ${propMoney(c.amount)} in a day` : 'Stop at my daily loss limits';
+    case 'streakStop': return `Stop after ${c.n} loss${c.n === 1 ? '' : 'es in a row'}`;
+    case 'strategy': return `Only ${allStrategies.find(s => s.id === c.value)?.name || 'one strategy'}`;
+    case 'confluences': return c.list.length ? `Require ${c.list.join(', ')}` : 'Require confluences (none chosen)';
+    case 'weekdays': return `Only ${formatRuleWeekdays(c.days) || 'no days'}`;
+    case 'direction': return c.value === 'long' ? 'Longs only' : 'Shorts only';
+    case 'asset': return `Only ${c.value}`;
+    case 'rules': return c.source === 'marked' ? 'Without rule breaks you marked' : 'Without trades that broke a rule';
+    case 'grade': return { '-1': 'A+ setups only', 1: 'A- setups or better', 11: 'B- setups or better', 21: 'C- setups or better' }[c.max];
+    case 'mistakes': return c.value ? `Without ${c.value}` : 'Without tagged mistakes';
+    default: return `Risk ${propMoney(c.amount)} on every trade`;
+  }
+}
+
+function renderExcludedTrades(w, total) {
+  const groups = mergeLinkedTrades(w.excluded.map(r => r.t)).map(t => ({ t, parts: getTradeExecutions(t) })).sort((x, y) => y.t.date.localeCompare(x.t.date) || String(y.t.trade_time || '').localeCompare(String(x.t.trade_time || '')));
+  const kept = new Set(w.kept.map(r => r.t.trade_group_id).filter(Boolean));
+  const shown = groups.slice(0, pbWi.rows), part = groups.filter(g => g.t.trade_group_id && kept.has(g.t.trade_group_id)).length;
+  return `<section class="dashboard-panel pf-txns"><div class="dashboard-panel-title pf-title-row">Trades left out<span>${groups.length - part} of ${total}${part ? `, ${part} more in some accounts only` : ''}</span></div>
+    ${groups.length ? `<div class="pb-violations">${shown.map(({ t, parts }) => {
+      const whys = [...new Set(parts.map(x => w.out.get(x.id)?.why).filter(Boolean))], pnl = parts.reduce((s, x) => s + (parseFloat(x.pnl) || 0), 0);
+      const partly = t.trade_group_id && kept.has(t.trade_group_id) ? `Only in ${pbNames(parts.map(x => x.account_id))}. ` : '';
+      return `<div class="pb-violation"><div class="pb-violation-date">${escapeHtml(propDateLabel(t.date))}<small>${escapeHtml([t.trade_time ? formatDisplayTime(t.trade_time) : 'No time', t.asset || t.strategies?.name || ''].filter(Boolean).join(' · '))}</small></div><div><b class="plain">${escapeHtml(partly + whys.join('. '))}</b></div><div class="pb-violation-trades"><b class="${propTone(pnl)}">${propSigned(pnl)}</b><button type="button" class="pf-link" onclick="openEditTradeFromList('${parts[0].id}')">View</button></div></div>`;
+    }).join('')}</div>` : '<div class="pf-none small">Every trade stays in.</div>'}
+    ${groups.length > shown.length ? `<button type="button" class="pf-link" onclick="showMoreExcluded()">Show ${Math.min(20, groups.length - shown.length)} more of ${groups.length}</button>` : ''}</section>`;
+}
+
+function showMoreExcluded() { pbWi.rows += 20; const main = document.querySelector('.main'), top = main?.scrollTop; runWhatIf(); if (main) main.scrollTop = top; }
+
+// Both lines share one axis: every actual trade in order. The what-if line stays flat where a trade was left out.
+function drawWhatIf(host, readout, w, changed) {
+  const W = host.clientWidth, H = host.clientHeight, L = 58, R = 12, T = 10, B = 24;
+  if (!W || !H) return;
+  const keyOf = t => t.trade_group_id || t.id, after = new Map(w.after.map(r => [keyOf(r.t), r.pnl]));
+  let x0 = 0, x1 = 0;
+  const pts = [{ a: 0, b: 0 }, ...w.before.map(r => ({ r, a: x0 += r.pnl, b: x1 += after.get(keyOf(r.t)) ?? 0, out: !after.has(keyOf(r.t)) }))];
+  const values = pts.flatMap(p => (changed ? [p.a, p.b] : [p.a])), lo0 = Math.min(0, ...values), hi0 = Math.max(0, ...values), pad = (hi0 - lo0 || 1) * 0.05, lo = lo0 - (lo0 < 0 ? pad : 0), hi = hi0 + pad;
+  const last = pts.length - 1, x = i => L + i / last * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const line = k => `M${pts.map((p, i) => `${x(i).toFixed(1)} ${y(p[k]).toFixed(1)}`).join('L')}`;
+  host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running P&amp;L: actual ${propSigned(pts[last].a)}${changed ? `, what-if ${propSigned(pts[last].b)}` : ''}">${propAxisGrid(lo, hi, propAxisStep(hi - lo), y, L, R, W)}
+    <path class="actual" d="${line('a')}"/>${changed ? `<path class="balance" d="${line('b')}"/>` : ''}
+    <text x="${L}" y="${H - 5}">${propDateLabel(w.before[0].date)}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${propDateLabel(w.before[last - 1].date)}</text>
+    <line class="cursor" y1="${T}" y2="${H - B}" x1="0" x2="0"/></svg>`;
+  const cursor = host.querySelector('.cursor');
+  const text = p => `${p.r ? `${propDateLabel(p.r.date)}: ` : 'Start: '}actual ${propSigned(p.a)}${changed ? `, what-if ${propSigned(p.b)}${p.out ? ' (trade left out)' : ''}` : ''}`;
+  propHover(host, pts.length, x, i => { host.classList.add('on'); cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); readout.textContent = text(pts[i]); }, () => { host.classList.remove('on'); readout.textContent = text(pts[last]); });
+  readout.textContent = text(pts[last]);
+}
 
     // ─── STRIPE CHECKOUT RETURN / ACTIVATION ─────────────────────
 // Shown after Stripe Embedded Checkout returns to the dashboard.
@@ -31551,6 +32937,7 @@ function xcResetActive() {
 
 // ── navigation + pop-out ─────────────────────────────────────────────
 async function xcOpenManager() {
+  pb.tab = 'strategies';
   await showPage('strategies', findNavItemForPage('strategies'));
   requestAnimationFrame(() => {
     document.getElementById('executionChecklistManager')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -33274,7 +34661,7 @@ window.addEventListener('storage', (event) => {
     watch('traderReviewRequestsList', 'reviewRequestsCount', ':scope > .review-req');
   });
 
-  // ── Settings: saved defaults summary + trading rules summary ──────
+  // ── Settings: saved defaults summary ──────
   function renderSavedTradeDefaults() {
     const host = document.getElementById('settingsSavedDefaults');
     if (!host || typeof getSavedTradeDefaults !== 'function') return;
@@ -33305,19 +34692,6 @@ window.addEventListener('storage', (event) => {
     };
   });
   safe('saved defaults (initial)', renderSavedTradeDefaults);
-
-  safe('trading rules summary', () => {
-    const list = document.getElementById('tradingRulesList');
-    const summary = document.getElementById('tradingRulesSummary');
-    if (!list || !summary) return;
-    const sync = () => {
-      const all = list.querySelectorAll(':scope > .trading-rule-item').length;
-      const on = list.querySelectorAll(':scope > .trading-rule-item:not(.disabled)').length;
-      summary.textContent = all ? `${all} rule${all === 1 ? '' : 's'} · ${on} on` : 'Hold yourself accountable';
-    };
-    new MutationObserver(sync).observe(list, { childList: true });
-    sync();
-  });
 
   // ── keyboard: nav rows are focusable; Enter/Space activates them ─
   document.addEventListener('keydown', e => {
