@@ -1233,8 +1233,13 @@
     }
 
     /* ---- Hero sides: what Tradeprint does before and after the trade. Only where there is room for them. ---- */
-    @media (min-width: 1280px) {
-      .hero-copy { display: grid; grid-template-columns: 236px minmax(0, 1fr) 236px; align-items: center; column-gap: 20px; max-width: none; }
+        @media (min-width: 1400px) {
+      .hero-copy {
+        --hero-w: min(100vw - 2 * clamp(40px, 3.6vw, 96px), 1920px);
+        display: grid; grid-template-columns: clamp(268px, 17vw, 320px) 664px clamp(268px, 17vw, 320px);
+        justify-content: space-between; align-items: center;
+        width: var(--hero-w); max-width: none; margin-inline: calc(50% - var(--hero-w) / 2);
+      }
       .hero-mid { grid-column: 2; grid-row: 1; }
       .hero-aside { display: block; grid-row: 1; text-align: left; }
       .hero-aside.is-right { grid-column: 3; }
@@ -1255,7 +1260,7 @@
     /* Large monitors: a slightly wider page, so the hero and the product grow together */
     @media (min-width: 1760px) {
       .wrap { max-width: 1400px; }
-      .hero-copy { grid-template-columns: 272px minmax(0, 1fr) 272px; column-gap: 28px; }
+            .hero-copy { grid-template-columns: 320px 736px 320px; }
       .hero-title { font-size: 78px; }
       .hero-stage { --rail: 372px; }
       .ha-title { font-size: 18.5px; }
