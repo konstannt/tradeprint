@@ -6978,7 +6978,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
               <div class="dashboard-panel-title">Equity curve</div>
               <div class="dash-equity-readout" id="dashEquityReadout">Running total of your logged P&amp;L</div>
             </div>
-            <div class="dash-equity-stats" id="dashEquityStats"></div>
           </div>
           <div class="dash-equity-chart" id="dashEquityChart" role="img" aria-label="Equity curve: running total of logged P&amp;L, trade by trade"></div>
         </div>
@@ -7308,7 +7307,7 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .tpa-net { padding: 20px 24px; }
 .tpa-label { font-size: var(--fs-sm); font-weight: 500; color: var(--text2); }
 .tpa-net-value { margin-top: 2px; font-family: var(--font-num); font-size: 38px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
-.tpa-figs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tpa-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tpa-fig { padding: 20px 16px 16px 18px; box-shadow: -1px 0 0 var(--line-soft); min-width: 0; }
 .tpa-fig dt { font-size: var(--fs-sm); font-weight: 500; color: var(--text2); white-space: nowrap; }
 .tpa-fig dd { margin-top: 5px; font-family: var(--font-num); font-size: 23px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; }
@@ -7587,9 +7586,8 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   .tpa-row-2, .tpa-row-profile, .tpa-row-mistakes { grid-template-columns: minmax(0, 1fr); }
   .tpa-duel { grid-template-columns: 1fr; }
   .tpa-identity { grid-template-columns: 1fr; }
-  .tpa-figs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tpa-fig { grid-column: span 2; padding: 12px 8px 12px 16px; box-shadow: -1px 0 0 var(--line-soft), 0 -1px 0 var(--line-soft); }
-  .tpa-fig:nth-child(n+4) { grid-column: span 3; }
+    .tpa-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tpa-fig { padding: 12px 8px 12px 16px; box-shadow: -1px 0 0 var(--line-soft), 0 -1px 0 var(--line-soft); }
 }
 
 @media (max-width: 768px) {
@@ -8627,10 +8625,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       fig('Win rate', percent(m.winRate), '', p && deltaHtml(m.winRate, p.winRate, percent), `${m.wins} of ${m.n} trades`) +
       fig('Profit factor', ratio(m.pf), '', p && deltaHtml(m.pf, p.pf, ratio), m.down ? 'Gross profit to gross loss' : 'No losing trades yet') +
       fig('Expectancy', money(m.exp), toneOf(m.exp), p && deltaHtml(m.exp, p.exp, money), 'Average per trade') +
-      fig('Average R', rText(m.avgR), toneOf(m.avgR), p && deltaHtml(m.avgR, p.avgR, rText), m.rN ? `From ${count(m.rN, 'trade')} with risk logged` : 'Log risk or R:R to see this') +
-      fig('Max drawdown', dd.deepest < -0.004 ? money(dd.deepest) : '$0.00', dd.deepest < -0.004 ? 'tpa-neg' : '',
-        prev && deltaHtml(dd.deepest, prev.dd.deepest, v => isZero(v) ? '$0.00' : money(v)).replace(/Up from|Down from/, 'Was'),
-        dd.now < -0.004 ? `${moneyPlain(dd.now)} below peak now` : 'At peak now');
+      fig('Average R', rText(m.avgR), toneOf(m.avgR), p && deltaHtml(m.avgR, p.avgR, rText), m.rN ? `From ${count(m.rN, 'trade')} with risk logged` : 'Log risk or R:R to see this');
   }
 
   // ── overview: the tape (equity, P&L bars and drawdown, one crosshair)
@@ -8686,7 +8681,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     $('tpaBucketSeg').innerHTML = segHtml('bucket', [['day', 'Day'], ['week', 'Week'], ['month', 'Month']], size);
 
     const host = $('tpaTape');
-    host.setAttribute('aria-label', `Cumulative P&L ends at ${money(view.dd.equity)}, with a maximum drawdown of ${money(view.dd.deepest)}. Use the left and right arrow keys to read each ${size}, and Enter to open its trades.`);
+    host.setAttribute('aria-label', `Cumulative P&L ends at ${money(view.dd.equity)}. Use the left and right arrow keys to read each ${size}, and Enter to open its trades.`);
 
     if (!tape.buckets.length) {
       charts.delete(host);
@@ -8707,11 +8702,10 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const padR = small ? 4 : 8;
     const pw = w - padL - padR;
     const title = 28;
-    const heights = small ? [160, 64, 44] : [216, 88, 60];
+        const heights = small ? [160, 64] : [216, 88];
     const tops = [title];
     tops[1] = tops[0] + heights[0] + title + 12;
-    tops[2] = tops[1] + heights[1] + title + 12;
-    const bottom = tops[2] + heights[2];
+    const bottom = tops[1] + heights[1];
     const total = bottom + 24;
     const step = pw / n;
     const x = i => padL + step * (i + 0.5);
@@ -8724,9 +8718,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const barSpan = barHi - barLo || 1;
     const yBar = v => tops[1] + ((barHi - v) / barSpan) * heights[1];
 
-    const ddLo = Math.min(...buckets.map(b => b.dip));
-    const yDd = v => tops[2] + (ddLo ? (v / ddLo) * heights[2] : 0);
-
     const line = (y, cls) => `<line x1="${padL}" x2="${w - padR}" y1="${Math.round(y) + 0.5}" y2="${Math.round(y) + 0.5}"${cls ? ` class="${cls}"` : ''}/>`;
     const axis = (y, text) => `<text x="${padL - 8}" y="${y.toFixed(1)}" text-anchor="end" class="eq-axis">${text}</text>`;
 
@@ -8738,7 +8729,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     });
     if (barHi > 0) labels += axis(tops[1] + 9, axisMoney(barHi));
     if (barLo < 0) labels += axis(tops[1] + heights[1], axisMoney(barLo));
-    if (ddLo < 0) labels += axis(bottom, axisMoney(ddLo));
 
     let path = `M${padL} ${yEq(0).toFixed(1)}`;
     buckets.forEach((b, i) => { path += `L${x(i).toFixed(1)} ${yEq(b.equity).toFixed(1)}`; });
@@ -8757,9 +8747,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       const d = b.pnl > 0 ? -1 : 1;
       bars += `<path class="${b.pnl > 0 ? 'tpa-bar-pos' : 'tpa-bar-neg'}" d="M${left.toFixed(1)} ${y0.toFixed(1)}v${(d * (h - r)).toFixed(1)}q0 ${(d * r).toFixed(1)} ${r.toFixed(1)} ${(d * r).toFixed(1)}h${(barW - 2 * r).toFixed(1)}q${r.toFixed(1)} 0 ${r.toFixed(1)} ${(-d * r).toFixed(1)}v${(-d * (h - r)).toFixed(1)}z"/>`;
     });
-
-    let dip = `M${padL} ${yDd(0).toFixed(1)}`;
-    buckets.forEach((b, i) => { dip += `L${x(i).toFixed(1)} ${yDd(b.dip).toFixed(1)}`; });
 
     const longSpan = buckets[0].key.slice(0, 4) !== buckets[n - 1].key.slice(0, 4);
     const ticks = spread(n, Math.max(2, Math.floor(pw / (longSpan || size === 'month' ? 92 : 78)))).map(i => {
@@ -8792,8 +8779,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <circle class="eq-dot" r="4.5" cx="0" cy="0"/>
       </svg>
       <div class="tpa-pane-label" style="top:0"><span>Cumulative P&amp;L</span><b data-pane="eq"></b></div>
-      <div class="tpa-pane-label" style="top:${tops[1] - title}px"><span>${BUCKET_NAMES[size]} P&amp;L</span><b data-pane="bar"></b></div>
-      <div class="tpa-pane-label" style="top:${tops[2] - title}px"><span>Drawdown from peak</span><b data-pane="dd"></b></div>`;
+            <div class="tpa-pane-label" style="top:${tops[1] - title}px"><span>${BUCKET_NAMES[size]} P&amp;L</span><b data-pane="bar"></b></div>`;
 
     tape.geometry = { padL, pw, step, x, yEq, n };
     showBucket(-1);
