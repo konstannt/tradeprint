@@ -4,14 +4,14 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
   <title>Tradeprint | Trading Journal &amp; Analytics for Traders</title>
-  <meta name="description" content="Tradeprint is a trading journal for futures, stock and options traders, with strategy analytics, a P&amp;L calendar, prop firm tracking, economic news and mentor reviews."/>
+  <meta name="description" content="Tradeprint is a trading journal for futures, stock and options traders, with trading rules, a simulator, market hours and news, performance analytics and prop firm tracking."/>
   <link rel="canonical" href="https://tradeprint.ai/"/>
   <meta name="robots" content="index, follow, max-image-preview:large"/>
 
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="Tradeprint"/>
   <meta property="og:title" content="Tradeprint | Discover your trading fingerprint"/>
-  <meta property="og:description" content="More than a trading journal. Strategy analytics, P&amp;L calendar, prop firm tracking, economic news and mentor reviews in one place."/>
+  <meta property="og:description" content="More than a trading journal. Plan your sessions, follow your rules, track every trade and see what drives your results, all in one place."/>
   <meta property="og:url" content="https://tradeprint.ai/"/>
   <meta property="og:image" content="https://tradeprint.ai/assets/tradeprint-logo.png"/>
   <meta property="og:image:width" content="1254"/>
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Tradeprint logo"/>
   <meta name="twitter:card" content="summary"/>
   <meta name="twitter:title" content="Tradeprint | Discover your trading fingerprint"/>
-  <meta name="twitter:description" content="More than a trading journal. Strategy analytics, P&amp;L calendar, prop firm tracking, economic news and mentor reviews in one place."/>
+  <meta name="twitter:description" content="More than a trading journal. Plan your sessions, follow your rules, track every trade and see what drives your results, all in one place."/>
   <meta name="twitter:image" content="https://tradeprint.ai/assets/tradeprint-logo.png"/>
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
@@ -72,7 +72,7 @@
         "operatingSystem": "Web",
         "url": "https://tradeprint.ai/",
         "image": "https://tradeprint.ai/assets/tradeprint-logo.png",
-        "description": "Tradeprint is an online trading journal and analytics platform for futures, stock and options traders. Log every trade, then see the strategies, setups, times and habits behind your results.",
+        "description": "Tradeprint is an online trading journal and analytics platform for futures, stock and options traders. Plan sessions around market hours and news, set and follow trading rules, log every trade, and see the setups, times and habits behind your results.",
         "publisher": { "@id": "https://tradeprint.ai/#organization" },
         "offers": [
           { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD" },
@@ -80,12 +80,15 @@
         ],
         "featureList": [
           "Trade journal with strategies, confluences, setup grades and mistake tags",
+          "Trading rules for each account, checked automatically, with adherence tracking",
+          "Strategy playbooks and execution checklists",
+          "Monte Carlo and what-if simulator based on your own logged trades",
           "Dashboard, equity curve and P&L calendar",
-          "High-impact U.S. economic news on the calendar",
-          "Automatic trading rule checks",
-          "Strategy playbooks and daily notes",
-          "Strategy ranking, clarity score and confluence intelligence",
-          "Prop Firm Command Center for evaluations, drawdown and payouts",
+          "U.S. economic news with impact levels, actual and previous figures",
+          "Market holidays, early closes and reopening times for U.S. stocks, options and CME futures",
+          "Performance breakdowns by strategy, session, weekday, hour, hold time and confluence",
+          "Personal insights: strengths, weaknesses and what to review next",
+          "Prop Firm Command Center for drawdown, targets, consistency, payouts and costs",
           "Mentorship with permissions, feedback and review requests",
           "Prints social feed with follows and opt-in leaderboards",
           "Futures P&L, points and position size calculators",
@@ -125,6 +128,7 @@
       --green: #22c55e;
       --red: #ef4444;
       --warn: #f59e0b;
+      --mh: #38a0f8;                /* market hours and holidays */
       --pos-soft: rgba(34, 197, 94, 0.12);
       --pos-line: rgba(34, 197, 94, 0.36);
       --neg-soft: rgba(239, 68, 68, 0.12);
@@ -360,33 +364,9 @@
     .t-kicker { font-size: 12.5px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; white-space: nowrap; }
     .t-tpmain h4 { font-size: 23px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.22; margin-bottom: 10px; }
     .t-tpmain p { color: var(--text2); font-size: 13.5px; line-height: 1.6; }
-    .t-score { display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: "ring label" "ring sub"; column-gap: 16px; align-content: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; min-width: 0; }
     .t-ring { grid-area: ring; position: relative; width: 76px; height: 76px; align-self: center; }
     .t-ring svg { display: block; width: 100%; height: 100%; }
     .t-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-num); font-size: 21px; font-weight: 600; line-height: 1; }
-    .t-score-label { grid-area: label; align-self: end; font-size: 13.5px; font-weight: 600; }
-    .t-score-sub { grid-area: sub; align-self: start; color: var(--text2); font-size: 12.5px; line-height: 1.5; margin-top: 4px; }
-    .t-rank-list { display: grid; gap: 8px; }
-    .t-rank { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--inset); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; }
-    .t-rank-num { width: 28px; height: 28px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; font-size: 12.5px; }
-    .t-rank:first-child .t-rank-num { background: var(--accent); color: #fff; }
-    .t-rank-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .t-rank-meta { font-size: 12.5px; color: var(--text2); margin-top: 3px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .t-rank-value { text-align: right; font-family: var(--font-num); font-size: 17px; font-weight: 600; white-space: nowrap; }
-    .t-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-    .t-split::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 50%; width: 1px; background: var(--line-soft); }
-    .t-split-label { font-size: 11.5px; font-weight: 600; color: var(--text3); margin-bottom: 6px; }
-    .t-simple-main { font-family: var(--font-num); font-size: 25px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; }
-    .t-simple-meta { font-size: 12.5px; color: var(--text2); margin-top: 3px; line-height: 1.45; }
-    .t-tpmeter { height: 8px; background: var(--inset); border: 1px solid var(--line-soft); border-radius: 999px; overflow: hidden; margin-top: 12px; }
-    .t-tpmeter > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-    .t-edge { background: var(--inset); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; min-width: 0; }
-    .t-edge-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-    .t-edge-row { border-top: 1px solid var(--line-soft); padding-top: 9px; margin-top: 9px; }
-    .t-edge-label { font-size: 11.5px; font-weight: 600; color: var(--text3); margin-bottom: 3px; }
-    .t-edge-main { font-size: 13.5px; font-weight: 500; line-height: 1.45; }
-    .t-edge-meta { font-size: 12.5px; color: var(--text2); margin-top: 3px; line-height: 1.45; }
-
     /* Calendar (.cal-header, .cal-grid, .cal-cell, .cal-week-cell) */
     .t-calhead { display: flex; align-items: center; justify-content: space-between; gap: 16px 20px; padding: 10px 12px 10px 10px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
     .t-calnav { display: flex; align-items: center; gap: 6px; }
@@ -493,45 +473,6 @@
     .t-enote { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--text3); }
 
     /* Prop Firm Command Center (.prop-*) */
-    .t-prop-main { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px 22px 27px; overflow: hidden; min-width: 0; }
-    .t-prop-main::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
-    .t-prop-firm { font-size: 12.5px; font-weight: 600; color: var(--accent-text); white-space: nowrap; }
-    .t-prop-title { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin: 4px 0 10px; white-space: nowrap; }
-    .t-prop-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 18px; }
-    .t-prop-nick { font-size: 12.5px; color: var(--text2); padding: 0 4px; white-space: nowrap; }
-    .t-ppill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid var(--line); background: var(--inset); color: var(--text2); white-space: nowrap; }
-    .t-ppill.stage { color: var(--text); background: var(--raised); border-color: var(--line-strong); }
-    .t-ppill.green { color: var(--green); border-color: var(--pos-line); background: var(--pos-soft); }
-    .t-ppill.yellow { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
-    .t-phstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line-soft); border-radius: 8px; background: var(--inset); overflow: hidden; }
-    .t-phstats > div { padding: 12px 14px; min-width: 0; box-shadow: 1px 0 0 var(--line-soft), 0 1px 0 var(--line-soft); }
-    .t-phstats span { display: block; font-size: 11.5px; font-weight: 500; color: var(--text2); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .t-phstats b { display: block; font-family: var(--font-num); font-size: 21px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-    .t-goal { margin-top: 18px; }
-    .t-goal-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--text2); font-weight: 500; margin-bottom: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .t-goal-sub { font-size: 13.5px; font-weight: 600; margin-top: 8px; }
-    .t-progress { height: 8px; background: var(--raised); border-radius: 999px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-soft); }
-    .t-progress > i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
-    .t-journey { display: flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px 14px; overflow: hidden; }
-    .t-jstep { flex: 1; position: relative; text-align: center; padding: 0 6px; min-width: 0; }
-    .t-jstep::before { content: ''; position: absolute; top: 6px; left: 50%; right: -50%; height: 2px; background: var(--line); }
-    .t-jstep.done::before { background: var(--green); }
-    .t-jstep:last-child::before { display: none; }
-    .t-jdot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); margin: 0 auto 8px; position: relative; z-index: 1; }
-    .t-jstep.done .t-jdot { background: var(--green); border-color: var(--green); }
-    .t-jstep.active .t-jdot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
-    .t-jlabel { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
-    .t-jstep.todo .t-jlabel { color: var(--text2); font-weight: 500; }
-    .t-jsub { font-size: 11.5px; color: var(--text3); margin-top: 2px; white-space: nowrap; min-height: 17px; }
-    .t-ptable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .t-ptable th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text2); padding: 9px 12px; background: var(--inset); border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
-    .t-ptable th:first-child, .t-ptable td:first-child { padding-left: 20px; }
-    .t-ptable th:last-child, .t-ptable td:last-child { padding-right: 20px; }
-    .t-ptable td { padding: 11px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; line-height: 1.35; }
-    .t-ptable tr:last-child td { border-bottom: none; }
-    .t-ptable .pnl { font-family: var(--font-num); font-weight: 600; font-size: 15px; white-space: nowrap; }
-    .t-ptable .sm-only { display: none; }
-
     /* Mentorship (.mentorship-*, .mentor-*, .feedback-*) */
     .t-msec { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; min-width: 0; }
     .t-msec-title { display: flex; align-items: center; gap: 12px; margin: -18px -20px 16px; padding: 13px 20px; border-bottom: 1px solid var(--line-soft); }
@@ -630,6 +571,122 @@
     .t-cbrow.long b { color: var(--green); }
     .t-chint { grid-column: 1 / -1; font-size: 11.5px; color: var(--text3); line-height: 1.5; padding-top: 8px; }
 
+    /* Tabs, chips and tables shared by the Tradeprint, Playbook and Prop Firm previews (.tpa-*, .pf-*) */
+    .t-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow: hidden; }
+    .t-tabs span { position: relative; padding: 8px 14px 11px; font-size: 13.5px; font-weight: 500; color: var(--text2); white-space: nowrap; }
+    .t-tabs span.on { color: var(--text); font-weight: 600; }
+    .t-tabs span.on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; background: var(--accent); }
+    .t-scope { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 2px 12px; font-size: 12.5px; color: var(--text2); }
+    .t-scope b { color: var(--text); font-weight: 600; }
+    .t-dims { display: flex; gap: 2px; margin: -4px 0 10px -4px; overflow: hidden; }
+    .t-dims span { flex: none; padding: 5px 11px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text2); }
+    .t-dims span.on { color: var(--accent-text); background: var(--accent-soft); font-weight: 600; }
+    .t-table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+    .t-table th { padding: 0 8px 8px; text-align: right; font-size: 12.5px; font-weight: 500; color: var(--text2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .t-table td { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+    .t-table tr:last-child td { border-bottom: none; padding-bottom: 0; }
+    .t-table th:first-child, .t-table td:first-child { padding-left: 0; text-align: left; }
+    .t-table td:first-child { font-weight: 600; }
+    .t-table th:last-child, .t-table td:last-child { padding-right: 0; }
+    .t-table .bar { display: inline-block; height: 6px; margin-right: 8px; border-radius: 2px; background: var(--green); vertical-align: 1px; }
+    .t-tag { display: inline-block; padding: 1px 8px; border-radius: 5px; background: var(--raised); color: var(--text2); font-size: 11.5px; font-weight: 600; line-height: 19px; white-space: nowrap; }
+    .t-tag.up { background: var(--pos-soft); color: var(--green); }
+    .t-tag.down { background: var(--neg-soft); color: var(--red); }
+    .t-map { display: grid; grid-template-columns: 30px repeat(5, minmax(0, 1fr)); gap: 3px; font-size: 11.5px; color: var(--text2); text-align: center; }
+    .t-map > span { align-self: center; white-space: nowrap; }
+    .t-map > span:nth-child(6n + 1) { text-align: left; }
+    .t-map i { display: grid; place-items: center; height: 30px; border-radius: 4px; background: var(--inset); color: var(--text); font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .t-insight { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1fr); gap: 20px; }
+    .t-insight h5 { font-size: 14px; font-weight: 600; line-height: 1.35; margin: 8px 0 4px; }
+    .t-insight p { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+    .t-insight p.next { color: var(--text); }
+    .t-insight small { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+    .t-vs { display: grid; align-content: start; gap: 6px; }
+    .t-vs div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line-soft); font-size: 12.5px; color: var(--text2); white-space: nowrap; }
+    .t-vs b { font-family: var(--font-num); font-size: 17px; font-weight: 600; }
+    .t-chip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--inset); color: var(--text); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+    .t-chip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .t-chip.warn { border-color: var(--warn-line); background: var(--warn-soft); }
+    .t-chip.warn::before { background: var(--warn); }
+    .t-chip.plain { padding: 0 10px; font-weight: 500; color: var(--text2); }
+    .t-chip.plain::before { display: none; }
+    .t-chip.own { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-soft); }
+
+    /* Insights in the hero rail (.tpa-brief) */
+    .t-brief { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 15px 20px 14px; min-width: 0; }
+    .t-brief-item { padding-top: 11px; margin-top: 11px; border-top: 1px solid var(--line-soft); }
+    .t-brief-item h5 { font-size: 13.5px; font-weight: 600; line-height: 1.35; margin: 6px 0 2px; }
+    .t-brief-item p { font-size: 12.5px; color: var(--text2); line-height: 1.5; }
+    .t-brief-item small { margin-left: 6px; font-size: 12px; color: var(--text2); }
+    .t-clarity { display: none; }
+
+    /* Trading rules (Playbook, Rules) */
+    .t-rule { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line-soft); }
+    .t-rule:first-child { border-top: none; }
+    .t-rule > div { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+    .t-rule small { display: block; font-size: 12px; font-weight: 400; color: var(--text2); }
+    .t-rules { border: 1px solid var(--line-soft); border-radius: 8px; background: var(--inset); }
+    .t-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .t-tiles > div { min-width: 0; padding: 12px 14px; border-left: 1px solid var(--line-soft); }
+    .t-tiles > div:first-child { border-left: 0; }
+    .t-tiles span { display: block; font-size: 12px; color: var(--text2); line-height: 1.4; }
+    .t-tiles b { display: block; margin: 2px 0 1px; font-family: var(--font-num); font-size: 21px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap; }
+    .t-tiles small { display: block; font-size: 11.5px; color: var(--text2); line-height: 1.4; }
+    .t-stack { display: grid; gap: 10px; }
+
+    /* Simulator */
+    .t-seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-soft); border-radius: 8px; background: var(--inset); }
+    .t-seg span { padding: 4px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+    .t-seg span.on { background: var(--raised); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
+    .t-simhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; color: var(--text2); }
+    .mc-b1 { fill: rgba(99, 102, 241, 0.13); }
+    .mc-b2 { fill: rgba(99, 102, 241, 0.2); }
+    .mc-run { fill: none; stroke: #979db1; stroke-opacity: 0.26; stroke-width: 1; stroke-linejoin: round; }
+    .t-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12px; color: var(--text2); }
+    .t-legend span::before { content: ''; display: inline-block; width: 12px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--k, var(--accent)); }
+
+    /* Prop Firm Command Center: account cards and money (.pf-card, .pf-cor, .pf-bar) */
+    .t-pcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .t-pcard { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .t-pcard-top, .t-pcard-money, .t-cor-ends, .t-meter > div:first-child { display: flex; justify-content: space-between; gap: 12px; }
+    .t-pcard-top b { display: block; font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; }
+    .t-pcard-top span:not(.t-chip), .t-pcard-money span, .t-cor-ends span { display: block; font-size: 12.5px; color: var(--text2); }
+    .t-pcard-money b { font-family: var(--font-num); font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+    .t-pcard-money > div:last-child, .t-cor-ends > div:last-child { text-align: right; }
+    .t-cor { position: relative; height: 10px; margin: 2px 1px 9px; border-radius: 3px; background: var(--line); }
+    .t-cor i { position: absolute; top: 0; bottom: 0; }
+    .t-cor .danger { left: 0; background: repeating-linear-gradient(-55deg, rgba(239, 68, 68, 0.42) 0 2px, transparent 2px 5px); }
+    .t-cor .fill { background: var(--green); }
+    .t-cor .fill.down { background: var(--red); }
+    .t-cor .end { top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 1px; background: var(--red); }
+    .t-cor .goal { background: var(--accent); }
+    .t-cor .now { top: 50%; bottom: auto; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 4px solid var(--surface); background: var(--text); box-shadow: 0 0 0 1.5px var(--text); }
+    .t-cor-ends b { display: block; font-size: 13px; font-weight: 600; }
+    .t-cor-ends b.w, .t-pcard .w { color: var(--warn); }
+    .t-meters { display: grid; gap: 11px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+    .t-meter { font-size: 12.5px; color: var(--text2); }
+    .t-meter b { color: var(--text); font-weight: 600; }
+    .t-bar { position: relative; height: 5px; margin-top: 7px; border-radius: 3px; background: var(--line); }
+    .t-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+    .t-bar i.gr { background: var(--green); }
+    .t-bar em { position: absolute; top: -3px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: var(--text); }
+    .t-fin { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 14px; }
+    .t-fin .t-tiles { align-items: center; }
+    .t-be { padding: 14px 18px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 12.5px; color: var(--text2); }
+    .t-be b { color: var(--text); font-weight: 600; }
+    .t-be > b { display: block; margin: 1px 0 10px; font-family: var(--font-num); font-size: 21px; line-height: 1.2; }
+    .t-be .t-bar { height: 9px; margin: 0 0 9px; }
+
+    /* Market hours and holidays (.mh-*) */
+    .t-mh .t-ecard-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico name"; column-gap: 10px; }
+    .t-mh .t-ico { grid-area: ico; width: 15px; height: 15px; stroke: var(--mh); stroke-width: 2.1; }
+    .t-mh .t-ecard-name { white-space: normal; }
+    .t-mh .t-ecard-name span { font-weight: 400; color: var(--text2); }
+    .t-mhrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 9px 16px; border-top: 1px solid var(--line-soft); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+    .t-mhrow small { display: block; font-size: 12px; font-weight: 400; color: var(--text2); }
+    .t-cnews.mh { width: 20px; padding: 0; justify-content: center; }
+    .t-cnews.mh .t-ico { stroke: var(--mh); }
+
     /* Marketing label on a card's top edge (not part of the app UI) */
     .chip-label {
       position: absolute; top: -14px; left: 18px; z-index: 6;
@@ -657,6 +714,7 @@
     .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
     .hero-note { margin-top: 12px; font-size: 13.5px; color: var(--text2); line-height: 1.5; }
     .hero-note a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+    .hero-note a b { font-size: 16px; font-weight: 600; color: var(--accent-text); }
     .hero-note a:hover { text-decoration-color: var(--text); }
 
     .hero-stage { position: relative; margin-top: clamp(36px, 5vw, 60px); }
@@ -665,7 +723,7 @@
     .hero-stage-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
     .hw, .hs-item { position: relative; min-width: 0; }
     .hero-stack { position: relative; z-index: 3; display: grid; gap: 10px; align-content: start; min-width: 0; }
-    .hero-stack .t-tpmain, .hero-stack .t-score { box-shadow: var(--sh-modal); border-color: var(--line-strong); }
+    .hero-stack .t-tpmain, .hero-stack .t-brief { box-shadow: var(--sh-modal); border-color: var(--line-strong); }
     .hero-stage-note { position: relative; z-index: 4; }
 
     @media (min-width: 720px) and (max-width: 1023px) {
@@ -677,7 +735,7 @@
       .hero-side .hero-ctas { grid-column: 2; grid-row: 1; margin-top: 0; justify-content: flex-end; }
       .hero-side .hero-note { grid-column: 1 / -1; margin-top: 14px; }
       .hero-stack { width: min(430px, 60%); margin: -150px 24px 0 auto; }
-      .hero-stack .t-score { display: none; }
+      .hero-stack .hs-brief { display: none; }
     }
     @media (min-width: 720px) and (max-width: 899px) {
       .hero-side { display: block; }
@@ -711,7 +769,7 @@
       .hero-stack .t-tpmain { padding: 18px 18px 18px 22px; }
       .hero-stack .t-tpmain h4 { font-size: 20px; }
       .hero-stack .t-tpmain p { font-size: 13px; }
-      .hero-stack .t-score { display: none; }
+      .hero-stack .hs-brief { display: none; }
       .hero-stage-note { text-align: left; }
     }
 
@@ -742,7 +800,8 @@
     .ov-price { font-family: var(--font-num); font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
     .ov-price small { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; color: var(--text2); }
     .ov-promo { font-size: 12px; line-height: 1.4; color: var(--text2); }
-    .ov-promo b { color: var(--text); font-weight: 600; }
+    .ov-promo b { display: block; font-family: var(--font-num); font-size: 22px; font-weight: 600; line-height: 1.15; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+    .ov-promo b small { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; }
     .ov-tile {
       display: flex; flex-direction: column; gap: 6px; padding: 16px 14px 16px; background: var(--surface); min-width: 0;
       transition: background-color 160ms var(--ease);
@@ -770,6 +829,9 @@
     .plan-price { display: flex; align-items: baseline; gap: 8px; margin-top: 18px; }
     .plan-price b { font-family: var(--font-num); font-size: clamp(52px, 4vw + 20px, 68px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
     .plan-price span { font-size: 16px; color: var(--text2); }
+    .plan-deal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 14px; padding: 14px 18px; border: 1px solid var(--accent-line); border-radius: 14px; background: var(--accent-softer); color: var(--text2); font-size: 14px; }
+    .plan-deal b { font-family: var(--font-num); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.025em; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+    .plan-deal strong { flex-basis: 100%; margin-top: 4px; font-size: 14px; font-weight: 500; color: var(--text); }
     .plan-copy { margin-top: 10px; font-size: 15px; color: var(--text2); }
     .plan-list { margin-top: 24px; display: grid; gap: 11px; }
     .plan-list li { position: relative; padding-left: 28px; font-size: 15px; line-height: 1.5; }
@@ -849,9 +911,8 @@
     .feat-fine { margin-top: 16px; font-size: 13.5px; color: var(--text2); line-height: 1.6; }
 
     .an-window { padding: 16px; }
-    .an-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 14px; }
+    .an-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
     .an-grid .wide { grid-column: 1 / -1; }
-    .an-stack { display: grid; gap: 14px; align-content: start; }
 
     .jr-grid { display: grid; grid-template-columns: minmax(0, 1fr) 540px; column-gap: 28px; align-items: start; }
     .jr-left { display: grid; gap: 36px; min-width: 0; }
@@ -868,12 +929,8 @@
     .jr-day .t-mstat-val { font-size: 22px; }
     .jr-day .t-feed-detail, .jr-day .t-feed-strat { white-space: normal; overflow: visible; }
 
-    .pr-journey { grid-column: 1 / -1; }
-    .pr-stage { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 14px; padding: 14px; background: var(--canvas); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sh-modal); }
-    .pr-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
-    .pr-portfolio { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .pr-portfolio .t-stat { padding: 13px 16px 14px; }
-    .pr-portfolio .t-stat-value { font-size: 23px; }
+    .pr-stage { display: grid; gap: 14px; padding: 14px; background: var(--canvas); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sh-modal); }
+    .pr-tape { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
     .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .card { background: var(--canvas); border: 1px solid var(--line); border-radius: 18px; padding: clamp(24px, 2.6vw, 34px); display: flex; flex-direction: column; min-width: 0; }
@@ -926,7 +983,8 @@
       .jr-grid { grid-template-columns: minmax(0, 1fr); }
       .jr-left { gap: 32px; }
       .jr-right { width: min(540px, 92%); margin: -40px 24px 0 auto; }
-      .pr-stage { grid-template-columns: minmax(0, 1fr); }
+      .t-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .t-pcards .t-pcard:last-child { grid-column: 1 / -1; }
       .card-prints { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
       .card-prints > .prints-copy { grid-column: 1 / -1; }
       .tools-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -986,9 +1044,12 @@
       .an-window { padding: 10px; }
       .an-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .hide-sm { display: none !important; }
-      .t-rank { padding: 10px 12px; gap: 10px; grid-template-columns: 30px minmax(0, 1fr) auto; }
-      .t-rank-title, .t-rank-meta { white-space: normal; }
-      .t-rank-value { font-size: 15px; }
+      .t-tabs span { padding: 8px 10px 10px; font-size: 13px; }
+      .t-tabs span.on::after { left: 10px; right: 10px; }
+      .t-insight { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .t-table .bar { display: none; }
+      .t-table .last-sm { padding-right: 0; }
+      .t-mc .eq-axis { font-size: 16px; }
 
       .jr-cal { padding: 8px; border-radius: 14px; }
       .jr-cal .t-calhead { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px; }
@@ -1008,7 +1069,7 @@
       .jr-cal .t-cday-pnl { font-size: 15px; }
       .jr-cal .t-cday-meta { font-size: 10.5px; }
       .jr-cal .t-cday-meta + .t-cday-meta { display: none; }
-      .jr-cal .t-cnews { display: none; }
+      .jr-cal .t-cnews:not(.mh) { display: none; }
       .jr-right { width: auto; margin: -22px 0 0 12px; }
       .jr-day .t-mstat { padding: 11px 10px 11px 18px; }
       .jr-day .t-mstat-val { font-size: 20px; }
@@ -1028,18 +1089,14 @@
       .t-feed-acts { display: none; }
 
       .pr-stage { padding: 8px; gap: 10px; border-radius: 14px; }
-      .pr-col { gap: 10px; }
-      .pr-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .t-prop-main { padding: 16px 16px 16px 19px; }
-      .t-prop-title { font-size: 21px; white-space: normal; }
-      .t-journey { padding: 14px 4px 12px; }
-      .t-jstep { padding: 0 2px; }
-      .t-jlabel { font-size: 11.5px; }
-      .t-jsub { font-size: 10.5px; }
-      .t-ptable th:first-child, .t-ptable td:first-child { padding-left: 14px; }
-      .t-ptable th:last-child, .t-ptable td:last-child { padding-right: 14px; }
-      .t-ptable .t-ppill { white-space: normal; line-height: 1.25; padding: 3px 8px; }
-      .t-ptable .sm-only { display: block; margin-top: 2px; font-size: 12px; color: var(--text2); }
+      .pr-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pr-tape > div { border-left: 0; }
+      .pr-tape > div:nth-child(2) { border-left: 1px solid var(--line-soft); }
+      .pr-tape > div:nth-child(n + 3) { border-top: 1px solid var(--line-soft); }
+      .pr-tape > div:last-child { border-left: 1px solid var(--line-soft); }
+      .t-pcards, .t-fin { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .t-tiles > div { padding: 11px 12px; }
+      .t-tiles b { font-size: 19px; }
 
       .card { border-radius: 16px; padding: 22px 18px; }
       .card .shot { margin-top: 22px; }
@@ -1090,7 +1147,7 @@
        sits inside min-width queries, and the few desktop-only elements
        below are hidden at smaller sizes.
        ========================================================= */
-    .hero-eyebrow, .hero-plans, .plan-fine-free { display: none; }
+    .hero-eyebrow, .hero-plans, .hero-aside, .plan-fine-free { display: none; }
 
     @media (min-width: 1024px) {
       /* ---- Shared rhythm and type scale ---- */
@@ -1105,7 +1162,8 @@
       /* ---- Hero: one centred column, product directly underneath ---- */
       .hero { padding-top: clamp(64px, 5.4vw, 96px); padding-bottom: clamp(80px, 6.4vw, 112px); }
       .hero::before { top: 470px; width: min(1600px, 130vw); height: 860px; }
-      .hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 900px; margin-inline: auto; }
+      .hero-copy { max-width: 900px; margin-inline: auto; }
+      .hero-mid { display: flex; flex-direction: column; align-items: center; text-align: center; }
       .hero-eyebrow {
         display: inline-flex; align-items: center; gap: 9px; height: 32px; padding: 0 15px 0 13px; margin-bottom: 26px;
         border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(23, 26, 36, 0.72);
@@ -1125,26 +1183,24 @@
       .hero-plans .hp-free::before { content: ''; width: 17px; height: 17px; border-radius: 5px; flex: none; background: var(--accent-soft) var(--check) center / 11px no-repeat; }
       .hero-plans b { color: var(--text); font-weight: 600; }
       .hero-plans a { color: var(--text2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color 140ms var(--ease); }
-      .hero-plans a b { color: var(--accent-text); }
+      .hero-plans a b { font-size: 17px; color: var(--accent-text); }
       .hero-plans a:hover { text-decoration-color: var(--accent-text); }
 
       .hero-stage { --rail: 340px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin-top: clamp(64px, 5.2vw, 80px); }
       .hero-stage-inner { grid-column: 1 / -1; grid-row: 1; grid-template-columns: minmax(0, 1fr) var(--rail); column-gap: 20px; align-items: stretch; }
       .hw { grid-column: 1; grid-row: 1; align-self: start; }
       /* The rail matches the dashboard's height: the fingerprint card keeps its
-         natural size and the Clarity Score becomes a gauge that fills the rest. */
+         natural size and the insights card fills the rest. */
       .hero-stack { grid-column: 2; grid-row: 1; margin: 0; gap: 14px; grid-template-rows: auto minmax(0, 1fr); }
       .stage-cap { grid-column: 1; grid-row: 2; margin: 18px 0 0; font-size: 14px; }
       .hero-stage-note { grid-column: 2; grid-row: 2; margin-top: 18px; }
-      .hero-stack .t-tpmain { padding: 24px 24px 24px 28px; }
-      .hero-stack .t-score {
-        grid-template-columns: minmax(0, 1fr); grid-template-areas: "ring" "label" "sub";
-        justify-items: center; align-content: center; text-align: center; row-gap: 0; padding: 22px 24px;
-      }
-      .hero-stack .t-ring { width: 112px; height: 112px; margin-bottom: 14px; }
-      .hero-stack .t-ring b { font-size: 29px; letter-spacing: -0.01em; }
-      .hero-stack .t-score-label { font-size: 15px; }
-      .hero-stack .t-score-sub { font-size: 13px; margin-top: 3px; }
+      .hero-stack .t-tpmain { padding: 22px 22px 20px 26px; }
+      .hero-stack .t-tpmain h4 { font-size: 21px; }
+      .hero-stack .t-brief { height: 100%; }
+      .t-clarity { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+      .t-clarity small { display: block; font-size: 12.5px; font-weight: 400; color: var(--text2); }
+      .t-clarity .t-ring { width: 46px; height: 46px; flex: none; }
+      .t-clarity .t-ring b { font-size: 13.5px; }
     }
 
     @media (min-width: 1024px) and (max-width: 1279px) {
@@ -1159,7 +1215,56 @@
       .hw .t-minis { gap: 18px; }
       .hw .t-mini b { font-size: 15.5px; }
       .hero-stack .t-tpmain { padding: 20px 20px 20px 24px; }
-      .hero-stack .t-tpmain h4 { font-size: 21px; }
+      .hero-stack .t-tpmain h4 { font-size: 20px; }
+      .hero-stack .t-brief { padding: 14px 18px 14px; }
+      .hero-stack .t-clarity { display: none; }
+      .hero-stack .t-brief-item p { font-size: 12px; }
+      .hw { align-self: stretch; }
+      .hw .t-window { height: 100%; }
+    }
+
+    @media (max-width: 374px) {
+      .t-rule .t-chip { display: none; }
+      .t-table { font-size: 12.5px; }
+      .t-table th, .t-table td { padding-inline: 5px; }
+      .t-table td:first-child { white-space: normal; }
+      .t-simhead > span:last-child { display: none; }
+      .t-tiles > div { padding-inline: 9px; }
+    }
+
+    /* ---- Hero sides: what Tradeprint does before and after the trade. Only where there is room for them. ---- */
+    @media (min-width: 1280px) {
+      .hero-copy { display: grid; grid-template-columns: 236px minmax(0, 1fr) 236px; align-items: center; column-gap: 20px; max-width: none; }
+      .hero-mid { grid-column: 2; grid-row: 1; }
+      .hero-aside { display: block; grid-row: 1; text-align: left; }
+      .hero-aside.is-right { grid-column: 3; }
+      .ha-title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+      .ha-copy { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--text2); }
+      .ha-list { margin-top: 16px; border-bottom: 1px solid var(--line-soft); }
+      .ha-list li { display: flex; align-items: center; gap: 9px; min-height: 40px; border-top: 1px solid var(--line-soft); font-size: 13.5px; line-height: 1.35; color: var(--text); }
+      .ha-list .ico { width: 15px; height: 15px; stroke-width: 2.2; color: var(--green); }
+      .ha-list .ico.mh { stroke-width: 2; color: var(--mh); }
+      .ha-list b { margin-left: auto; font-family: var(--font-num); font-size: 15.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ha-list b.g { color: var(--green); }
+      .ha-list b.r { color: var(--red); }
+      .ha-note { margin-top: 9px; font-size: 12px; color: var(--text2); }
+    }
+    @media (min-width: 1280px) and (max-width: 1759px) {
+      .hero-plans li { padding: 0 11px; }
+    }
+    /* Large monitors: a slightly wider page, so the hero and the product grow together */
+    @media (min-width: 1760px) {
+      .wrap { max-width: 1400px; }
+      .hero-copy { grid-template-columns: 272px minmax(0, 1fr) 272px; column-gap: 28px; }
+      .hero-title { font-size: 78px; }
+      .hero-stage { --rail: 372px; }
+      .ha-title { font-size: 18.5px; }
+      .hero-stack .t-brief { padding: 18px 26px; }
+      .hero-stack .t-brief-item { padding-top: 15px; margin-top: 15px; }
+      .hero-stack .t-brief-item p { font-size: 13px; }
+      .ha-copy { font-size: 15.5px; }
+      .ha-list li { min-height: 44px; font-size: 14.5px; }
+      .ha-list b { font-size: 16.5px; }
     }
 
     /* ---- Feature overview, pricing, closing and footer ---- */
@@ -1184,8 +1289,10 @@
       .plan-fine-free { min-height: calc(2 * 1.55em); }
       .plan-fine-free[hidden] { display: none; }
       /* Pro: price across the top, then what's included beside the promo code and checkout */
-      .plan-pro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: 44px; padding: 36px 40px 34px; }
-      .plan-pro > .plan-name, .plan-pro > .plan-price, .plan-pro > .plan-copy { grid-column: 1 / -1; }
+      .plan-pro { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: 44px; padding: 36px 40px 34px; }
+      .plan-pro > .plan-name, .plan-pro > .plan-price, .plan-pro > .plan-copy { grid-column: 1; }
+      .plan-deal { grid-column: 2; grid-row: 1 / 4; align-self: center; align-content: center; margin-top: 0; padding: 18px 20px; }
+      .plan-deal b { font-size: clamp(44px, 2.4vw + 14px, 52px); }
       .plan-pro > .plan-includes { grid-column: 1; grid-row: 4; margin-top: 28px; }
       .plan-pro > .pro-cols { grid-column: 1; grid-row: 5; align-self: start; grid-template-columns: minmax(0, 1fr); gap: 12px; }
       .plan-pro .pro-cols .plan-list { gap: 12px; }
@@ -1231,7 +1338,6 @@
       /* Analytics: copy stays in view beside the taller product view */
       .feat-split { grid-template-columns: minmax(0, 4fr) minmax(0, 7.4fr); gap: 56px; align-items: start; }
       .feat-split > .feat-copy { position: sticky; top: calc(var(--header-h) + 40px); padding-top: 12px; }
-      .an-grid .t-split .t-simple-main { font-size: 21px; }
 
       /* Journal: copy and calendar on the left, the open day on the right, no overlap */
       .jr-grid { --jr-day: 500px; grid-template-columns: minmax(0, 1fr) var(--jr-day); grid-template-rows: auto minmax(0, 1fr); column-gap: 32px; row-gap: 36px; align-items: start; }
@@ -1279,9 +1385,9 @@
       .jr-day .t-mstat.extra { display: none; }
       .jr-day .t-feed-acts { display: none; }
 
-      .pr-portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pr-stage .t-ptable .hide-sm { display: none; }
-      .pr-stage .t-ptable .sm-only { display: block; margin-top: 2px; font-size: 12px; color: var(--text2); }
+      .t-pcards { gap: 12px; }
+      .t-pcard { padding: 16px; }
+      .t-pcard-top { flex-direction: column; gap: 8px; }
 
       .t-mentor-head .t-btn { display: none; }
 
@@ -1324,9 +1430,13 @@
     <symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
     <symbol id="i-markets" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></symbol>
+    <symbol id="i-rules" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+    <symbol id="i-simulator" viewBox="0 0 24 24"><path d="M3 12h5"/><path d="M8 12c5 0 5-7 13-7"/><path d="M8 12c5 0 5 7 13 7"/><path d="M8 12h13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-closed" viewBox="0 0 24 24"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"/><path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"/><path d="M16 2v4"/><path d="M3 10h7"/><path d="M21 10h-5.5"/><path d="m2 2 20 20"/></symbol>
     <symbol id="i-chev-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
   </svg>
 
@@ -1366,27 +1476,51 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
         <div class="hero-copy">
-          <p class="hero-eyebrow">For futures, stock and options traders</p>
-          <h1 class="hero-title" id="hero-title"><span class="l1">Discover your trading</span> <span class="l2">fingerprint.</span></h1>
-          <div class="hero-side">
-            <p class="hero-lede"><strong>Tradeprint is more than a trading journal:</strong> it shows you the setups, times and habits behind your results.</p>
-            <div class="hero-ctas">
-              <a class="btn btn-primary btn-lg" href="/app" data-session-label="Open your dashboard">Start for free</a>
-              <a class="btn btn-secondary btn-lg" href="#pricing">See pricing</a>
+          <div class="hero-mid">
+            <p class="hero-eyebrow">For futures, stock and options traders</p>
+            <h1 class="hero-title" id="hero-title"><span class="l1">Discover your trading</span> <span class="l2">fingerprint.</span></h1>
+            <div class="hero-side">
+              <p class="hero-lede"><strong>Tradeprint is more than a trading journal.</strong> Plan your sessions, follow your rules and see what drives your results.</p>
+              <div class="hero-ctas">
+                <a class="btn btn-primary btn-lg" href="/app" data-session-label="Open your dashboard">Start for free</a>
+                <a class="btn btn-secondary btn-lg" href="#pricing">See pricing</a>
+              </div>
+              <p class="hero-note">Free plan, no card needed. Pro is $29.99/month, or <a href="#pricing"><b>$19.49/month</b> with code TRADEPRINT</a>.</p>
+              <ul class="hero-plans" aria-label="Plans">
+                <li class="hp-free"><span><b>Free plan</b>, no card needed</span></li>
+                <li><span><b>Pro</b> $29.99/month</span></li>
+                <li><a href="#pricing"><b>$19.49/month</b> with code TRADEPRINT</a></li>
+              </ul>
             </div>
-            <p class="hero-note">Free plan, no card needed. Pro is $29.99/month, or <a href="#pricing">$20.99/month with code TRADEPRINT</a>.</p>
-            <ul class="hero-plans" aria-label="Plans">
-              <li class="hp-free"><span><b>Free plan</b>, no card needed</span></li>
-              <li><span><b>Pro</b> $29.99/month</span></li>
-              <li><a href="#pricing"><b>$20.99/month</b> with code TRADEPRINT</a></li>
+          </div>
+
+          <!-- Wide screens only -->
+          <div class="hero-aside">
+            <p class="ha-title">Trade with structure</p>
+            <p class="ha-copy">Set your rules, prepare for the session, and see how well you stuck to the plan.</p>
+            <ul class="ha-list">
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Maximum 3 trades per day</li>
+              <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Maximum daily loss: $250</li>
+              <li><svg class="ico mh" aria-hidden="true"><use href="#i-clock"/></svg>Early close: 1:00 PM ET</li>
             </ul>
+            <p class="ha-note">Example rules and market hours</p>
+          </div>
+          <div class="hero-aside is-right">
+            <p class="ha-title">Understand your edge</p>
+            <p class="ha-copy">Find the setups and habits that help you, and the ones that cost you.</p>
+            <ul class="ha-list">
+              <li>Opening Range Break <b class="g">+$80.00</b></li>
+              <li>Tuesday <b class="g">+$125.64</b></li>
+              <li>3rd trade of the day on <b class="r">-$38.72</b></li>
+            </ul>
+            <p class="ha-note">Example averages per trade</p>
           </div>
         </div>
 
         <figure class="hero-stage">
-          <figcaption class="stage-cap"><span><strong>Every trade you log adds to your Tradeprint:</strong> your numbers, your best setup and your strongest hours.</span></figcaption>
+          <figcaption class="stage-cap"><span><strong>Every trade you log adds to your Tradeprint:</strong> your numbers, your best setups and what to review next.</span></figcaption>
 
-          <div class="hero-stage-inner" role="img" aria-label="Tradeprint dashboard with example data showing total P&amp;L, win rate, average R:R and an equity curve, next to the Your Tradeprint card, which names the strongest strategy, day and time window, and a Clarity Score of 86 percent.">
+          <div class="hero-stage-inner" role="img" aria-label="Tradeprint dashboard with example data showing total P&amp;L, win rate, average R:R and an equity curve, next to Tradeprint insights that name the strongest strategy, session and instrument, a Clarity Score of 86 percent, one strength and one weakness.">
             <!-- Dashboard (page-dashboard) -->
             <div class="hw" aria-hidden="true">
               <span class="chip-label">Your numbers</span>
@@ -1443,13 +1577,14 @@
                 <div class="ui t-tpmain">
                   <div class="t-kicker">Your Tradeprint</div>
                   <h4>Your Tradeprint favors Opening Range Break.</h4>
-                  <p>Across 142 trades, your trading fingerprint is showing 56% win rate, +$8640.50 total PNL, and 91% rule discipline. You perform best on Tuesday. Your strongest window is 9 AM - 11 AM.</p>
+                  <p>Across 142 trades you average +$60.85 per trade with a 56% win rate. Your highest averages come from Opening Range Break, the New York morning session, and NQ.</p>
+                  <div class="t-clarity"><div class="t-ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41.5" fill="none" stroke="#12141c" stroke-width="9"/><circle cx="46" cy="46" r="41.5" fill="none" stroke="#6366f1" stroke-width="9" stroke-dasharray="224.24 260.75" transform="rotate(-90 46 46)"/></svg><b>86%</b></div><div>Clarity Score<small>Strong trade detail.</small></div></div>
                 </div>
               </div>
-              <div class="ui t-score">
-                <div class="t-ring"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41.5" fill="none" stroke="#12141c" stroke-width="9"/><circle cx="46" cy="46" r="41.5" fill="none" stroke="#6366f1" stroke-width="9" stroke-dasharray="224.24 260.75" transform="rotate(-90 46 46)"/></svg><b>86%</b></div>
-                <div class="t-score-label">Clarity Score</div>
-                <div class="t-score-sub">Strong trade detail.</div>
+              <div class="hs-brief ui t-brief">
+                <div class="t-panel-title">What stands out</div>
+                <div class="t-brief-item"><span class="t-tag up">Strength</span><small>140 trades</small><h5>Your win rate clears what your winners and losers require</h5><p>You need to win 40% to break even. You win 56%.</p></div>
+                <div class="t-brief-item"><span class="t-tag down">Weakness</span><small>24 trades</small><h5>Results drop from your 3rd trade of the day</h5><p>From +$81.10 on average to -$38.72.</p></div>
               </div>
             </div>
           </div>
@@ -1465,30 +1600,30 @@
       <div class="wrap">
         <div class="ov-head">
           <h2 class="h2" id="features-title">Log a trade once. Every tool updates.</h2>
-          <p class="lede">Seven tools are free. Pro adds seven more, all running on the same trade log.</p>
+          <p class="lede">Planning, rules, journaling and simulation are free. Pro adds deeper analytics, prop firm tracking, mentoring and more, all from the same trade log.</p>
         </div>
 
         <div class="ov">
           <div class="ov-row" role="group" aria-label="Included free">
             <div class="ov-plan" role="listitem"><span class="tag">Free</span><span class="ov-price">$0</span></div>
             <a class="ov-tile" role="listitem" href="#journal"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-trades"/></svg></span><span class="ov-name">Trade journal</span><span class="ov-desc">Confluences, setup grades, mistakes</span></a>
-            <a class="ov-tile" role="listitem" href="#analytics"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-dashboard"/></svg></span><span class="ov-name">Dashboard</span><span class="ov-desc">Equity curve, win rate, P&amp;L trend</span></a>
+            <a class="ov-tile" role="listitem" href="#rules"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-rules"/></svg></span><span class="ov-name">Playbook and rules</span><span class="ov-desc">Rule breaks flagged for you</span></a>
+            <a class="ov-tile" role="listitem" href="#news"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-news"/></svg></span><span class="ov-name"><span class="full">News and market hours</span><span class="short">News, market hours</span></span><span class="ov-desc">Releases, holidays, early closes</span></a>
             <a class="ov-tile" role="listitem" href="#journal"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-calendar"/></svg></span><span class="ov-name">P&amp;L calendar</span><span class="ov-desc">Daily and weekly results</span></a>
-            <a class="ov-tile" role="listitem" href="#journal"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-strategies"/></svg></span><span class="ov-name">Rules and playbooks</span><span class="ov-desc">Rule breaks flagged for you</span></a>
-            <a class="ov-tile" role="listitem" href="#news"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-news"/></svg></span><span class="ov-name">Economic news</span><span class="ov-desc">High-impact U.S. releases</span></a>
-            <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-notes"/></svg></span><span class="ov-name">Notes</span><span class="ov-desc">Daily notes with charts</span></a>
-            <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-share"/></svg></span><span class="ov-name">Share cards</span><span class="ov-desc">Trades, days, weeks, months</span></a>
+            <a class="ov-tile" role="listitem" href="#simulator"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-simulator"/></svg></span><span class="ov-name">Simulator</span><span class="ov-desc">Monte Carlo and what&#8209;if tests</span></a>
+            <a class="ov-tile" role="listitem" href="#journal"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-dashboard"/></svg></span><span class="ov-name">Dashboard</span><span class="ov-desc">Equity curve, live checklist</span></a>
+            <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-notes"/></svg></span><span class="ov-name">Notes and share cards</span><span class="ov-desc">Daily notes, trade images</span></a>
           </div>
 
           <div class="ov-row pro" role="group" aria-label="Added with Pro">
-            <div class="ov-plan" role="listitem"><span class="tag tag-pro">Pro</span><span class="ov-price">$29.99<small>/month</small></span><span class="ov-promo"><b>$20.99/month</b> with code TRADEPRINT</span></div>
-            <a class="ov-tile" role="listitem" href="#analytics"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-tradeprint"/></svg></span><span class="ov-name">Your Tradeprint</span><span class="ov-desc">Strategy ranking, clarity score</span></a>
-            <a class="ov-tile" role="listitem" href="#analytics"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-layers"/></svg></span><span class="ov-name"><span class="full">Confluence intelligence</span><span class="short">Confluences</span></span><span class="ov-desc">Best combos, costly misses</span></a>
-            <a class="ov-tile" role="listitem" href="#prop"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-prop"/></svg></span><span class="ov-name">Prop Firm Center</span><span class="ov-desc">Evaluations, drawdown, payouts</span></a>
+            <div class="ov-plan" role="listitem"><span class="tag tag-pro">Pro</span><span class="ov-price">$29.99<small>/month</small></span><span class="ov-promo"><b>$19.49<small>/month</small></b> with code TRADEPRINT</span></div>
+            <a class="ov-tile" role="listitem" href="#analytics"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-tradeprint"/></svg></span><span class="ov-name">Your Tradeprint</span><span class="ov-desc">Strengths, weaknesses, what to review</span></a>
+            <a class="ov-tile" role="listitem" href="#analytics"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-layers"/></svg></span><span class="ov-name">Edge breakdowns</span><span class="ov-desc">Setup, session, hour, confluence</span></a>
+            <a class="ov-tile" role="listitem" href="#prop"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-prop"/></svg></span><span class="ov-name">Prop Firm Center</span><span class="ov-desc">Drawdown, targets, payouts, costs</span></a>
             <a class="ov-tile" role="listitem" href="#mentorship"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-mentorship"/></svg></span><span class="ov-name">Mentorship</span><span class="ov-desc">Reviews with set permissions</span></a>
             <a class="ov-tile" role="listitem" href="#prints"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-prints"/></svg></span><span class="ov-name">Prints</span><span class="ov-desc">Share trades, leaderboards</span></a>
             <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-calculator"/></svg></span><span class="ov-name">Calculators</span><span class="ov-desc">Futures P&amp;L, points, sizing</span></a>
-            <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-briefcase"/></svg></span><span class="ov-name"><span class="full">Unlimited accounts</span><span class="short">Unlimited accounts</span></span><span class="ov-desc">Free covers up to 5</span></a>
+            <a class="ov-tile" role="listitem" href="#tools"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-briefcase"/></svg></span><span class="ov-name">Unlimited accounts</span><span class="ov-desc">Free covers up to 5</span></a>
           </div>
         </div>
       </div>
@@ -1501,22 +1636,23 @@
       <span id="pro" aria-hidden="true"></span>
       <div class="wrap">
         <div class="pricing-head">
-          <h2 class="h2" id="pricing-title">Start free. Pro is $29.99 a month.</h2>
-          <p class="lede">The journal, calendar, rules and economic news are free. Pro adds the analytics, prop firm tracking, mentorship, Prints and calculators.</p>
+          <h2 class="h2" id="pricing-title">Start free. Go Pro from $19.49 a month.</h2>
+          <p class="lede">$19.49 a month is with code TRADEPRINT at checkout. The standard price is $29.99. The journal, rules, simulator and market calendar stay free.</p>
         </div>
 
         <div class="plans">
           <div class="plan">
             <h3 class="plan-name">Free</h3>
             <div class="plan-price"><b>$0</b></div>
-            <p class="plan-copy">Everything you need to keep a real trading journal.</p>
+            <p class="plan-copy">Everything you need to plan, log and follow your rules.</p>
             <ul class="plan-list">
               <li>Trade journal with strategies, confluences, setup grades and mistakes</li>
+              <li>Trading rules for each account, checked automatically</li>
+              <li>Strategy playbooks and execution checklists</li>
+              <li>Simulator: Monte Carlo and what&#8209;if tests on your own trades</li>
+              <li>Economic news, market holidays and early closes</li>
               <li>Dashboard, equity curve and P&amp;L calendar</li>
-              <li>High-impact economic news</li>
-              <li>Automatic trading rule checks</li>
-              <li>Strategy playbooks and notes</li>
-              <li>Share cards for trades, days, weeks and months</li>
+              <li>Notes and share cards</li>
               <li>Up to 5 accounts</li>
             </ul>
             <div class="plan-cta">
@@ -1529,12 +1665,14 @@
             <h3 class="plan-name">Tradeprint Pro</h3>
             <div class="plan-price"><b>$29.99</b><span>/month</span></div>
             <p class="plan-copy">The full picture of how you trade.</p>
+            <p class="plan-deal"><b>$19.49</b><span>/month</span><strong>35% off with code TRADEPRINT</strong></p>
             <p class="plan-includes">Everything in Free, plus:</p>
             <div class="pro-cols">
               <ul class="plan-list">
-                <li>Your Tradeprint: strategy ranking, clarity score, best days and time windows</li>
-                <li>Confluence intelligence</li>
-                <li>Prop Firm Command Center</li>
+                <li>Your Tradeprint: strengths, weaknesses and what to review next</li>
+                <li>Edge breakdowns by strategy, session, weekday, hour, hold time and confluence</li>
+                <li>Execution analysis: mistakes, overtrading and trades after a loss</li>
+                <li>Prop Firm Command Center: drawdown, targets, consistency, payouts and what each firm has cost you</li>
               </ul>
               <ul class="plan-list">
                 <li>Mentorship with permissions, feedback and review requests</li>
@@ -1547,9 +1685,9 @@
             <div class="pro-buy">
             <div class="promo">
               <div>
-                <p class="promo-q">Have a promo code?</p>
-                <p class="promo-line">Get Pro for <b>$20.99</b>/month with code TRADEPRINT.</p>
-                <p class="promo-sub">Saves 30% on each monthly payment while that subscription stays active. Enter the code at checkout. The discount isn't guaranteed after a cancellation or subscription change.</p>
+                <p class="promo-q">Your promo code</p>
+                <p class="promo-line">Save <b>35%</b> every month.</p>
+                <p class="promo-sub">Enter it at checkout. You pay $19.49 instead of $29.99 on every monthly payment while that subscription stays active. The discount isn't guaranteed after a cancellation or subscription change. Any applicable taxes are extra.</p>
               </div>
               <button class="code-btn" type="button" id="copyCode" data-code="TRADEPRINT" aria-describedby="copyStatus">
                 <code>TRADEPRINT</code><span id="copyLabel">Copy</span>
@@ -1578,15 +1716,17 @@
         <details class="deep" id="deepDive">
           <summary class="deep-toggle" id="deepToggle">
             <span class="deep-btn"><span class="deep-label-closed">Explore all Tradeprint features</span><span class="deep-label-open">Hide feature details</span><span class="deep-chev" aria-hidden="true"><svg class="ico"><use href="#i-chev-down"/></svg></span></span>
-            <span class="deep-hint">Analytics, journal and calendar, prop firm tracking, economic news, mentorship, Prints and tools.</span>
+            <span class="deep-hint">Analytics, journal, rules, simulator, prop firms, market hours, mentorship, Prints and tools.</span>
           </summary>
 
           <div class="deep-body">
             <nav class="deep-nav" aria-label="Feature details">
               <a href="#analytics"><svg class="ico" aria-hidden="true"><use href="#i-tradeprint"/></svg>Analytics</a>
-              <a href="#journal"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Journal and calendar</a>
+              <a href="#journal"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Journal</a>
+              <a href="#rules"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg>Trading rules</a>
+              <a href="#simulator"><svg class="ico" aria-hidden="true"><use href="#i-simulator"/></svg>Simulator</a>
               <a href="#prop"><svg class="ico" aria-hidden="true"><use href="#i-prop"/></svg>Prop firms</a>
-              <a href="#news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg>Economic news</a>
+              <a href="#news"><svg class="ico" aria-hidden="true"><use href="#i-news"/></svg>News and hours</a>
               <a href="#mentorship"><svg class="ico" aria-hidden="true"><use href="#i-mentorship"/></svg>Mentorship</a>
               <a href="#prints"><svg class="ico" aria-hidden="true"><use href="#i-prints"/></svg>Prints</a>
               <a href="#tools"><svg class="ico" aria-hidden="true"><use href="#i-calculator"/></svg>Tools</a>
@@ -1597,48 +1737,44 @@
               <div class="feat-split">
                 <div class="feat-copy">
                   <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-tradeprint"/></svg></span>Your Tradeprint <span class="tag tag-pro">Pro</span></p>
-                  <h3 class="h3" id="analytics-title">Know your best setup, day and time window.</h3>
-                  <p class="lede">Every strategy ranked by P&amp;L, win rate, sample size and rule discipline, plus the confluences that hold up and the ones that cost you when they're missing.</p>
+                  <h3 class="h3" id="analytics-title">See where your edge comes from, and what costs you.</h3>
+                  <p class="lede">Four views of your own trades: your numbers, where you do best and worst, how your habits line up with results, and what to review next.</p>
                   <ul class="feat-points">
-                    <li>Clarity score for how complete your logs are</li>
-                    <li>Best and worst trading days and time windows</li>
-                    <li>Breakdowns by market, direction and hold time</li>
+                    <li>Break results down by strategy, instrument, session, weekday, hour, hold time and setup grade</li>
+                    <li>Compare trades with and without each confluence</li>
+                    <li>See what happens after a loss, on your 3rd trade, or when you break a rule</li>
+                    <li>Get strengths and weaknesses with the trades behind them</li>
                   </ul>
                 </div>
                 <figure class="shot">
-                  <div class="ui t-window an-window" role="img" aria-label="Your Tradeprint page with example data: strategies ranked by P&amp;L, Confluence Intelligence for Opening Range Break, best and worst time windows, and 91 percent rule discipline.">
-                    <div class="an-grid" aria-hidden="true">
-                      <div class="t-panel wide">
-                        <div class="t-panel-head"><div style="min-width:0"><div class="t-panel-title">Strategy Ranking</div><div class="t-panel-sub">Best to worst by PNL, win rate, sample size, and rule discipline.</div></div></div>
-                        <div class="t-rank-list">
-                          <div class="t-rank"><div class="t-rank-num">1</div><div style="min-width:0"><div class="t-rank-title">Opening Range Break</div><div class="t-rank-meta">64 trades · 61% WR · 94% rules followed</div></div><div class="t-rank-value g">+$5120.00</div></div>
-                          <div class="t-rank"><div class="t-rank-num">2</div><div style="min-width:0"><div class="t-rank-title">VWAP Reclaim</div><div class="t-rank-meta">41 trades · 54% WR · 90% rules followed</div></div><div class="t-rank-value g">+$2896.50</div></div>
-                          <div class="t-rank hide-sm"><div class="t-rank-num">3</div><div style="min-width:0"><div class="t-rank-title">Trend Pullback</div><div class="t-rank-meta">37 trades · 49% WR · 86% rules followed</div></div><div class="t-rank-value g">+$624.00</div></div>
+                  <div class="ui t-window an-window" role="img" aria-label="The Tradeprint tab with example data: strategies compared by trades, win rate, net P&amp;L, expectancy and profit factor, average P&amp;L by weekday and hour, trades with and without each confluence, and an insight that results drop from the 3rd trade of the day.">
+                    <div style="flex:1;min-width:0" aria-hidden="true">
+                      <div class="t-tabs"><span>Overview</span><span class="on">Edge</span><span>Execution</span><span>Insights</span></div>
+                      <div class="t-scope"><b>142 closed trades</b><span>Jul 6 – Oct 16, 2026</span><span class="hide-sm">All accounts</span></div>
+                      <div class="an-grid">
+                        <div class="t-panel wide">
+                          <div class="t-panel-head"><div class="t-panel-title">Performance breakdown</div></div>
+                          <div class="t-dims"><span class="on">Strategy</span><span>Instrument</span><span>Session</span><span>Weekday</span><span>Hold time</span><span>Setup grade</span></div>
+                          <table class="t-table">
+                            <thead><tr><th>Strategy</th><th>Trades</th><th class="hide-sm">Win rate</th><th class="hide-sm">Net P&amp;L</th><th class="last-sm">Expectancy</th><th class="hide-sm">Profit factor</th></tr></thead>
+                            <tbody><tr><td>Opening Range Break</td><td>64</td><td class="hide-sm">61%</td><td class="g hide-sm">+$5,120.00</td><td class="g last-sm"><span class="bar" style="width:44px"></span>+$80.00</td><td class="hide-sm">2.31</td></tr><tr><td>VWAP Reclaim</td><td>41</td><td class="hide-sm">54%</td><td class="g hide-sm">+$2,896.50</td><td class="g last-sm"><span class="bar" style="width:39px"></span>+$70.65</td><td class="hide-sm">2.04</td></tr><tr><td>Trend Pullback</td><td>37</td><td class="hide-sm">49%</td><td class="g hide-sm">+$624.00</td><td class="g last-sm"><span class="bar" style="width:10px"></span>+$16.86</td><td class="hide-sm">1.24</td></tr></tbody>
+                          </table>
                         </div>
-                      </div>
-                      <div class="t-panel">
-                        <div class="t-panel-head"><div style="min-width:0"><div class="t-panel-title">Confluence Intelligence</div><div class="t-panel-sub">Best combos, weak spots, and costly missing conditions by strategy.</div></div></div>
-                        <div class="t-edge">
-                          <div class="t-edge-title">Opening Range Break</div>
-                          <div class="t-edge-meta" style="margin-top:0">64 logged trades</div>
-                          <div class="t-edge-row"><div class="t-edge-label">Best combo</div><div class="t-edge-main g">Liquidity sweep + Break of structure</div><div class="t-edge-meta">23 trades · 74% WR · +$3412.50</div></div>
-                          <div class="t-edge-row hide-sm"><div class="t-edge-label">Worst combo</div><div class="t-edge-main r">Opening drive + SMT divergence</div><div class="t-edge-meta">9 trades · 33% WR · -$486.00</div></div>
-                          <div class="t-edge-row"><div class="t-edge-label">Costly when missing</div><div class="t-edge-main r">Break of structure</div><div class="t-edge-meta">14 trades · 29% WR · -$918.00</div></div>
-                        </div>
-                      </div>
-                      <div class="an-stack">
                         <div class="t-panel">
-                          <div class="t-panel-head"><div class="t-panel-title">Best Time Window</div></div>
-                          <div class="t-split">
-                            <div style="min-width:0"><div class="t-split-label">Best</div><div class="t-simple-main g">9 AM - 11 AM</div><div class="t-simple-meta">88 trades · 63% WR · +$7204.00</div></div>
-                            <div style="min-width:0"><div class="t-split-label">Worst</div><div class="t-simple-main r">1 PM - 4 PM</div><div class="t-simple-meta">17 trades · 35% WR · -$1032.50</div></div>
-                          </div>
+                          <div class="t-panel-head"><div style="min-width:0"><div class="t-panel-title">Weekday and hour</div><div class="t-panel-sub">Average P&amp;L per trade by entry time.</div></div></div>
+                          <div class="t-map"><span></span><span>9 AM</span><span>10 AM</span><span>11 AM</span><span>1 PM</span><span>2 PM</span><span>Mon</span><i style="background:rgba(34,197,94,0.50)">+$110</i><i style="background:rgba(34,197,94,0.41)">+$80</i><i style="background:rgba(239,68,68,0.24)">-$22</i><i style="background:rgba(239,68,68,0.28)">-$35</i><i></i><span>Tue</span><i style="background:rgba(34,197,94,0.73)">+$190</i><i style="background:rgba(34,197,94,0.54)">+$124</i><i style="background:rgba(34,197,94,0.29)">+$38</i><i style="background:rgba(34,197,94,0.21)">+$12</i><i></i><span>Wed</span><i style="background:rgba(34,197,94,0.48)">+$102</i><i style="background:rgba(34,197,94,0.38)">+$68</i><i style="background:rgba(239,68,68,0.32)">-$48</i><i style="background:rgba(239,68,68,0.36)">-$61</i><i style="background:rgba(239,68,68,0.30)">-$40</i><span>Thu</span><i style="background:rgba(34,197,94,0.48)">+$104</i><i style="background:rgba(34,197,94,0.31)">+$46</i><i style="background:rgba(239,68,68,0.27)">-$30</i><i style="background:rgba(239,68,68,0.39)">-$72</i><i></i><span>Fri</span><i style="background:rgba(34,197,94,0.39)">+$74</i><i style="background:rgba(34,197,94,0.50)">+$112</i><i style="background:rgba(34,197,94,0.24)">+$20</i><i style="background:rgba(239,68,68,0.35)">-$58</i><i style="background:rgba(239,68,68,0.37)">-$66</i></div>
                         </div>
-                        <div class="t-panel hide-sm">
-                          <div class="t-panel-head"><div class="t-panel-title">Rule Discipline</div></div>
-                          <div class="t-simple-main g">91%</div>
-                          <div class="t-simple-meta">129 of 142 trades followed rules.</div>
-                          <div class="t-tpmeter"><i style="width:91%"></i></div>
+                        <div class="t-panel">
+                          <div class="t-panel-head"><div style="min-width:0"><div class="t-panel-title">Confluences</div><div class="t-panel-sub">Average P&amp;L with and without each one.</div></div></div>
+                          <table class="t-table">
+                            <thead><tr><th>Confluence</th><th>With</th><th>Without</th></tr></thead>
+                            <tbody><tr><td>Break of structure</td><td class="g">+$91.40</td><td class="r">-$12.75</td></tr><tr><td>Liquidity sweep</td><td class="g">+$84.10</td><td class="g">+$31.20</td></tr><tr><td>Higher timeframe bias</td><td class="g">+$72.55</td><td class="g">+$40.05</td></tr><tr><td>Opening drive</td><td class="g">+$38.90</td><td class="g">+$69.30</td></tr></tbody>
+                          </table>
+                        </div>
+                        <div class="t-panel wide t-insight">
+                          <div><span class="t-tag down">Weakness</span><h5>Results drop from your 3rd trade of the day</h5><p>Your first 2 trades average +$81.10. From the 3rd trade on, the average is -$38.72 over 24 trades.</p></div>
+                          <div class="t-vs"><div>First 2 (118)<b class="g">+$81.10</b></div><div>3rd on (24)<b class="r">-$38.72</b></div></div>
+                          <div><small>Review next</small><p class="next">Check the setup grades on these later trades, and what your month looks like if you stop after 2.</p></div>
                         </div>
                       </div>
                     </div>
@@ -1650,21 +1786,20 @@
 
             <!-- Journal and calendar -->
             <article class="feat" id="journal" aria-labelledby="journal-title">
-              <span id="discipline" aria-hidden="true"></span>
               <div class="jr-grid">
                 <div class="jr-left">
                   <div class="jr-copy">
                     <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-calendar"/></svg></span>Journal and calendar <span class="tag">Free</span></p>
                     <h3 class="h3" id="journal-title">Every trade, with the context that matters.</h3>
-                    <p class="lede">Log the strategy, confluences, setup grade, mistakes and whether you followed your rules. Then open any day on the calendar to see its trades, news and notes.</p>
+                    <p class="lede">Log the strategy, confluences, setup grade, mistakes and whether you followed your rules, in one account or several at once. Open any day to see its trades, news, market hours and notes.</p>
                     <ul class="feat-points inline">
-                      <li>Rule breaks flagged automatically</li>
+                      <li>Shares, futures, options, forex and crypto</li>
                       <li>A playbook for every strategy</li>
                       <li>Chart screenshots and daily notes</li>
                     </ul>
                   </div>
                   <figure class="shot jr-calfig">
-                  <div class="ui jr-cal" role="img" aria-label="The P&amp;L calendar for September 2026 with example data: days shaded green or red by size, trade counts and win rates, weekly totals, a note marker and a news marker on Wednesday, September 16.">
+                  <div class="ui jr-cal" role="img" aria-label="The P&amp;L calendar for September 2026 with example data: days shaded green or red by size, trade counts and win rates, weekly totals, a market holiday marker on Labor Day, and a note and a news marker on Wednesday, September 16.">
                     <div class="t-calhead">
                       <div class="t-calnav"><span class="t-calbtn"><svg class="t-ico"><use href="#i-left"/></svg></span><span class="t-calmonth">September 2026</span><span class="t-calbtn"><svg class="t-ico"><use href="#i-right"/></svg></span><span class="t-today">Today</span></div>
                       <div class="t-calstats">
@@ -1676,6 +1811,14 @@
                     <div class="t-cal">
                       <div class="t-cal-heads"><div class="wkend">Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="wkend">Sat</div><div class="wk">Week</div></div>
                       <div class="t-cal-grid">
+                        <div class="t-cell wkend"><span class="t-cday-num">6</span></div>
+                        <div class="t-cell"><span class="t-cday-num">7</span><span class="t-cnews mh"><svg class="t-ico"><use href="#i-closed"/></svg></span></div>
+                        <div class="t-cell pos" style="--heat:.575"><span class="t-cday-num">8</span><div class="t-cday-pnl g">+$598</div><div class="t-cday-meta">3 trades</div><div class="t-cday-meta">67% WR</div></div>
+                        <div class="t-cell pos" style="--heat:1"><span class="t-cday-num">9</span><div class="t-cday-pnl g">+$1040</div><div class="t-cday-meta">4 trades</div><div class="t-cday-meta">100% WR</div></div>
+                        <div class="t-cell neg" style="--heat:.219"><span class="t-cday-num">10</span><div class="t-cday-pnl r">-$228</div><div class="t-cday-meta">2 trades</div><div class="t-cday-meta">0% WR</div></div>
+                        <div class="t-cell pos" style="--heat:.363"><span class="t-cday-num">11</span><div class="t-cday-pnl g">+$377</div><div class="t-cday-meta">3 trades</div><div class="t-cday-meta">67% WR</div></div>
+                        <div class="t-cell wkend"><span class="t-cday-num">12</span></div>
+                        <div class="t-week"><div class="t-week-pnl g">+$1787</div><div class="t-week-meta"><span>12 trades</span><span>67% WR</span></div></div>
                         <div class="t-cell wkend"><span class="t-cday-num">13</span></div>
                         <div class="t-cell neg" style="--heat:.091"><span class="t-cday-num">14</span><div class="t-cday-pnl r">-$95</div><div class="t-cday-meta">1 trade</div><div class="t-cday-meta">0% WR</div></div>
                         <div class="t-cell pos" style="--heat:.827"><span class="t-cday-num">15</span><div class="t-cday-pnl g">+$860</div><div class="t-cday-meta">4 trades</div><div class="t-cday-meta">75% WR</div></div>
@@ -1684,14 +1827,6 @@
                         <div class="t-cell pos" style="--heat:.252"><span class="t-cday-num">18</span><div class="t-cday-pnl g">+$262</div><div class="t-cday-meta">2 trades</div><div class="t-cday-meta">50% WR</div></div>
                         <div class="t-cell wkend"><span class="t-cday-num">19</span></div>
                         <div class="t-week"><div class="t-week-pnl g">+$922</div><div class="t-week-meta"><span>12 trades</span><span>50% WR</span></div></div>
-                        <div class="t-cell wkend"><span class="t-cday-num">20</span></div>
-                        <div class="t-cell pos" style="--heat:.575"><span class="t-cday-num">21</span><div class="t-cday-pnl g">+$598</div><div class="t-cday-meta">3 trades</div><div class="t-cday-meta">67% WR</div></div>
-                        <div class="t-cell pos" style="--heat:1"><span class="t-cday-num">22</span><div class="t-cday-pnl g">+$1040</div><div class="t-cday-meta">4 trades</div><div class="t-cday-meta">100% WR</div></div>
-                        <div class="t-cell neg" style="--heat:.219"><span class="t-cday-num">23</span><div class="t-cday-pnl r">-$228</div><div class="t-cday-meta">2 trades</div><div class="t-cday-meta">0% WR</div></div>
-                        <div class="t-cell pos" style="--heat:.363"><span class="t-cday-num">24</span><div class="t-cday-pnl g">+$377</div><div class="t-cday-meta">3 trades</div><div class="t-cday-meta">67% WR</div></div>
-                        <div class="t-cell pos" style="--heat:.139"><span class="t-cday-num">25</span><div class="t-cday-pnl g">+$145</div><div class="t-cday-meta">2 trades</div><div class="t-cday-meta">50% WR</div></div>
-                        <div class="t-cell wkend"><span class="t-cday-num">26</span></div>
-                        <div class="t-week"><div class="t-week-pnl g">+$1932</div><div class="t-week-meta"><span>14 trades</span><span>64% WR</span></div></div>
                       </div>
                     </div>
                   </div>
@@ -1733,6 +1868,61 @@
               </div>
             </article>
 
+            <!-- Playbook: rules and simulator -->
+            <div class="feat duo">
+              <article class="card" id="rules" aria-labelledby="rules-title">
+                <span id="discipline" aria-hidden="true"></span>
+                <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-rules"/></svg></span>Trading rules <span class="tag">Free</span></p>
+                <h3 class="h3" id="rules-title">Set your rules. See if you follow them.</h3>
+                <p class="lede">Daily loss, trade count, trading hours, weekdays, risk and size, checked against every trade you log. Use one set for all accounts, or give an account its own limits.</p>
+                <ul class="feat-points">
+                  <li>See your adherence rate, most broken rules and full violation history</li>
+                  <li>Compare your results when you follow the rules and when you don't</li>
+                  <li>Run an execution checklist on your dashboard or in its own window</li>
+                </ul>
+                <figure class="shot">
+                  <div class="ui t-stack" role="img" aria-label="Trading rules with example data: a 250 dollar daily loss limit, a maximum of 3 trades per day, no trades after 2 PM, and a tighter 150 dollar limit for one account. Adherence is 91.4 percent. Trades that followed the rules average plus 74.83 dollars, and trades that broke one average minus 77.89 dollars.">
+                    <div class="t-panel" aria-hidden="true">
+                      <div class="t-panel-head"><div class="t-panel-title">My rules</div></div>
+                      <div class="t-rules"><div class="t-rule"><span class="t-switch on"><i></i></span><div>Maximum daily loss: $250</div><span class="t-chip plain">All accounts</span></div><div class="t-rule"><span class="t-switch on"><i></i></span><div>Maximum 3 trades per day</div><span class="t-chip plain">All accounts</span></div><div class="t-rule"><span class="t-switch on"><i></i></span><div>No trades after 2:00 PM</div><span class="t-chip plain">All accounts</span></div><div class="t-rule"><span class="t-switch on"><i></i></span><div>Maximum daily loss: $150<small>Used instead of your all-accounts rule</small></div><span class="t-chip plain own">Lucid 50K</span></div></div>
+                    </div>
+                    <div class="t-tiles" aria-hidden="true">
+                      <div><span>Adherence rate</span><b>91.4%</b><small>Of rule checks</small></div>
+                      <div><span>Followed</span><b class="g">+$74.83</b><small>Average trade</small></div>
+                      <div><span>Broke a rule</span><b class="r">-$77.89</b><small>Average trade</small></div>
+                    </div>
+                  </div>
+                  <figcaption class="shot-note">Example data</figcaption>
+                </figure>
+              </article>
+
+              <article class="card" id="simulator" aria-labelledby="simulator-title">
+                <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-simulator"/></svg></span>Simulator <span class="tag">Free</span></p>
+                <h3 class="h3" id="simulator-title">Test your trading before you change it.</h3>
+                <p class="lede">Monte Carlo replays your logged results in random order, up to 10,000 times, to show the range of balances, drawdowns and losing streaks. What-If shows how your past trades change under different rules.</p>
+                <ul class="feat-points">
+                  <li>Test one trade a day, first hour only, or stopping after 2 losses</li>
+                  <li>Estimate how often your trading would pass a prop firm evaluation</li>
+                </ul>
+                <figure class="shot">
+                  <div class="ui t-stack" role="img" aria-label="The Monte Carlo simulator with example data: 1,000 simulated runs of 100 trades from a 50,000 dollar balance. The median run ends at 56,150 dollars and 9 in 10 runs end between 52,731 and 59,683 dollars.">
+                    <div class="t-panel" aria-hidden="true">
+                      <div class="t-simhead" style="margin-bottom:14px"><span class="t-seg"><span class="on">Monte Carlo</span><span>What-If</span></span><span>Hypothetical</span></div>
+                      <div class="t-panel-title" style="margin-bottom:8px">1,000 simulated runs of 100 trades</div>
+                      <div class="t-chart t-mc"><svg viewBox="0 0 530 222" aria-hidden="true" focusable="false"><g class="eq-grid"><line x1="46" x2="520" y1="103.5" y2="103.5"/><line x1="46" x2="520" y1="45.5" y2="45.5"/></g><text x="38" y="165" text-anchor="end" class="eq-axis">$50K</text><text x="38" y="107" text-anchor="end" class="eq-axis">$55K</text><text x="38" y="49" text-anchor="end" class="eq-axis">$60K</text><path d="M46 161.1L70 166.1L93 166.6L117 165.5L141 163.3L164 161.4L188 159.5L212 159.4L236 157.5L259 156.1L283 152.1L307 149.6L330 148.2L354 145.8L378 142.2L402 140.1L425 138.4L449 136.2L473 131.6L496 130.5L520 129.4L520 48.6L496 54.1L473 59.2L449 62.2L425 68.0L402 72.6L378 77.0L354 82.2L330 86.8L307 90.9L283 97.6L259 104.0L236 108.1L212 113.2L188 118.7L164 124.6L141 130.3L117 135.8L93 141.4L70 148.8L46 161.1Z" class="mc-b1"/><path d="M46 161.1L70 161.1L93 158.7L117 155.9L141 153.1L164 150.6L188 147.8L212 145.3L236 142.5L259 139.5L283 136.4L307 133.4L330 130.5L354 127.8L378 124.6L402 121.5L425 118.3L449 114.8L473 111.9L496 108.0L520 104.4L520 74.1L496 77.4L473 81.3L449 84.5L425 89.7L402 94.3L378 98.3L354 102.8L330 106.1L307 109.6L283 113.5L259 118.8L236 122.7L212 126.4L188 131.7L164 135.6L141 139.8L117 144.1L93 148.5L70 153.9L46 161.1Z" class="mc-b2"/><path d="M46 161.1L65 158.4L84 156.4L103 157.0L122 155.0L141 154.7L160 148.8L179 140.6L198 143.7L217 133.5L236 133.3L255 126.9L274 129.0L292 120.7L311 117.2L330 116.4L349 110.0L368 112.1L387 111.8L406 110.1L425 114.3L444 112.3L463 108.8L482 102.6L501 105.0L520 102.7M46 161.1L65 161.4L84 163.2L103 163.1L122 154.2L141 154.0L160 155.3L179 151.2L198 153.4L217 141.7L236 138.5L255 138.3L274 136.1L292 129.3L311 123.0L330 120.7L349 116.9L368 117.2L387 119.8L406 126.8L425 130.3L444 125.0L463 133.3L482 128.8L501 130.8L520 125.1M46 161.1L65 151.0L84 137.8L103 138.6L122 135.0L141 122.2L160 117.5L179 105.4L198 103.1L217 98.7L236 90.4L255 91.0L274 86.4L292 88.0L311 84.8L330 79.9L349 66.1L368 59.3L387 60.6L406 64.7L425 60.1L444 60.8L463 50.0L482 47.9L501 46.8L520 49.5M46 161.1L65 160.5L84 154.9L103 147.7L122 147.4L141 139.1L160 131.5L179 127.5L198 123.2L217 121.4L236 118.7L255 119.4L274 116.8L292 119.6L311 116.6L330 112.6L349 105.6L368 90.9L387 85.5L406 85.1L425 77.6L444 69.9L463 58.2L482 46.7L501 50.6L520 43.8M46 161.1L65 157.7L84 151.4L103 159.0L122 166.0L141 155.0L160 148.5L179 151.6L198 151.6L217 153.3L236 139.9L255 140.5L274 137.5L292 136.9L311 139.6L330 135.7L349 128.1L368 124.2L387 114.1L406 113.3L425 108.4L444 97.5L463 104.1L482 106.4L501 106.0L520 104.2M46 161.1L65 158.6L84 149.9L103 150.1L122 144.3L141 135.6L160 134.6L179 128.1L198 123.2L217 123.8L236 122.3L255 113.4L274 103.2L292 100.5L311 101.5L330 99.5L349 94.0L368 85.9L387 83.7L406 82.5L425 72.3L444 71.1L463 65.6L482 68.5L501 71.3L520 64.9M46 161.1L65 154.6L84 150.8L103 150.2L122 146.0L141 140.7L160 137.1L179 134.5L198 130.0L217 132.7L236 130.8L255 126.1L274 126.1L292 121.3L311 127.6L330 125.9L349 121.1L368 120.1L387 116.7L406 113.5L425 101.7L444 102.6L463 110.4L482 112.1L501 115.2L520 112.6M46 161.1L65 163.2L84 160.6L103 163.1L122 170.2L141 170.9L160 169.7L179 165.9L198 165.5L217 172.6L236 171.0L255 168.7L274 161.2L292 155.9L311 159.2L330 150.3L349 145.5L368 146.9L387 139.9L406 134.8L425 138.4L444 135.8L463 129.5L482 124.2L501 117.2L520 122.2M46 161.1L65 152.7L84 153.3L103 140.9L122 148.2L141 150.5L160 138.5L179 137.1L198 132.4L217 130.7L236 124.7L255 117.0L274 114.6L292 107.9L311 104.5L330 98.3L349 102.5L368 103.9L387 97.4L406 97.9L425 94.9L444 101.8L463 106.6L482 100.0L501 98.7L520 96.0M46 161.1L65 158.5L84 157.2L103 157.1L122 150.7L141 151.5L160 152.0L179 151.1L198 146.6L217 148.9L236 143.0L255 146.6L274 149.1L292 143.7L311 140.5L330 143.5L349 135.4L368 124.9L387 120.6L406 118.4L425 110.3L444 109.0L463 108.8L482 107.8L501 103.0L520 100.4M46 161.1L65 153.0L84 153.7L103 157.7L122 160.6L141 159.4L160 156.6L179 153.8L198 159.1L217 160.9L236 166.1L255 159.3L274 159.2L292 157.0L311 157.2L330 156.5L349 149.3L368 143.9L387 141.5L406 141.7L425 142.3L444 140.5L463 141.8L482 144.8L501 139.7L520 136.8M46 161.1L65 158.4L84 153.9L103 151.8L122 148.7L141 147.2L160 143.7L179 136.1L198 132.3L217 120.0L236 110.2L255 108.7L274 105.5L292 102.7L311 104.5L330 106.6L349 104.6L368 101.1L387 107.3L406 111.9L425 107.2L444 105.2L463 99.0L482 100.8L501 94.0L520 87.5M46 161.1L65 159.5L84 149.0L103 136.3L122 122.1L141 120.2L160 123.7L179 120.4L198 123.9L217 115.0L236 113.1L255 115.1L274 112.5L292 106.8L311 101.8L330 104.6L349 106.6L368 94.6L387 89.3L406 83.9L425 76.8L444 74.3L463 77.0L482 68.8L501 56.6L520 54.3M46 161.1L65 155.0L84 147.8L103 152.3L122 152.5L141 154.1L160 150.1L179 155.3L198 152.6L217 156.6L236 153.2L255 145.7L274 131.8L292 130.2L311 124.8L330 115.9L349 110.3L368 107.0L387 104.0L406 103.6L425 103.3L444 97.0L463 92.3L482 90.1L501 91.5L520 93.2" class="mc-run"/><line x1="46" x2="520" y1="161.5" y2="161.5" class="eq-zero"/><path d="M46 161.1L70 157.2L93 153.6L117 150.2L141 146.2L164 142.4L188 139.3L212 136.2L236 132.7L259 129.3L283 126.4L307 122.5L330 118.4L354 115.4L378 111.8L402 108.4L425 105.0L449 100.9L473 97.3L496 93.5L520 89.6" class="eq-line"/><circle cx="520" cy="89.6" r="4" fill="#6366f1"/><text x="46" y="216" class="eq-axis">Start</text><text x="520" y="216" text-anchor="end" class="eq-axis">100 trades</text></svg></div>
+                      <div class="t-legend"><span>Median</span><span style="--k:#34376f">Half of runs</span><span style="--k:#252745">9 in 10 runs</span></div>
+                    </div>
+                    <div class="t-tiles" aria-hidden="true">
+                      <div><span>Median ending</span><b>$56,150</b><small>From $50,000</small></div>
+                      <div><span>Median drawdown</span><b>$865</b><small>Largest in each run</small></div>
+                      <div><span>Losing streak</span><b>5 trades</b><small>Median, 1 in 20 hit 7</small></div>
+                    </div>
+                  </div>
+                  <figcaption class="shot-note">Example data. Results are hypothetical, not a prediction. Needs at least 10 logged trades. It doesn't replay markets or place paper trades.</figcaption>
+                </figure>
+              </article>
+            </div>
+
             <!-- Prop Firm Command Center -->
             <article class="feat" id="prop" aria-labelledby="prop-title">
               <div class="feat-head">
@@ -1741,71 +1931,41 @@
                   <h3 class="h3" id="prop-title">Every prop firm account. One command center.</h3>
                 </div>
                 <div>
-                  <p class="lede" style="margin-top:0">Link each evaluation or funded account to your journal. Tradeprint tracks profit targets, drawdown, consistency and payouts against that account's rules, and what you actually made after costs.</p>
-                  <p class="feat-fine">Rule templates for Topstep, Apex Trader Funding, Lucid Trading, Tradeify, My Funded Futures, FundedNext Futures, Take Profit Trader and Alpha Futures, or your own custom rules.</p>
+                  <p class="lede" style="margin-top:0">See how close each account is to its drawdown floor, and how far it is from the target. Enter your firm's rules once, link the account you log to, and every trade updates the picture.</p>
+                  <p class="feat-fine">Tracks static, end-of-day and intraday trailing drawdown, daily loss, trading days, consistency and payout requirements. Start from a size preset or save your own rule templates. Financial Overview adds up every fee, reset and payout, so you know what prop trading has really made you.</p>
                 </div>
               </div>
               <figure class="shot">
-                <div class="ui pr-stage" role="img" aria-label="Prop Firm Command Center with example accounts: a 50K evaluation that is on track at 72 percent of its 3,000 dollar goal, its stages from purchase to first payout, and a table of three prop accounts with their status.">
-                  <div class="pr-col" aria-hidden="true">
-                    <div class="t-prop-main">
-                      <div class="t-prop-firm">Apex Trader Funding</div>
-                      <div class="t-prop-title">50K EOD Evaluation</div>
-                      <div class="t-prop-meta"><span class="t-ppill stage">Evaluation</span><span class="t-ppill green">On Track</span><span class="t-prop-nick">Linked: Apex 50K</span></div>
-                      <div class="t-phstats">
-                        <div><span>Tracked Balance</span><b>$52,172.00</b></div>
-                        <div><span>Evaluation Profit</span><b class="g">+$2,172.00</b></div>
-                        <div><span>Trading Days</span><b>9</b></div>
-                        <div><span>Trades</span><b>14</b></div>
-                      </div>
-                      <div class="t-goal">
-                        <div class="t-goal-row"><span>Goal $3,000</span><span>72.4%</span></div>
-                        <div class="t-progress"><i style="width:72.4%"></i></div>
-                        <div class="t-goal-sub">$828 to target</div>
-                      </div>
-                    </div>
+                <div class="ui pr-stage" role="img" aria-label="Prop Firm Command Center with three example accounts: a Topstep evaluation 420 dollars above its drawdown floor and marked close to drawdown, an Apex evaluation 828 dollars from its target, and a funded Lucid account with its payout buffer built. Below, a lifetime break-even bar shows 2,240 dollars received against 1,186 dollars of costs.">
+                  <div class="t-tiles pr-tape" aria-hidden="true">
+                    <div><span>Active evaluations</span><b>2</b></div>
+                    <div><span>Active funded</span><b>1</b></div>
+                    <div><span>Net P&amp;L</span><b class="g">+$3,447</b></div>
+                    <div class="hide-sm"><span>Evaluations passed</span><b>1</b></div>
+                    <div><span>Payouts received</span><b>$2,240</b></div>
                   </div>
-                  <div class="pr-col" aria-hidden="true">
-                    <div class="t-stats pr-portfolio hide-sm">
-                      <div class="t-stat"><div class="t-stat-label">Active Accounts</div><div class="t-stat-value">3</div></div>
-                      <div class="t-stat"><div class="t-stat-label">Evaluations</div><div class="t-stat-value">2</div></div>
-                      <div class="t-stat"><div class="t-stat-label">Funded / Qualified</div><div class="t-stat-value">1</div></div>
-                      <div class="t-stat"><div class="t-stat-label">Live</div><div class="t-stat-value">0</div></div>
-                    </div>
-                    <div class="t-panel" style="padding-bottom:0;overflow:hidden">
-                      <div class="t-panel-head" style="margin-bottom:0"><div class="t-panel-title">Accounts</div></div>
-                      <div style="margin:0 -20px">
-                        <table class="t-ptable">
-                          <thead><tr><th class="hide-sm">Firm</th><th>Account</th><th class="hide-sm">Stage</th><th>P&amp;L</th><th>Status</th></tr></thead>
-                          <tbody>
-                            <tr><td class="hide-sm">Apex Trader Funding</td><td class="acct">50K EOD Evaluation<small class="sm-only">Apex Trader Funding</small></td><td class="hide-sm">Evaluation</td><td class="pnl g">+$2,172</td><td><span class="t-ppill green">On Track</span></td></tr>
-                            <tr><td class="hide-sm">Lucid Trading</td><td class="acct">50K LucidFlex Funded<small class="sm-only">Lucid Trading</small></td><td class="hide-sm">Funded</td><td class="pnl g">+$2,855</td><td><span class="t-ppill green">Payout Appears Eligible</span></td></tr>
-                            <tr><td class="hide-sm">Topstep</td><td class="acct">50K Trading Combine<small class="sm-only">Topstep</small></td><td class="hide-sm">Evaluation</td><td class="pnl g">+$1,480</td><td><span class="t-ppill green">On Track</span></td></tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
+                  <div class="t-pcards" aria-hidden="true">
+                    <div class="t-pcard"><div class="t-pcard-top"><div style="min-width:0"><b>Topstep 50K</b><span>Topstep · $50,000 · Evaluation</span></div><span class="t-chip warn">Close to drawdown</span></div><div class="t-pcard-money"><div><span>Balance</span><b>$48,420</b></div><div><span>Net P&amp;L</span><b class="r">-$1,580</b></div></div><div><div class="t-cor"><i class="danger" style="width:10%"></i><i class="fill down" style="left:8.4%;width:31.6%"></i><i class="end" style="left:0"></i><i class="end goal" style="left:100%"></i><i class="now" style="left:8.4%"></i></div><div class="t-cor-ends"><div><b class="w">$420 above floor</b><span>Floor $48,000</span></div><div><b>$4,580 to go</b><span>Target $53,000</span></div></div></div><div class="t-meters"><div class="t-meter"><div>Daily loss today<b>$310 of $1,000</b></div><div class="t-bar"><i class="" style="width:31%"></i></div></div><div class="t-meter"><div>Trading days<b>6, needs 5</b></div><div class="t-bar"><i class="gr" style="width:100%"></i></div></div></div></div>
+                    <div class="t-pcard"><div class="t-pcard-top"><div style="min-width:0"><b>Apex 50K</b><span>Apex · $50,000 · Evaluation</span></div><span class="t-chip">On track</span></div><div class="t-pcard-money"><div><span>Balance</span><b>$52,172</b></div><div><span>Net P&amp;L</span><b class="g">+$2,172</b></div></div><div><div class="t-cor"><i class="danger" style="width:16.7%"></i><i class="fill" style="left:0;width:72.4%"></i><i class="end" style="left:0"></i><i class="end goal" style="left:100%"></i><i class="now" style="left:72.4%"></i></div><div class="t-cor-ends"><div><b>$2,172 above floor</b><span>Floor $50,000</span></div><div><b>$828 to go</b><span>Target $53,000</span></div></div></div><div class="t-meters"><div class="t-meter"><div>Daily loss today<b>$0 of $1,000</b></div><div class="t-bar"><i class="" style="width:0%"></i></div></div><div class="t-meter"><div>Consistency<b>31.4% of 50%</b></div><div class="t-bar"><i class="gr" style="width:31.4%"></i><em style=left:50%></em></div></div></div></div>
+                    <div class="t-pcard"><div class="t-pcard-top"><div style="min-width:0"><b>Lucid 50K</b><span>Lucid Trading · $50,000 · Funded</span></div><span class="t-chip">On track</span></div><div class="t-pcard-money"><div><span>Balance</span><b>$52,855</b></div><div><span>Net P&amp;L</span><b class="g">+$2,855</b></div></div><div><div class="t-cor"><i class="danger" style="width:16.7%"></i><i class="fill" style="left:0;width:95.2%"></i><i class="end" style="left:0"></i><i class="end goal" style="left:70%"></i><i class="now" style="left:95.2%"></i></div><div class="t-cor-ends"><div><b>$2,855 above floor</b><span>Floor $50,000</span></div><div><b>Payout buffer built</b><span>Payout buffer $52,100</span></div></div></div><div class="t-meters"><div class="t-meter"><div>Daily loss today<b>$0 of $1,000</b></div><div class="t-bar"><i class="" style="width:0%"></i></div></div><div class="t-meter"><div>Winning days of $150+<b>4 of 5</b></div><div class="t-bar"><i class="" style="width:80%"></i></div></div></div></div>
                   </div>
-                    <div class="t-journey pr-journey" aria-hidden="true">
-                      <div class="t-jstep done"><div class="t-jdot"></div><div class="t-jlabel">Purchased</div><div class="t-jsub">Sep 24</div></div>
-                      <div class="t-jstep active"><div class="t-jdot"></div><div class="t-jlabel">Evaluation</div><div class="t-jsub">Evaluation</div></div>
-                      <div class="t-jstep todo hide-sm"><div class="t-jdot"></div><div class="t-jlabel">Passed</div><div class="t-jsub"></div></div>
-                      <div class="t-jstep todo"><div class="t-jdot"></div><div class="t-jlabel">Funded</div><div class="t-jsub"></div></div>
-                      <div class="t-jstep todo"><div class="t-jdot"></div><div class="t-jlabel">Payout #1</div><div class="t-jsub"></div></div>
-                    </div>
+                  <div class="t-fin" aria-hidden="true">
+                    <div class="t-be">Lifetime break-even<b class="g">Broken even</b><div class="t-bar"><i class="gr" style="width:95%"></i><em style="left:50.3%;top:-4px;height:17px"></em></div><div class="t-cor-ends"><div><b>$2,240 received</b><span>2 payouts</span></div><div><b>$1,054 ahead</b><span>Net cost $1,186 after refunds</span></div></div></div>
+                    <div class="t-tiles"><div><span>Total expenses</span><b class="r">$1,333</b><small>$147 refunded</small></div><div><span>Net profit</span><b class="g">+$1,054</b><small>Payouts less costs</small></div><div><span>ROI</span><b class="g">+88.9%</b><small>On net cost</small></div></div>
+                  </div>
                 </div>
-                <figcaption class="shot-note">Example accounts. Always verify rules with your prop firm. Firm names belong to their owners; Tradeprint isn't affiliated with any prop firm.</figcaption>
+                <figcaption class="shot-note">Example accounts. Your firm's dashboard is the official record. Firm names belong to their owners; Tradeprint isn't affiliated with any prop firm.</figcaption>
               </figure>
             </article>
 
             <!-- Economic news + Mentorship -->
             <div class="feat duo">
               <article class="card" id="news" aria-labelledby="news-title">
-                <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-news"/></svg></span>Economic news <span class="tag">Free</span></p>
-                <h3 class="h3" id="news-title">Know what's on the calendar before you trade.</h3>
-                <p class="lede">High-impact U.S. releases from the BLS, BEA, Census Bureau, Federal Reserve and Department of Labor, on your calendar with actual and previous figures.</p>
+                <p class="module"><span class="module-icon" aria-hidden="true"><svg class="ico"><use href="#i-news"/></svg></span>News and market hours <span class="tag">Free</span></p>
+                <h3 class="h3" id="news-title">Know what's scheduled, and what's closed.</h3>
+                <p class="lede">U.S. economic releases with impact levels, actual and previous figures, plus holidays, early closes and reopening times for U.S. stocks, options and CME index, metals and energy futures.</p>
                 <figure class="shot">
-                  <div class="ui t-econ-body" role="img" aria-label="Economic News with example values: an expanded Employment Situation release showing nonfarm payrolls, the unemployment rate and average hourly earnings, actual versus previous, with Consumer Price Index and FOMC Statement cards below.">
+                  <div class="ui t-econ-body" role="img" aria-label="Economic News with example values: an expanded Employment Situation release showing nonfarm payrolls, the unemployment rate and average hourly earnings, actual versus previous, with an FOMC Statement card below. Under them, Labor Day market hours: U.S. stocks closed, CME index futures closing early at 1:00 PM Eastern, and metals and energy futures at 2:30 PM.">
                     <div class="t-ecard open" aria-hidden="true">
                       <div class="t-ecard-head"><span class="t-ecard-time">8:30 AM ET</span><span class="t-epill">Released</span><span class="t-chev"></span><span class="t-ecard-name">Employment Situation</span></div>
                       <div class="t-ecard-body">
@@ -1819,11 +1979,16 @@
                         <span class="t-elink">View Official Release ↗</span>
                       </div>
                     </div>
-                    <div class="t-ecard" aria-hidden="true"><div class="t-ecard-head"><span class="t-ecard-time">8:30 AM ET</span><span class="t-ecard-name">Consumer Price Index</span><span class="t-chev"></span></div></div>
                     <div class="t-ecard" aria-hidden="true"><div class="t-ecard-head"><span class="t-ecard-time">2:00 PM ET</span><span class="t-ecard-name">FOMC Statement</span><span class="t-chev"></span></div></div>
+                    <div class="t-ecard t-mh" aria-hidden="true">
+                      <div class="t-ecard-head"><svg class="t-ico"><use href="#i-closed"/></svg><span class="t-ecard-name">Labor Day <span>· Monday, Sep 7, 2026</span></span></div>
+                      <div class="t-mhrow"><div>US Stocks &amp; ETFs<small>NYSE / Nasdaq</small></div><div>Closed<small>Reopens Tue, 9:30 AM ET</small></div></div>
+                      <div class="t-mhrow"><div>CME Equity Index Futures<small>ES, MES, NQ, MNQ, YM, RTY</small></div><div>Early close: 1:00 PM ET<small>Reopens 6:00 PM ET</small></div></div>
+                      <div class="t-mhrow hide-sm"><div>COMEX Metals Futures<small>GC, MGC, SI, SIL</small></div><div>Early close: 2:30 PM ET<small>Reopens 6:00 PM ET</small></div></div>
+                    </div>
                     <div class="t-enote" aria-hidden="true">Times are shown in your local time zone alongside the official Eastern time.</div>
                   </div>
-                  <figcaption class="shot-note">Example events and values. Not live data.</figcaption>
+                  <figcaption class="shot-note">Example events and values, not live data. Check hours with your broker.</figcaption>
                 </figure>
               </article>
 
@@ -1918,9 +2083,9 @@
                   <ul class="tool-list">
                     <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-share"/></svg></span><h4>Share cards <span class="tag">Free</span></h4><p>Story, square and wide images of a trade, day, week or month.</p></li>
                     <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-notes"/></svg></span><h4>Notes <span class="tag">Free</span></h4><p>Daily and freeform notes with charts, saved as you write.</p></li>
-                    <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-alert"/></svg></span><h4>Trading rules <span class="tag">Free</span></h4><p>Checks for time windows, trade counts, daily loss and weekdays.</p></li>
+                    <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-rules"/></svg></span><h4>Checklists <span class="tag">Free</span></h4><p>List what a setup needs and check it off live before you enter.</p></li>
                     <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-markets"/></svg></span><h4>Every market</h4><p>Shares, futures, options, forex and crypto in one journal.</p></li>
-                    <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-briefcase"/></svg></span><h4>Multiple accounts</h4><p>Up to 5 on Free, unlimited on Pro. Separate or combined.</p></li>
+                    <li class="tool"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-briefcase"/></svg></span><h4>Multiple accounts</h4><p>Log one trade to several at once. Up to 5 on Free, unlimited on Pro.</p></li>
                     <li class="tool tool-soon"><span class="ov-ico" aria-hidden="true"><svg class="ico"><use href="#i-upload"/></svg></span><h4>Automatic broker imports <span class="tag tag-soon">Coming soon</span></h4><p>We're building automatic trade imports from supported brokers. It isn't available yet, so for now trades are logged manually.</p></li>
                   </ul>
                 </div>
@@ -1979,7 +2144,7 @@
       <div class="wrap">
         <img class="logo-img closing-mark" src="/assets/tradeprint-logo-768.png" srcset="/assets/tradeprint-logo-128.png 128w, /assets/tradeprint-logo-768.png 768w" sizes="128px" width="768" height="768" alt="" loading="lazy" decoding="async"/>
         <h2 class="h2" id="closing-title">Your Tradeprint starts with your next trade.</h2>
-        <p>Create a free account, log a trade, and let the patterns build from there.</p>
+        <p>Create a free account, set your rules, log a trade, and let the patterns build from there.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary btn-lg" href="/app" data-session-label="Open your dashboard">Create your free account</a>
           <a class="btn btn-secondary btn-lg" href="/app" data-session-hide>Log in</a>
@@ -1995,12 +2160,14 @@
           <img class="logo-img" src="/assets/tradeprint-logo-128.png" width="34" height="34" alt="Tradeprint" loading="lazy" decoding="async"/>
           <span class="wordmark" aria-hidden="true">trade<span>print</span></span>
         </a>
-        <p>Trading journal software and trading analytics for futures, stock and options traders.</p>
+        <p>Trading journal, rules, simulator and analytics for futures, stock and options traders.</p>
       </div>
 
       <nav class="footer-col" aria-label="Product">
         <p class="footer-title">Product</p>
         <a href="#journal">Trading journal</a>
+        <a href="#rules">Trading rules</a>
+        <a href="#simulator">Trade simulator</a>
         <a href="#analytics">Trading analytics</a>
         <a href="#prop">Prop firm tracking</a>
         <a href="#pricing">Free and Pro</a>
