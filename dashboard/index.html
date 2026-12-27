@@ -8771,9 +8771,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <path d="${path}" class="eq-line" mask="url(#tpaFocus)"/>
         ${bars}
         ${line(yBar(0), 'eq-zero')}
-        <path d="${dip}L${x(n - 1).toFixed(1)} ${yDd(0).toFixed(1)}Z" class="tpa-dd-area"/>
-        <path d="${dip}" class="tpa-dd-line"/>
-        ${line(yDd(0), 'eq-zero')}
         ${labels}${ticks}
         <line class="eq-cursor" y1="${tops[0]}" y2="${bottom}" x1="0" x2="0"/>
         <circle class="eq-dot" r="4.5" cx="0" cy="0"/>
