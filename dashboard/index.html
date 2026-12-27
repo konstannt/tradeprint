@@ -2463,79 +2463,62 @@ body.light { --mh: #0a74d6; --mh-soft: rgba(10, 116, 214, 0.08); --mh-line: rgba
   width: var(--mh-fit-w, var(--mh-width));
   height: 18px;
   border-radius: 5px;
-  border: 1px solid var(--mh-line);
+  border: 1px solid var(--line-strong);
   background: var(--overlay);
+  cursor: pointer;
   z-index: 1;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.cal-day-hours:focus-visible { outline: none; background: var(--raised); border-color: var(--mh); box-shadow: 0 0 0 1px var(--mh-line); }
+@media (hover: hover) and (pointer: fine) {
+  .cal-day-hours:hover { background: var(--raised); border-color: var(--mh-line); }
 }
 .cal-day-hours .mh-icon { flex-shrink: 1; width: 11px; height: 11px; }
 .cal-cell:has(.cal-day-news) .cal-day-hours { left: calc(var(--mh-inset) + var(--mh-news-w, 32px) + var(--mh-fit-gap, var(--mh-gap))); }
 .cal-cell.mh-no-room .cal-plus { display: none; }
 .cal-cell.other-month .cal-day-hours { opacity: 0.55; }
 
-.cal-week-cell { position: relative; }
-.cal-week-hours { position: absolute; top: 7px; right: 7px; display: inline-flex; gap: 4px; }
-.cal-week-hours .mh-icon { width: 13px; height: 13px; }
+/* Banner in the day and week modals. Built on .econ-day-strip, so it matches the news banner above it.
+   One line when it fits, otherwise the summary moves below the title: see mhFitStrips(). */
+.econ-day-strip.mh-strip { flex: 0 0 auto; margin-top: 8px; }
+.econ-day-strip.mh-strip .econ-day-strip-icon svg { stroke: var(--mh); }
+.econ-day-strip[style*="none"] + .mh-strip { margin-top: 14px; }
+.econ-day-strip.mh-strip[hidden] { display: none; }
+.econ-day-strip.mh-strip:hover { border-color: var(--mh-line); }
+.mh-strip-text { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; gap: 10px; }
+.mh-strip-title, .mh-strip-sub { white-space: nowrap; }
+.mh-strip-title { flex: 0 0 auto; }
+.mh-strip-title b { color: var(--text); font-weight: 600; }
+.mh-strip-sub { flex: 1 1 auto; min-width: 0; padding-left: 10px; border-left: 1px solid var(--line); overflow: hidden; }
+.mh-strip.is-stacked .mh-strip-text { display: block; }
+.mh-strip.is-stacked .mh-strip-title, .mh-strip.is-stacked .mh-strip-sub { display: block; white-space: normal; }
+.mh-strip.is-stacked .mh-strip-sub { margin-top: 2px; padding-left: 0; border-left: 0; font-size: var(--fs-sm); }
 
-/* Day and week modals */
-.mh-section {
-  flex: 0 0 auto;
-  margin: 14px 28px 0;
-  border: 1px solid var(--line-soft);
-  border-left: 3px solid var(--mh);
-  border-radius: var(--r-md);
-  background: var(--bg2);
-  overflow: hidden;
-}
-.mh-section[hidden] { display: none; }
-.mh-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 9px 12px;
-  border: 0;
-  background: none;
-  color: var(--text2);
-  font: inherit;
-  font-size: var(--fs-md);
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-}
-.mh-head.is-static { cursor: default; }
-.mh-head:not(.is-static):hover { background: var(--hover); }
-.mh-head:focus-visible, .mh-day-head:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
-.mh-head-text { flex: 1 1 auto; min-width: 0; }
-.mh-head-title { display: block; color: var(--text); font-weight: 600; }
-.mh-head-sub { display: block; margin-top: 1px; font-size: var(--fs-sm); }
-.mh-chevron { flex: 0 0 auto; width: 7px; height: 7px; margin: 0 4px 0 6px; border-right: 1.6px solid var(--text2); border-bottom: 1.6px solid var(--text2); transform: rotate(-45deg); transition: transform var(--dur) var(--ease); }
-[aria-expanded="true"] > .mh-chevron { transform: rotate(45deg); }
-.mh-body[hidden], .mh-day-body[hidden] { display: none; }
+/* Market Hours modal. Layout, size and stacking come from the Economic News modal classes. */
+.mh-modal .econ-modal-kicker { color: var(--mh); }
+.mh-modal .day-modal-box:focus { outline: none; }
+.mh-card { flex: 0 0 auto; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--bg2); overflow: hidden; }
+.mh-card .mh-row:first-child { border-top: 0; }
+.mh-day-title { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: var(--fs-base); font-weight: 600; color: var(--text); line-height: 1.35; }
+.mh-day-title:first-child { margin-top: 0; }
+.mh-day-sub { margin: -4px 0 2px 22px; font-size: var(--fs-sm); color: var(--text2); line-height: 1.45; }
 
-.mh-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 12px; border-top: 1px solid var(--line-soft); }
+.mh-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 12px 14px; border-top: 1px solid var(--line-soft); }
 .mh-market { font-size: var(--fs-md); font-weight: 600; color: var(--text); line-height: 1.35; }
 .mh-instruments { margin-top: 2px; font-size: var(--fs-xs); color: var(--text2); overflow-wrap: anywhere; }
 .mh-main { font-size: var(--fs-md); font-weight: 600; color: var(--text); line-height: 1.35; }
 .mh-row.is-pending .mh-main { font-weight: 500; color: var(--text2); }
 .mh-extra { margin-top: 2px; font-size: var(--fs-sm); color: var(--text2); line-height: 1.45; }
 .mh-main, .mh-extra { font-variant-numeric: tabular-nums; }
-.mh-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 9px 12px 10px; border-top: 1px solid var(--line-soft); font-size: var(--fs-xs); line-height: 1.5; color: var(--text2); }
+.mh-foot { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: var(--fs-xs); line-height: 1.5; color: var(--text2); }
 .mh-foot a { color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .mh-foot a:hover { text-decoration: underline; }
-
-/* Week modal: one line per affected day, opens to the same detail */
-.mh-day { border-top: 1px solid var(--line-soft); }
-.mh-day-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--fs-md); line-height: 1.35; text-align: left; cursor: pointer; }
-.mh-day-head:hover { background: var(--hover); }
-.mh-day-body { background: var(--inset); }
 
 @media (max-width: 768px) {
   .cal-day-hours { --mh-inset: 2px; --mh-gap: 2px; --mh-width: 12px; height: 12px; border-radius: 3px; }
   .cal-day-hours .mh-icon { width: 8px; height: 8px; stroke-width: 2.4; }
-  .cal-week-hours { position: static; order: -1; }
-  .cal-week-cell::before { order: -2; }
-  .mh-section { margin: 12px 16px 0; }
+  .econ-day-strip.mh-strip { margin-top: 8px; }
+  .econ-day-strip[style*="none"] + .mh-strip { margin-top: 12px; }
 }
 @media (max-width: 480px) {
   .mh-row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px 12px; }
@@ -2580,36 +2563,6 @@ body.light { --mh: #0a74d6; --mh-soft: rgba(10, 116, 214, 0.08); --mh-line: rgba
   .cal-day-news svg { width: 8px; height: 8px; }
 }
 
-.econ-news-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 11px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--neg-line);
-  background: var(--neg-soft);
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.econ-news-btn:hover { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.18); }
-.econ-news-btn svg { width: 14px; height: 14px; stroke: var(--danger); fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-.econ-news-btn.standard { border-color: var(--warn-line); background: var(--warn-soft); }
-.econ-news-btn.standard:hover { border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.18); }
-.econ-news-btn.standard svg { stroke: var(--warn); }
-.econ-news-btn-short { display: none; }
-
-@media (max-width: 640px) {
-  .econ-news-btn-long { display: none; }
-  .econ-news-btn-short { display: inline; }
-}
-
 .econ-day-strip {
   display: flex;
   align-items: center;
@@ -2643,7 +2596,10 @@ body.light { --mh: #0a74d6; --mh-soft: rgba(10, 116, 214, 0.08); --mh-line: rgba
 .econ-day-strip-sep { margin: 0 6px; opacity: 0.55; }
 .econ-day-strip-chevron { flex: 0 0 auto; margin-left: auto; font-size: 17px; line-height: 1; opacity: 0.5; transition: opacity var(--dur) var(--ease); }
 .econ-day-strip:hover .econ-day-strip-chevron { opacity: 1; }
-.econ-day-strip.is-summary .econ-day-strip-events { display: none; }
+.econ-day-strip.is-summary .econ-day-strip-events, .econ-day-strip.is-short .econ-day-strip-word { display: none; }
+.econ-day-strip.is-short { gap: 6px; padding: 8px 9px; }
+.econ-day-strip.is-short .econ-day-strip-events { padding-left: 6px; }
+.econ-day-strip.is-short .econ-day-strip-sep { margin: 0 3px; }
 
 @media (max-width: 768px) {
   .econ-day-strip { width: calc(100% - 32px); margin: 12px 16px 0; }
@@ -6395,6 +6351,23 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
       <button type="button" class="econ-filter-btn" data-impact="standard" aria-pressed="false" onclick="setEconImpactFilter('standard')">Standard Impact <span class="econ-filter-count"></span></button>
     </div>
     <div class="day-modal-body econ-modal-body" id="econModalBody"></div>
+  </div>
+</div>
+
+  <!-- MARKET HOURS & HOLIDAYS MODAL -->
+<div class="day-modal-overlay econ-modal mh-modal" id="mhModal" onmousedown="handleMhModalPointerDown(event)" onclick="handleMhModalClick(event)">
+  <div class="day-modal-box econ-modal-box" id="mhModalBox" role="dialog" aria-modal="true" aria-labelledby="mhModalKicker mhModalTitle" tabindex="-1" onclick="event.stopPropagation()">
+    <div class="day-modal-header econ-modal-header">
+      <div>
+        <div class="econ-modal-kicker" id="mhModalKicker">Market Hours &amp; Holidays</div>
+        <div class="day-modal-date econ-modal-date" id="mhModalTitle"></div>
+        <div class="econ-modal-sub" id="mhModalSub"></div>
+      </div>
+      <div class="day-modal-header-actions">
+        <button class="day-modal-close" type="button" onclick="closeMhModal()" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="day-modal-body econ-modal-body" id="mhModalBody"></div>
   </div>
 </div>
 
@@ -11570,6 +11543,7 @@ let lastCalendarOpenAt = 0;
 
 function handleCalendarGridPointerUp(event) {
     if (handleCalendarNewsPointerUp(event)) return;
+    if (mhPressedIndicator(event)) return;
   const grid = document.getElementById('calGrid');
   const cell = event.target.closest('.cal-cell[data-date]');
 
@@ -24693,7 +24667,7 @@ function fitDayEconStrip() {
 let econStripFitFrame = 0;
 window.addEventListener('resize', () => {
   cancelAnimationFrame(econStripFitFrame);
-  econStripFitFrame = requestAnimationFrame(fitDayEconStrip);
+  econStripFitFrame = requestAnimationFrame(() => { fitDayEconStrip(); fitWeekEconStrip(); });
 });
 
 async function renderDayEconPreview(dateStr, options = {}) {
@@ -24737,38 +24711,59 @@ function openEconModalForDay() {
   if (econDayModalDate) openEconModal('day', econDayModalDate, econDayModalDate);
 }
 
-// ── week modal: News button ────────────────────────────────────
-function ensureEconWeekButton() {
-  let btn = document.getElementById('weekModalNewsBtn');
-  if (btn) return btn;
-  const share = document.getElementById('weekModalShareBtn');
-  if (!share || !share.parentElement) return null;
-  btn = document.createElement('button');
-  btn.type = 'button';
-  btn.id = 'weekModalNewsBtn';
-  btn.className = 'econ-news-btn';
-  btn.style.display = 'none';
-  btn.setAttribute('aria-label', 'Economic news for this week');
-  btn.addEventListener('click', e => { e.stopPropagation(); openEconModalForWeek(); });
-  share.parentElement.insertBefore(btn, share);
-  return btn;
+// ── week modal: news banner ────────────────────────────────────
+// The same strip as in the day modal, summarizing the week. It opens the weekly Economic News modal.
+function ensureEconWeekBlock() {
+  let block = document.getElementById('weekEconBlock');
+  if (block) return block;
+  const stats = document.getElementById('weekStats');
+  if (!stats) return null;
+  block = document.createElement('button');
+  block.type = 'button';
+  block.id = 'weekEconBlock';
+  block.className = 'econ-day-strip';
+  block.style.display = 'none';
+  block.addEventListener('click', e => { e.stopPropagation(); openEconModalForWeek(); });
+  stats.insertAdjacentElement('afterend', block);
+  return block;
+}
+
+function fitWeekEconStrip() {
+  const strip = document.getElementById('weekEconBlock');
+  const list = strip?.querySelector('.econ-day-strip-events');
+  if (!list || !document.getElementById('weekModal')?.classList.contains('active')) return;
+  const tooLong = () => list.scrollWidth > list.clientWidth + 1;
+  strip.classList.remove('is-short', 'is-summary');
+  if (tooLong()) strip.classList.add('is-short');   // "2 high · 10 standard"
+  if (tooLong()) strip.classList.add('is-summary'); // "News · 12 events"
 }
 
 async function renderWeekEconButton(startStr, endStr, options = {}) {
   if (!startStr || !endStr) return;
   econWeekModalRange = { start: startStr, end: endStr };
-  const btn = ensureEconWeekButton();
-  if (!btn) return;
+  const block = ensureEconWeekBlock();
+  if (!block) return;
 
   const paint = () => {
     if (!econWeekModalRange || econWeekModalRange.start !== startStr) return;
     const events = getEconEventsInRange(startStr, endStr);
-    btn.style.display = events.length ? 'inline-flex' : 'none';
-    btn.innerHTML = `${ECON_NEWS_ICON}<span>News ${events.length}</span>`;
-    if (!events.length) return;
-    btn.classList.toggle('standard', getEconGroupImpact(events) === 'standard');
-    btn.title = getEconCountLabel(events);
-    btn.setAttribute('aria-label', `Economic news for this week. ${getEconCountLabel(events)}`);
+    if (!events.length) {
+      block.style.display = 'none';
+      block.innerHTML = '';
+      return;
+    }
+    const n = countEconImpacts(events);
+    const impacts = [n.high && `${n.high} high`, n.standard && `${n.standard} standard`].filter(Boolean).map(x => `${x}<span class="econ-day-strip-word"> impact</span>`);
+    block.title = getEconCountLabel(events);
+    block.setAttribute('aria-label', `Economic news for this week. ${getEconCountLabel(events)}`);
+    block.innerHTML = `
+      <span class="econ-day-strip-icon">${ECON_NEWS_ICON}</span>
+      <span class="econ-day-strip-label"><b>News</b><span class="econ-day-strip-sep">·</span>${n.all} event${n.all === 1 ? '' : 's'}</span>
+      <span class="econ-day-strip-events">${impacts.join('<span class="econ-day-strip-sep">·</span>')}</span>
+      <span class="econ-day-strip-chevron" aria-hidden="true">›</span>`;
+    block.classList.toggle('standard', getEconGroupImpact(events) === 'standard');
+    block.style.display = '';
+    fitWeekEconStrip();
   };
 
   paint();
@@ -24988,8 +24983,8 @@ const mhRanges = new Map();          // 'start|end' → loadedAt
 const mhInflight = new Map();        // 'start|end' → Promise
 let mhDayDate = null;
 let mhWeekRange = null;
-let mhDayOpen = !window.matchMedia('(max-width: 768px)').matches;   // open on desktop, one tap on phones; keeps your choice
-let mhWeekOpenDays = new Set();
+let mhModalState = null;             // { mode: 'day' | 'week', start, end }
+let mhModalPointerStartedInside = false;
 
 function mhEscape(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25121,11 +25116,6 @@ function mhSummary(rows) {
 // A full closure in any market shows the calendar-off icon. Anything else shows the clock.
 function mhIconFor(rows) { return rows.some(r => r.exception_type === 'closed') ? MH_ICONS.closed : MH_ICONS.hours; }
 
-// A week can hold both, so it shows both.
-function mhWeekIcons(rows) {
-  return (rows.some(r => r.exception_type === 'closed') ? MH_ICONS.closed : '') + (rows.some(r => r.exception_type !== 'closed') ? MH_ICONS.hours : '');
-}
-
 function mhTooltip(rows) {
   return [mhEventName(rows), ...rows.map(r => {
     const t = mhDescribe(r);
@@ -25189,17 +25179,11 @@ if (typeof refreshCalendarEconIndicators === 'function') {
 function mhPaintCalendar() {
   const grid = document.getElementById('calGrid');
   if (!grid) return;
-  grid.querySelectorAll('.cal-day-hours, .cal-week-hours').forEach(el => el.remove());
+  grid.querySelectorAll('.cal-day-hours').forEach(el => el.remove());
   grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
     const rows = mhByDate[cell.dataset.date];
     if (!rows || !rows.length) return;
-    cell.insertAdjacentHTML('beforeend', `<div class="cal-day-hours" role="img" title="${mhEscape(mhTooltip(rows))}" aria-label="${mhEscape(`${mhEventName(rows)}: ${mhSummary(rows)}`)}">${mhIconFor(rows)}</div>`);
-  });
-  grid.querySelectorAll('.cal-week-cell[data-week-start]').forEach(cell => {
-    const days = mhDaysInRange(cell.dataset.weekStart, cell.dataset.weekEnd);
-    if (!days.length) return;
-    const text = days.map(d => `${mhDayFmt.format(new Date(`${d}T17:00:00Z`))}: ${mhEventName(mhByDate[d])}. ${mhSummary(mhByDate[d])}`).join('\n');
-    cell.insertAdjacentHTML('beforeend', `<div class="cal-week-hours" role="img" title="${mhEscape(text)}" aria-label="${mhEscape(text)}">${mhWeekIcons(days.flatMap(d => mhByDate[d]))}</div>`);
+    cell.insertAdjacentHTML('beforeend', `<div class="cal-day-hours" role="button" tabindex="0" aria-haspopup="dialog" title="${mhEscape(mhTooltip(rows))}" aria-label="${mhEscape(`${mhEventName(rows)}: ${mhSummary(rows)}`)}">${mhIconFor(rows)}</div>`);
   });
   mhWatchSizes();
 }
@@ -25217,6 +25201,7 @@ function mhSyncCalendar() {
     mhPaintCalendar();
     if (mhDayDate && document.getElementById('dayModal')?.classList.contains('active')) mhPaintDay();
     if (mhWeekRange && document.getElementById('weekModal')?.classList.contains('active')) mhPaintWeek();
+    mhRenderModal();
   });
 }
 
@@ -25228,6 +25213,29 @@ if (typeof renderCalendar === 'function') {
     return out;
   };
 }
+
+// Clicking, tapping, or pressing Enter or Space on the blue indicator opens its modal directly.
+// The rest of the cell still opens the day. Uses click, so a tap cannot also press something in the new modal.
+let mhIndicatorPressed = false;
+function mhPressedIndicator(event) {
+  const badge = event.target.closest?.('.cal-day-hours');
+  // Phones snap a tap to the nearest small target. One that really landed on the news indicator is not for this one.
+  const news = badge?.parentElement.querySelector('.cal-day-news');
+  mhIndicatorPressed = !!badge && !(news && event.clientX <= news.getBoundingClientRect().right);
+  return mhIndicatorPressed;
+}
+
+function mhOpenFromCalendar(event) {
+  const badge = event.target.closest?.('.cal-day-hours');
+  if (event.type === 'click' && event.detail && !mhIndicatorPressed) return; // detail is 0 when a screen reader activates it
+  mhIndicatorPressed = false;
+  if (!badge || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  const date = badge.closest('.cal-cell[data-date]')?.dataset.date;
+  if (date) openMhModal('day', date, date);
+}
+document.getElementById('calGrid')?.addEventListener('click', mhOpenFromCalendar);
+document.getElementById('calGrid')?.addEventListener('keydown', mhOpenFromCalendar);
 
 // ── shared detail ──────────────────────────────────────────────
 function mhRowsHtml(rows) {
@@ -25247,29 +25255,54 @@ function mhFootHtml(rows) {
     `<a href="${mhEscape(url)}" target="_blank" rel="noopener">${mhEscape(name)} schedule ↗</a>`).join('')}</div>`;
 }
 
-// ── day modal ──────────────────────────────────────────────────
+// ── banners in the day and week modals ─────────────────────────
+function mhStrip(id, anchorId, open) {
+  let strip = document.getElementById(id);
+  if (strip) return strip;
+  const anchor = document.getElementById(anchorId);
+  if (!anchor) return null;
+  strip = document.createElement('button');
+  strip.type = 'button';
+  strip.id = id;
+  strip.className = 'econ-day-strip mh-strip';
+  strip.hidden = true;
+  strip.setAttribute('aria-haspopup', 'dialog');
+  strip.addEventListener('click', e => { e.stopPropagation(); open(); });
+  anchor.insertAdjacentElement('afterend', strip);
+  return strip;
+}
+
+function mhPaintStrip(strip, rows, name, summary) {
+  strip.hidden = !rows.length;
+  strip.innerHTML = !rows.length ? '' : `
+    <span class="econ-day-strip-icon">${mhIconFor(rows)}</span>
+    <span class="mh-strip-text"><span class="mh-strip-title"><b>Market Hours &amp; Holidays</b>${name ? `<span class="econ-day-strip-sep">·</span>${mhEscape(name)}` : ''}</span><span class="mh-strip-sub">${mhText(summary)}</span></span>
+    <span class="econ-day-strip-chevron" aria-hidden="true">›</span>`;
+  mhFitStrips();
+}
+
+// Moves the summary below the title when both do not fit on one line.
+function mhFitStrips() {
+  document.querySelectorAll('.mh-strip:not([hidden])').forEach(strip => {
+    const text = strip.querySelector('.mh-strip-text');
+    const sub = strip.querySelector('.mh-strip-sub');
+    if (!text || !text.offsetParent) return;
+    strip.classList.remove('is-stacked');
+    strip.classList.toggle('is-stacked', sub.scrollWidth > sub.clientWidth + 1 || text.scrollWidth > text.clientWidth + 1);
+  });
+}
+let mhFitFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(mhFitFrame);
+  mhFitFrame = requestAnimationFrame(mhFitStrips);
+});
+
 function mhPaintDay() {
-  let box = document.getElementById('dayMarketHours');
-  if (!box) {
-    const anchor = document.getElementById('dayEconBlock') || document.getElementById('dayRuleBanner');
-    if (!anchor) return;
-    box = document.createElement('section');
-    box.id = 'dayMarketHours';
-    box.className = 'mh-section';
-    box.setAttribute('aria-label', 'Market Hours & Holidays');
-    box.addEventListener('click', e => {
-      if (!e.target.closest('.mh-head')) return;
-      mhDayOpen = !mhDayOpen;
-      mhPaintDay();
-      box.querySelector('.mh-head')?.focus();
-    });
-    anchor.insertAdjacentElement('afterend', box);
-  }
+  const strip = mhStrip('dayMarketHours', document.getElementById('dayEconBlock') ? 'dayEconBlock' : 'dayRuleBanner',
+    () => { if (mhDayDate) openMhModal('day', mhDayDate, mhDayDate); });
+  if (!strip) return;
   const rows = mhByDate[mhDayDate] || [];
-  box.hidden = !rows.length;
-  box.innerHTML = !rows.length ? '' : `<button type="button" class="mh-head" aria-expanded="${mhDayOpen}">
-      ${mhIconFor(rows)}<span class="mh-head-text"><span class="mh-head-title">Market Hours &amp; Holidays · ${mhEscape(mhEventName(rows))}</span><span class="mh-head-sub">${mhText(mhSummary(rows))}</span></span><span class="mh-chevron" aria-hidden="true"></span>
-    </button><div class="mh-body"${mhDayOpen ? '' : ' hidden'}>${mhRowsHtml(rows)}${mhFootHtml(rows)}</div>`;
+  mhPaintStrip(strip, rows, rows.length ? mhEventName(rows) : '', rows.length ? mhSummary(rows) : '');
 }
 
 function renderDayMarketHours(dateStr) {
@@ -25278,45 +25311,102 @@ function renderDayMarketHours(dateStr) {
   mhLoad(mhAddDays(dateStr, -7), mhAddDays(dateStr, 7)).then(() => { if (mhDayDate === dateStr) mhPaintDay(); });
 }
 
-// ── week modal ─────────────────────────────────────────────────
 function mhPaintWeek() {
   if (!mhWeekRange) return;
-  let box = document.getElementById('weekMarketHours');
-  if (!box) {
-    const anchor = document.getElementById('weekStats');
-    if (!anchor) return;
-    box = document.createElement('section');
-    box.id = 'weekMarketHours';
-    box.className = 'mh-section';
-    box.setAttribute('aria-label', 'Market Hours & Holidays this week');
-    box.addEventListener('click', e => {
-      const head = e.target.closest('.mh-day-head');
-      if (!head) return;
-      const d = head.dataset.date;
-      if (!mhWeekOpenDays.delete(d)) mhWeekOpenDays.add(d);
-      mhPaintWeek();
-      box.querySelector(`.mh-day-head[data-date="${d}"]`)?.focus();
-    });
-    anchor.insertAdjacentElement('afterend', box);
-  }
+  const strip = mhStrip('weekMarketHours', document.getElementById('weekEconBlock') ? 'weekEconBlock' : 'weekStats',
+    () => { if (mhWeekRange) openMhModal('week', mhWeekRange.start, mhWeekRange.end); });
+  if (!strip) return;
   const days = mhDaysInRange(mhWeekRange.start, mhWeekRange.end);
-  box.hidden = !days.length;
-  if (!days.length) { box.innerHTML = ''; return; }
-  box.innerHTML = `<div class="mh-head is-static">${mhWeekIcons(days.flatMap(d => mhByDate[d]))}<span class="mh-head-text"><span class="mh-head-title">Market Hours &amp; Holidays</span><span class="mh-head-sub">${days.length} day${days.length === 1 ? '' : 's'} affected this week</span></span></div>`
-    + days.map(d => {
-      const rows = mhByDate[d];
-      const open = mhWeekOpenDays.has(d);
-      return `<div class="mh-day"><button type="button" class="mh-day-head" data-date="${d}" aria-expanded="${open}">
-          ${mhIconFor(rows)}<span class="mh-head-text"><span class="mh-head-title">${mhEscape(mhDayFmt.format(new Date(`${d}T17:00:00Z`)))} · ${mhEscape(mhEventName(rows))}</span><span class="mh-head-sub">${mhText(mhSummary(rows))}</span></span><span class="mh-chevron" aria-hidden="true"></span>
-        </button><div class="mh-day-body"${open ? '' : ' hidden'}>${open ? mhRowsHtml(rows) : ''}</div></div>`;
-    }).join('') + mhFootHtml(days.flatMap(d => mhByDate[d]));
+  mhPaintStrip(strip, days.flatMap(d => mhByDate[d]), '', `${mhDayCount(days)} affected this week`);
 }
+
+function mhDayCount(days) { return `${days.length} day${days.length === 1 ? '' : 's'}`; }
 
 function renderWeekMarketHours(start, end) {
   mhWeekRange = { start, end };
-  mhWeekOpenDays = new Set();
   mhPaintWeek();
   mhLoad(start, end).then(() => { if (mhWeekRange && mhWeekRange.start === start) mhPaintWeek(); });
+}
+
+// ── Market Hours modal ─────────────────────────────────────────
+// Opens over the day modal, the week modal or the calendar. Closing it leaves whatever is underneath as it was.
+function mhModalIsOpen() { return !!mhModalState && !!document.getElementById('mhModal')?.classList.contains('active'); }
+
+function openMhModal(mode, start, end) {
+  const modal = document.getElementById('mhModal');
+  if (!modal) return;
+  mhModalState = { mode, start, end };
+  mhRenderModal();
+  modal.classList.add('active');
+  const box = document.getElementById('mhModalBox');
+  box.scrollTop = 0;
+  box.focus({ preventScroll: true });
+  mhLoad(start, end).then(mhRenderModal);
+}
+
+function closeMhModal() {
+  if (!mhModalState) return;
+  const { mode, start } = mhModalState;
+  document.getElementById('mhModal')?.classList.remove('active');
+  mhModalState = null;
+  // Focus goes back to what opened it.
+  const inside = id => document.getElementById(id)?.classList.contains('active');
+  const back = inside('weekModal') && mode === 'week' ? document.getElementById('weekMarketHours')
+    : inside('dayModal') ? document.getElementById('dayMarketHours')
+    : document.querySelector(`#calGrid .cal-cell[data-date="${start}"] .cal-day-hours`);
+  back?.focus({ preventScroll: true });
+}
+
+function handleMhModalPointerDown(event) {
+  mhModalPointerStartedInside = !!event.target.closest?.('.econ-modal-box');
+}
+
+function handleMhModalClick(event) {
+  if (event.target.closest?.('.econ-modal-box')) return;
+  if (mhModalPointerStartedInside) { mhModalPointerStartedInside = false; return; }
+  closeMhModal();
+}
+
+// Escape closes this modal only. Tab stays inside it.
+document.addEventListener('keydown', event => {
+  if (!mhModalIsOpen()) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeMhModal();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const box = document.getElementById('mhModalBox');
+  const items = [...box.querySelectorAll('button, a[href]')];
+  const first = items[0], last = items[items.length - 1], now = document.activeElement;
+  if (!box.contains(now) || (event.shiftKey && (now === first || now === box))) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+  else if (!event.shiftKey && now === last) { event.preventDefault(); first.focus(); }
+}, true);
+
+function mhRenderModal() {
+  if (!mhModalState) return;
+  const { mode, start, end } = mhModalState;
+  const days = mhDaysInRange(start, end);
+  const rows = days.flatMap(d => mhByDate[d]);
+  const title = document.getElementById('mhModalTitle');
+  const sub = document.getElementById('mhModalSub');
+  const body = document.getElementById('mhModalBody');
+  title.textContent = mode === 'day' ? formatEconDateLong(start) : `${formatEconDateShort(start)} to ${formatEconDateShort(end)}`;
+  if (!rows.length) {
+    sub.textContent = '';
+    body.innerHTML = '<div class="econ-empty">No changes to normal market hours.</div>';
+    return;
+  }
+  const card = list => `<div class="mh-card">${mhRowsHtml(list)}</div>`;
+  if (mode === 'day') {
+    sub.innerHTML = `${mhEscape(mhEventName(rows))} · ${mhText(mhSummary(rows))}`;
+    body.innerHTML = card(rows) + mhFootHtml(rows);
+    return;
+  }
+  sub.textContent = `${mhDayCount(days)} affected this week`;
+  body.innerHTML = days.map(d => `<div class="mh-day-title">${mhIconFor(mhByDate[d])}<span>${mhEscape(formatEconDateHeading(d))} · ${mhEscape(mhEventName(mhByDate[d]))}</span></div>
+    <div class="mh-day-sub">${mhText(mhSummary(mhByDate[d]))}</div>${card(mhByDate[d])}`).join('') + mhFootHtml(rows);
 }
 
 // ═══════════════════════════════════════════════════════════════
