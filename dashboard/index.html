@@ -4573,11 +4573,11 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 .pf-choices small { color: var(--text2); font-size: var(--fs-sm); }
 
 /* Tabs */
-.pf-tabs { display: flex; gap: 2px; margin: -6px 0 20px; border-bottom: 1px solid var(--line); }
-.pf-tabs button { position: relative; min-height: 40px; padding: 0 14px; border: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: none; color: var(--text2); font: inherit; font-size: var(--fs-base); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.pf-tabs { display: flex; gap: 2px; margin: 0 0 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.pf-tabs button { position: relative; min-height: 38px; padding: 0 14px; border: none; border-radius: var(--r-md); background: transparent; color: var(--text2); font: inherit; font-size: var(--fs-base); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color var(--dur) var(--ease), background var(--dur) var(--ease); }
 .pf-tabs button:hover { color: var(--text); background: var(--hover); }
 .pf-tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; }
-.pf-tabs button[aria-selected="true"]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 1px; background: var(--accent); }
+.pf-tabs button[aria-selected="true"]::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -10px; height: 2px; background: var(--accent); }
 #page-prop.is-detail > .pf-tabs, #page-prop.is-finance .pf-on-accounts, #page-prop:not(.is-finance) .pf-on-finance { display: none; }
 
 /* Financial Overview */
@@ -4710,7 +4710,9 @@ body.tp-trade-reviews .trade-review-btn { display: inline-flex; }
 }
 
 @media (max-width: 768px) {
+    .pf-tabs { padding-top: 0; }
   .pf-tabs button { flex: 1 1 0; min-height: 44px; padding: 0 6px; }
+  .pf-tabs button[aria-selected="true"]::after { left: 8px; right: 8px; }
   .pf-fin-filters .pf-filters { margin: 0 -16px; }
   .pf-fin-selects .tp-select { flex: 1 1 0; width: auto; }
   .pf-fin-selects .tp-select-btn { min-height: 44px; }
