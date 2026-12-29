@@ -1054,6 +1054,9 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 
 .prop-nav-row.active::before, .prints-nav-row.active::before, .academy-nav-row.active::before { display: none; }
 
+/* Sits inside the label, so it hides with it when the sidebar is collapsed */
+.nav-free { margin-left: 4px; font-size: var(--fs-xs); font-weight: 400; color: var(--text2); }
+
 .user-row {
   display: flex;
   align-items: center;
@@ -7052,10 +7055,6 @@ button.dashboard-list-item .dashboard-list-sub { white-space: nowrap; overflow: 
         <span class="settings-label">Creator</span>
       </div>
                 <div class="prop-nav-divider"></div>
-      <div class="settings-row academy-nav-row" id="academy-nav" tabindex="0" onclick="showPage('academy', this)">
-        <svg viewBox="0 0 24 24"><path d="M22 9.5L12 4.5 2 9.5l10 5 10-5z"/><path d="M6 11.7v4.6c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9v-4.6"/><path d="M22 9.5v5.8"/></svg>
-        <span class="settings-label">Academy</span>
-      </div>
       <div class="settings-row prop-nav-row" id="prop-nav" tabindex="0" onclick="showPage('prop', this)">
         <svg viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg>
                 <span class="settings-label">Prop Firm Center</span>
@@ -7063,6 +7062,10 @@ button.dashboard-list-item .dashboard-list-sub { white-space: nowrap; overflow: 
             <div class="settings-row prints-nav-row" id="prints-nav" tabindex="0" onclick="showPage('prints', this)">
         <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         <span class="settings-label">Prints</span>
+      </div>
+      <div class="settings-row academy-nav-row" id="academy-nav" tabindex="0" onclick="showPage('academy', this)">
+        <svg viewBox="0 0 24 24"><path d="M22 9.5L12 4.5 2 9.5l10 5 10-5z"/><path d="M6 11.7v4.6c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9v-4.6"/><path d="M22 9.5v5.8"/></svg>
+        <span class="settings-label">Academy <span class="nav-free">Free</span></span>
       </div>
 
       <div class="settings-row" id="settings-nav" tabindex="0" onclick="showPage('settings', this)">
