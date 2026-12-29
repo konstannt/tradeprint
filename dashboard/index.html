@@ -4907,7 +4907,15 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
    PRO · paywall + plan status
    ===================================================================== */
 .pro-paywall { min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center; }
-#page-pro .pro-paywall { flex-direction: column; gap: 14px; }
+#page-pro .pro-paywall, #mentorshipPaywall .pro-paywall { flex-direction: column; gap: 14px; }
+/* Inside Mentorship the paywall sits under the page heading and mini tabs. */
+#mentorshipPaywall .pro-paywall { min-height: calc(100vh - 270px); }
+#mnPanel-mentors[hidden], #mnPanel-mentor[hidden], #mentorshipLayout[hidden], #mentorshipPaywall[hidden] { display: none; }
+@media (max-width: 600px) {
+  /* Review Queue: the buttons go under the text instead of over it */
+  #mentorReviewQueue .mentor-review-item-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  #mentorReviewQueue .mentor-review-item-head > div:last-child { justify-content: flex-start !important; }
+}
 
 .pro-paywall-card {
   position: relative;
@@ -6916,10 +6924,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 </a>
     </div>
         <div class="sidebar-bottom">
-          <div class="settings-row" id="mentor-dashboard-nav" tabindex="0" onclick="showPage('mentor-dashboard', this)" style="display:none;">
-        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        <span class="settings-label">Mentor View</span>
-      </div>
                 <div class="settings-row" id="creator-nav" tabindex="0" onclick="showPage('creator', this)" style="display:none;">
         <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
         <span class="settings-label">Creator</span>
@@ -11123,16 +11127,24 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   </div>
 </div>
     
-<!-- MENTORSHIP PAGE (Trader side) -->
+<!-- MENTORSHIP PAGE: My Mentors (trader side, Pro) and Mentor View (mentor side, free) -->
 <div class="page" id="page-mentorship">
   <div class="page-header">
     <div class="page-heading">
       <h1>Mentorship</h1>
-      <p>Invite a mentor to review your trades and journals.</p>
+      <p>Connect with mentors, review trades, and improve your execution.</p>
     </div>
   </div>
 
-  <div class="mentorship-layout">
+  <div class="pf-tabs" role="tablist" aria-label="Mentorship" onkeydown="mentorshipTabKeydown(event)">
+    <button type="button" role="tab" id="mnTab-mentors" aria-controls="mnPanel-mentors" aria-selected="true" onclick="setMentorshipTab('mentors')">My Mentors</button>
+    <button type="button" role="tab" id="mnTab-mentor" aria-controls="mnPanel-mentor" aria-selected="false" tabindex="-1" onclick="setMentorshipTab('mentor')">Mentor View</button>
+  </div>
+
+  <div id="mnPanel-mentors" role="tabpanel" aria-labelledby="mnTab-mentors">
+  <!-- Traders without Tradeprint Pro see the shared Pro paywall here -->
+  <div id="mentorshipPaywall" hidden></div>
+  <div class="mentorship-layout" id="mentorshipLayout" hidden>
     <div class="mentorship-col">
       <section class="mentorship-section mentorship-invite" aria-labelledby="mentorInviteTitle">
         <div class="mentorship-section-title">
@@ -11182,16 +11194,9 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       </section>
     </div>
   </div>
-</div>
-
-<!-- MENTOR DASHBOARD PAGE -->
-<div class="page" id="page-mentor-dashboard">
-  <div class="page-header">
-    <div class="page-heading">
-      <h1>Mentor Dashboard</h1>
-      <p>Traders who've invited you, and their review queue.</p>
-    </div>
   </div>
+
+  <div id="mnPanel-mentor" role="tabpanel" aria-labelledby="mnTab-mentor" hidden>
   <div class="mentor-dashboard-layout">
 
     <section class="mentorship-section" aria-labelledby="mentorTradersTitle">
@@ -11199,7 +11204,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <span class="mentorship-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <span class="mentorship-title-text"><span id="mentorTradersTitle">Traders You Mentor</span><small>Open a trader to review their journal and trades</small></span>
       </div>
-      <div id="mentorTradersList"><div class="mentor-empty">No active traders yet.</div></div>
+      <div id="mentorTradersList"><div class="mentor-empty">Loading traders...</div></div>
     </section>
 
     <section class="mentorship-section" id="mentorReviewQueueSection" aria-labelledby="mentorQueueTitle">
@@ -11207,18 +11212,19 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <span class="mentorship-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
         <span class="mentorship-title-text"><span id="mentorQueueTitle">Review Queue</span><small>Requests waiting for your feedback</small></span>
       </div>
-      <div class="mentor-review-queue" id="mentorReviewQueue"><div class="mentor-empty">No pending reviews.</div></div>
+      <div class="mentor-review-queue" id="mentorReviewQueue"><div class="mentor-empty">Loading review requests...</div></div>
     </section>
 
+  </div>
   </div>
 </div>
 
 <!-- MENTOR VIEW TRADER PAGE -->
 <div class="page" id="page-mentor-trader-view">
   <div class="mentee-header">
-    <button class="mentee-back" type="button" onclick="showPage('mentor-dashboard', findNavItemForPage('mentor-dashboard'))">
+    <button class="mentee-back" type="button" onclick="openMentorView()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-      Mentor Dashboard
+      Mentor View
     </button>
     <div class="mentee-identity">
       <div class="avatar mentee-avatar" id="mentorViewAvatar" aria-hidden="true">?</div>
@@ -12796,7 +12802,7 @@ loadProfile()
     loadTrades().then(() => { pageLoaded.trades = true; }).catch(console.warn);
   loadTradingRules().catch(console.warn);
     loadUserMistakeTags().catch(console.warn);
-    refreshMentorViewAccess().catch(console.warn); // Mentor View is free for active mentors, Pro or not
+    refreshMentorViewAccess().catch(console.warn); // Who you mentor, so Mentor View opens right away (free, Pro or not)
   // Pro traders: which mentors can review trades and journals (Request Review buttons)
   ensureSubscriptionLoaded()
     .then((isPro) => (isPro ? loadMentorRelationships() : null))
@@ -12938,6 +12944,14 @@ async function ensureSubscriptionLoaded() {
 // Which section the shared paywall is showing ('mentorship', 'prop', ...).
 let proPaywallSection = null;
 
+// The Pro paywall is one element. It normally sits on its own page; for Mentorship
+// it moves under the My Mentors tab, so Mentor View stays reachable without Pro.
+function placeProPaywall(hostId) {
+  const host = document.getElementById(hostId);
+  const paywall = document.querySelector('.pro-paywall');
+  if (host && paywall && paywall.parentElement !== host) host.appendChild(paywall);
+}
+
 function setProPaywallContent(sectionName) {
   const title = document.getElementById('proPaywallTitle');
   const copy = document.getElementById('proPaywallCopy');
@@ -12963,7 +12977,7 @@ function setProPaywallContent(sectionName) {
   }
 
   if (sectionName === 'mentorship') {
-    title.textContent = 'Mentorship is only available through Tradeprint Pro.';
+    title.textContent = 'My Mentors is only available through Tradeprint Pro.';
     copy.textContent = 'Upgrade to invite a mentor, share your trades and journal with them, request reviews, and keep their feedback in one place.';
     return;
   }
@@ -16192,7 +16206,9 @@ function handlePointsCalcTickerChange() {
 
     // Pages that need Tradeprint Pro. Their nav items stay visible; free users get
 // the shared Pro paywall (page-pro) instead. Access comes only from hasPro.
-const TRADEPRINT_PRO_PAGES = ['tradeprint', 'calculator', 'prints', 'mentorship', 'prop'];
+// Mentorship is not listed: its My Mentors tab shows the paywall itself, and its
+// Mentor View tab is free (see loadMentorshipTab).
+const TRADEPRINT_PRO_PAGES = ['tradeprint', 'calculator', 'prints', 'prop'];
 
 let pageSwitchToken = 0;
 
@@ -16211,17 +16227,33 @@ async function showPage(name, el) {
 
   closeMobileSidebar();
 
+  // Mentorship opens on My Mentors. 'mentor-dashboard' was the old Mentor View
+  // page; that name still works and opens the Mentor View tab.
+  let openMentorshipTab = null;
+  if (name === 'mentorship') openMentorshipTab = 'mentors';
+  if (name === 'mentor-dashboard') {
+    openMentorshipTab = 'mentor';
+    name = 'mentorship';
+    el = findNavItemForPage('mentorship');
+  }
+
   const requestedName = name;
    const isProSection = TRADEPRINT_PRO_PAGES.includes(name);
 
   if (isProSection && !(await ensureSubscriptionLoaded())) {
+    placeProPaywall('page-pro');
     setProPaywallContent(name);
     name = 'pro';
   }
 
+  // Known before the page shows, so My Mentors never flashes the wrong view.
+  if (openMentorshipTab === 'mentors') await ensureSubscriptionLoaded();
+
   const previousPage = document.querySelector('.page.active');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item, .settings-row').forEach(n => n.classList.remove('active'));
+
+  if (openMentorshipTab) paintMentorshipTab(openMentorshipTab);
 
   const page = document.getElementById('page-' + name);
   if (page) page.classList.add('active');
@@ -16242,17 +16274,13 @@ async function showPage(name, el) {
       await openPropCenterPage();
         } else if (name === 'creator') {
       await openCreatorPage();
-    } else if (name === 'mentor-dashboard') {
-      // Reloaded on every visit (not just the first), so a trader who removes
-      // your access drops off the list and the sidebar link updates.
-      await loadMentorDashboard();
         } else if (name === 'tradeprint') {
       await loadTradeprint();
       pageLoaded.tradeprint = true;
     } else if (name === 'mentorship') {
-      // Reloaded on every visit (not just the first), so new feedback and
-      // review request updates show up.
-      await loadMentorshipPage();
+      // Reloaded on every visit (not just the first), so new feedback, review
+      // request updates and removed access show up.
+      await loadMentorshipTab();
     } else if (!pageLoaded[name]) {
       if (name === 'dashboard') await loadDashboard();
       if (name === 'strategies') await loadStrategies();
@@ -16267,12 +16295,6 @@ async function showPage(name, el) {
   await ensureSubscriptionLoaded();
   renderProSettings();
   syncTradeDefaultsInputs();
-}
-if (name === 'mentorship') {
-  await loadMentorshipPage();
-}
-if (name === 'mentor-dashboard') {
-  await loadMentorDashboard();
 }
 
       pageLoaded[name] = true;
@@ -28232,6 +28254,58 @@ let reviewRequestContext = { type: null, id: null }; // type: 'trade' | 'journal
 let activeMentorFeedbackContext = { relationshipId: null, traderId: null, tradeId: null, journalDate: null, requestId: null };
 let currentMentorTraderId = null;
 
+// ── Mini tabs: My Mentors and Mentor View ────────────────────
+// My Mentors is the trader side and needs Tradeprint Pro. Mentor View is the
+// mentor side (traders you mentor, their review queue, feedback) and is free.
+const MENTORSHIP_TABS = ['mentors', 'mentor'];
+let mentorshipTab = 'mentors';
+
+function isMentorViewTabOpen() {
+  return mentorshipTab === 'mentor' && !!document.getElementById('page-mentorship')?.classList.contains('active');
+}
+
+function paintMentorshipTab(tab) {
+  mentorshipTab = tab === 'mentor' ? 'mentor' : 'mentors';
+  MENTORSHIP_TABS.forEach(key => {
+    const on = key === mentorshipTab;
+    const btn = document.getElementById(`mnTab-${key}`);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+    document.getElementById(`mnPanel-${key}`).hidden = !on;
+  });
+}
+
+function setMentorshipTab(tab, focus = false) {
+  paintMentorshipTab(tab);
+  if (focus) document.getElementById(`mnTab-${mentorshipTab}`).focus();
+  return loadMentorshipTab().catch(err => console.warn('Could not load mentorship:', err));
+}
+
+function mentorshipTabKeydown(e) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  setMentorshipTab(e.key === 'Home' ? 'mentors' : e.key === 'End' ? 'mentor' : mentorshipTab === 'mentor' ? 'mentors' : 'mentor', true);
+}
+
+// Loads the open tab.
+async function loadMentorshipTab() {
+  if (mentorshipTab === 'mentor') return loadMentorDashboard();
+
+  const isPro = await ensureSubscriptionLoaded();
+  if (mentorshipTab !== 'mentors') return;
+
+  document.getElementById('mentorshipLayout').hidden = !isPro;
+  document.getElementById('mentorshipPaywall').hidden = !!isPro;
+
+  if (isPro) return loadMentorshipPage();
+  placeProPaywall('mentorshipPaywall');
+  setProPaywallContent('mentorship');
+}
+
+function openMentorView() {
+  return showPage('mentor-dashboard');
+}
+
 // ── Invite ───────────────────────────────────────────────────
 
 // The mentor-invite Edge Function creates the invite and emails the link.
@@ -28296,7 +28370,7 @@ function setMentorInviteMsg(text, tone) {
 }
 
 // Shows a result where the trader is looking: the Free "Mentor access" panel,
-// the Pro Mentorship page, or an alert as a last resort for errors.
+// the Pro My Mentors tab, or an alert as a last resort for errors.
 function showMentorshipResult(message, tone) {
   if (renderMentorAccessSection({ message, tone })) return;
   if (hasPro && setMentorInviteMsg(message, tone)) return;
@@ -28368,30 +28442,37 @@ async function loadMentorRelationships() {
   updateTradeReviewAvailability();
 }
 
-async function loadMyMentorships() {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/mentor_relationships?mentor_user_id=eq.${user.id}&status=eq.active&order=created_at.desc`, {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
-  });
-  const data = await res.json();
-  myMentorships = Array.isArray(data) ? data : [];
+// Calls made at the same time share one request. A failed check keeps the last
+// known list instead of looking like every trader removed your access; the server
+// still checks access on every read of a trader's data.
+let myMentorshipsRequest = null;
+
+function loadMyMentorships() {
+  if (!myMentorshipsRequest) {
+    myMentorshipsRequest = (async () => {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/mentor_relationships?mentor_user_id=eq.${user.id}&status=eq.active&order=created_at.desc`, {
+        cache: 'no-store',
+        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !Array.isArray(data)) throw new Error(`Mentorship check failed: ${res.status}`);
+      myMentorships = data;
+    })().finally(() => { myMentorshipsRequest = null; });
+  }
+  return myMentorshipsRequest;
 }
 
 // Mentor View is free. Anyone who is an active mentor for at least one trader
-// sees it in the sidebar, with or without Tradeprint Pro. It only has the mentor
-// side (traders you mentor, their review queue, feedback). The trader side,
-// the Mentorship tab, stays Tradeprint Pro.
+// can use it, with or without Tradeprint Pro. It only has the mentor side
+// (traders you mentor, their review queue, feedback). The trader side, the
+// My Mentors tab, stays Tradeprint Pro.
 async function refreshMentorViewAccess() {
   if (!user?.id) return false;
-
   await loadMyMentorships();
-
-  const navEl = document.getElementById('mentor-dashboard-nav');
-  if (navEl) navEl.style.display = myMentorships.length ? 'flex' : 'none';
-
   return myMentorships.length > 0;
 }
 
-// Feedback mentors left for me (trader side, shown on the Pro Mentorship page).
+// Feedback mentors left for me (trader side, shown on the Pro My Mentors tab).
 async function loadTraderFeedback() {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/mentor_feedback?trader_id=eq.${user.id}&select=*&order=created_at.desc&limit=20`, {
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
@@ -28981,9 +29062,12 @@ async function cancelReviewRequest(requestId, btn) {
 // ── Mentorship page init ──────────────────────────────────────
 
 async function loadMentorshipPage() {
-  // Mentorship is Tradeprint Pro. showPage() already shows the paywall to
+  // My Mentors is Tradeprint Pro. loadMentorshipTab() already shows the paywall to
   // free users; this also stops mentorship data loading if it is ever called another way.
   if (!hasPro) return;
+
+  // Keeps the Mentor View tab ready without holding up this one.
+  refreshMentorViewAccess().catch(console.warn);
 
   await loadMentorRelationships();
   renderMentorRelationships();
@@ -28991,8 +29075,6 @@ async function loadMentorshipPage() {
     renderTraderFeedback(),
     renderTraderReviewRequests()
   ]);
-
-  await refreshMentorViewAccess();
 }
 
 // ── Review Request ────────────────────────────────────────────
@@ -29097,7 +29179,7 @@ async function submitReviewRequest() {
   setTimeout(closeReviewRequestModal, 900);
 }
 
-// ── Mentor Dashboard ──────────────────────────────────────────
+// ── Mentor View: traders and review queue ─────────────────────
 
 let mentorReviewQueue = [];
 // Profiles of the traders you mentor, from the dashboard's existing profiles
@@ -29120,35 +29202,82 @@ const REVIEW_BLOCKED_TEXT = {
   trade_not_found: 'The trade was removed'
 };
 
-async function loadMentorDashboard() {
-  // Also updates the Mentor View sidebar link, so it disappears once a trader
-  // removes your last active access.
-  await refreshMentorViewAccess();
+// Adds or updates the names and photos of these traders.
+async function loadMentorTraderProfiles(ids) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=in.(${ids.join(',')})&select=id,username,avatar_url`, {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !Array.isArray(data)) throw new Error(`Trader profiles failed: ${res.status}`);
+  data.forEach(p => { mentorTraderProfiles[p.id] = p; });
+}
 
+let mentorDashboardRun = 0; // only the newest load may draw
+
+// The access check, the names and the review queue load at the same time, and
+// traders already known from an earlier check are listed while they do.
+async function loadMentorDashboard() {
   const tradersEl = document.getElementById('mentorTradersList');
   const queueEl = document.getElementById('mentorReviewQueue');
-
   if (!tradersEl || !queueEl) return;
+
+  const run = ++mentorDashboardRun;
+  const loadProfiles = ids => loadMentorTraderProfiles(ids).catch(err => console.warn('Trader profiles failed:', err));
+  const traderIds = () => [...new Set(myMentorships.map(r => r.trader_user_id))];
+  const hasNames = () => traderIds().every(id => mentorTraderProfiles[id]);
+
+  const access = refreshMentorViewAccess().then(() => true, err => {
+    console.warn('Mentorship check failed:', err);
+    return false;
+  });
+
+  // Pending requests from traders you actively mentor, read through the
+  // server so ended mentorships and other traders never show up.
+  const queue = callMentorRpc('mentor_list_review_queue', { p_limit: 50 }).catch(err => {
+    console.warn('Review queue failed:', err);
+    return null;
+  });
+
+  const knownIds = traderIds();
+  let profiles = knownIds.length ? loadProfiles(knownIds) : null;
+  if (knownIds.length && hasNames()) renderMentorTraders();
+
+  const checked = await access;
+  if (run !== mentorDashboardRun) return;
+
+  if (!checked && !myMentorships.length) {
+    mentorReviewQueue = [];
+    tradersEl.innerHTML = mentorViewErrorHtml("Couldn't load your traders.", 'loadMentorDashboard()');
+    queueEl.innerHTML = mentorViewErrorHtml("Couldn't load the review queue.", 'loadMentorDashboard()');
+    return;
+  }
 
   if (!myMentorships.length) {
     mentorReviewQueue = [];
-    tradersEl.innerHTML = '<div class="mentor-empty">No traders have accepted your mentor invite yet.</div>';
+    tradersEl.innerHTML = '<div class="mentor-empty">You\'re not mentoring anyone yet. Traders show up here after you accept their mentor invite.</div>';
     queueEl.innerHTML = '<div class="mentor-empty">No pending reviews.</div>';
     return;
   }
 
-  const traderIds = myMentorships.map(r => r.trader_user_id);
+  if (!profiles || traderIds().some(id => !knownIds.includes(id))) profiles = loadProfiles(traderIds());
+  if (hasNames()) renderMentorTraders();
 
-  const profileRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=in.(${traderIds.join(',')})&select=id,username,avatar_url`, {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
-  });
-  const profiles = await profileRes.json();
-  const profileMap = {};
-  if (Array.isArray(profiles)) profiles.forEach(p => { profileMap[p.id] = p; });
+  await profiles;
+  if (run !== mentorDashboardRun) return;
+  renderMentorTraders();
 
-  mentorTraderProfiles = profileMap;
+  const result = await queue;
+  if (run !== mentorDashboardRun) return;
+  renderMentorReviewQueue(result);
+}
 
-  tradersEl.innerHTML = myMentorships.map(r => {
+let mentorTradersHtml = '';
+
+function renderMentorTraders() {
+  const tradersEl = document.getElementById('mentorTradersList');
+  const profileMap = mentorTraderProfiles;
+
+  const html = myMentorships.map(r => {
     const profile = profileMap[r.trader_user_id] || {};
     const username = profile.username || 'Trader';
     const perms = r.permissions || {};
@@ -29166,14 +29295,14 @@ async function loadMentorDashboard() {
     `;
   }).join('');
 
-  // Pending requests from traders you actively mentor, read through the
-  // server so ended mentorships and other traders never show up.
-  let result = null;
-  try {
-    result = await callMentorRpc('mentor_list_review_queue', { p_limit: 50 });
-  } catch (err) {
-    console.warn('Review queue failed:', err);
-  }
+  // Left alone when nothing changed, so photos don't flicker and focus stays put.
+  if (html === mentorTradersHtml && tradersEl.querySelector('.mentor-trader-card')) return;
+  tradersEl.innerHTML = html;
+  mentorTradersHtml = html;
+}
+
+function renderMentorReviewQueue(result) {
+  const queueEl = document.getElementById('mentorReviewQueue');
 
   if (result?.ok !== true) {
     mentorReviewQueue = [];
@@ -29189,7 +29318,7 @@ async function loadMentorDashboard() {
   }
 
   queueEl.innerHTML = mentorReviewQueue.map(item => {
-    const username = profileMap[item.trader_id]?.username || 'Trader';
+    const username = mentorTraderProfiles[item.trader_id]?.username || 'Trader';
     const kindLabel = item.kind === 'trade' ? 'Trade review' : 'Journal review';
     const blocked = item.blocked_reason ? (REVIEW_BLOCKED_TEXT[item.blocked_reason] || "You can't review this right now") : '';
     const id = escapeHtml(item.id);
@@ -29246,55 +29375,112 @@ async function dismissReviewRequest(requestId, btn) {
 // nothing the trader wrote can run here.
 const MENTOR_VIEW_PAGE_SIZE = { trades: 20, journals: 10 };
 const MENTOR_IMAGE_BUCKETS = ['trade-charts', 'note-images', 'print-charts'];
-let mentorTraderView = { relationshipId: null, traderId: null, perms: {}, tradeOffset: 0, journalOffset: 0 };
+// Each opened trader gets its own object here. A response is only drawn while the
+// object it was requested for is still the open one, so a slow answer for one
+// trader can never land on another trader's page.
+const newMentorTraderView = (relationshipId = null, traderId = null, perms = {}) => ({
+  relationshipId, traderId, perms,
+  tradeOffset: 0, journalOffset: 0, feedbackOffset: 0,
+  tradeRun: 0, journalRun: 0, feedbackRun: 0
+});
+let mentorTraderView = newMentorTraderView();
+let mentorTraderOpenRun = 0;
 
+// The page opens right away with what is already known (name, photo, what the
+// trader shares). The access check, trades, journal and feedback then load at
+// the same time. Trades, journals and feedback are never kept from an earlier
+// visit: the server checks access and permissions on each of those reads.
 async function openMentorTraderView(traderId, relationshipId) {
-  currentMentorTraderId = traderId;
+  const run = ++mentorTraderOpenRun;
+  let rel = myMentorships.find(r => r.id === relationshipId);
 
-  // Re-check first, so a trader who has removed your access can't be opened
-  // from an out-of-date list.
-  await refreshMentorViewAccess().catch(console.warn);
-
-  const rel = myMentorships.find(r => r.id === relationshipId);
+  if (!rel) {
+    await refreshMentorViewAccess().catch(console.warn);
+    if (run !== mentorTraderOpenRun) return;
+    rel = myMentorships.find(r => r.id === relationshipId);
+  }
 
   if (!rel) {
     currentMentorTraderId = null;
-    await showPage('mentor-dashboard', findNavItemForPage('mentor-dashboard'));
+    await openMentorView();
     return;
   }
 
   // Only decides which sections to show. The server enforces the same rules.
-  const perms = rel.permissions || {};
-  mentorTraderView = { relationshipId, traderId, perms, tradeOffset: 0, journalOffset: 0 };
-
-  const profileRes = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${traderId}&select=username&limit=1`, {
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${token}` }
-  });
-  const profileData = await profileRes.json().catch(() => null);
-  const username = profileData?.[0]?.username || 'Trader';
-
-  document.getElementById('mentorViewTraderTitle').textContent = username;
-  document.getElementById('mentorViewTraderSub').textContent = `Reviewing ${username}'s activity`;
-
-  const tradesSection = document.getElementById('mentorViewTradesSection');
-  const journalsSection = document.getElementById('mentorViewJournalsSection');
+  const view = newMentorTraderView(relationshipId, traderId, rel.permissions || {});
+  mentorTraderView = view;
+  currentMentorTraderId = traderId;
 
   // Nothing from a previous visit stays on the page.
   clearMentorTraderViewContent();
+  window.tpMenteeHeader?.reset();
+  paintMentorTraderHeader();
+  showMentorTraderSections();
 
-  if (tradesSection) tradesSection.style.display = perms.canViewTrades ? 'block' : 'none';
-  if (journalsSection) journalsSection.style.display = perms.canViewJournals ? 'block' : 'none';
+  const nameKnown = !!mentorTraderProfiles[traderId];
 
-    await Promise.all([
-    perms.canViewTrades ? loadMentorTrades(false) : Promise.resolve(),
-    perms.canViewJournals ? loadMentorJournals(false) : Promise.resolve(),
+  await Promise.all([
+    showPage('mentor-trader-view', findNavItemForPage('mentorship')),
+    loadMentorTraderSections(),
+    recheckMentorTraderAccess(view),
+    nameKnown ? null : loadMentorTraderProfiles([traderId]).then(() => {
+      if (mentorTraderView === view) paintMentorTraderHeader();
+    }).catch(console.warn)
+  ]);
+}
+
+function paintMentorTraderHeader() {
+  const username = mentorTraderProfiles[mentorTraderView.traderId]?.username || 'Trader';
+  document.getElementById('mentorViewTraderTitle').textContent = username;
+  document.getElementById('mentorViewTraderSub').textContent = `Reviewing ${username}'s activity`;
+  window.tpMenteeHeader?.render();
+}
+
+function showMentorTraderSections() {
+  const { perms } = mentorTraderView;
+  const show = (id, on) => {
+    const section = document.getElementById(id);
+    if (section) section.style.display = on ? 'block' : 'none';
+  };
+  show('mentorViewTradesSection', perms.canViewTrades);
+  show('mentorViewJournalsSection', perms.canViewJournals);
+  show('mentorViewFeedbackSection', perms.canComment);
+}
+
+function loadMentorTraderSections() {
+  const { perms } = mentorTraderView;
+  return Promise.all([
+    perms.canViewTrades ? loadMentorTrades(false) : null,
+    perms.canViewJournals ? loadMentorJournals(false) : null,
     loadMentorFeedbackGiven(false)
   ]);
+}
 
-  // Access may have ended while loading.
-  if (mentorTraderView.relationshipId !== relationshipId) return;
+// Runs next to the page load. Leaves the trader if their access ended, and
+// starts over if they changed what you can see since the list was loaded.
+async function recheckMentorTraderAccess(view) {
+  try {
+    await refreshMentorViewAccess();
+  } catch (err) {
+    console.warn('Mentorship check failed:', err);
+    return;
+  }
+  if (mentorTraderView !== view) return;
 
-  showPage('mentor-trader-view', null);
+  const rel = myMentorships.find(r => r.id === view.relationshipId);
+  if (!rel) return handleMentorAccessLost();
+
+  const perms = rel.permissions || {};
+  const keys = new Set([...Object.keys(perms), ...Object.keys(view.perms)]);
+  if ([...keys].every(key => perms[key] === view.perms[key])) return;
+
+  view.perms = perms;
+  view.tradeRun += 1;
+  view.journalRun += 1;
+  clearMentorTraderViewContent();
+  paintMentorTraderHeader();
+  showMentorTraderSections();
+  await loadMentorTraderSections();
 }
 
 function clearMentorTraderViewContent() {
@@ -29306,10 +29492,19 @@ function clearMentorTraderViewContent() {
 
 // The trader removed access (or the mentorship ended) since the list loaded.
 async function handleMentorAccessLost() {
-  mentorTraderView = { relationshipId: null, traderId: null, perms: {}, tradeOffset: 0, journalOffset: 0 };
+  const watching = isMentorViewTabOpen() || !!document.getElementById('page-mentor-trader-view')?.classList.contains('active');
+
+  mentorTraderView = newMentorTraderView();
   currentMentorTraderId = null;
   clearMentorTraderViewContent();
-  await showPage('mentor-dashboard', findNavItemForPage('mentor-dashboard'));
+  window.tpMenteeHeader?.reset();
+  document.getElementById('mentorViewTraderTitle').textContent = 'Trader';
+  document.getElementById('mentorViewTraderSub').textContent = '';
+
+  // Already on another page: nothing of theirs is left here, so don't interrupt.
+  if (!watching) return;
+
+  await openMentorView();
   alert('You no longer have access to this trader.');
 }
 
@@ -29445,6 +29640,8 @@ async function loadMentorTrades(append) {
   const relationshipId = view.relationshipId;
   if (!list || !relationshipId) return;
 
+  const run = ++view.tradeRun;
+
   document.getElementById('mentorViewTradesMore')?.remove();
 
   if (!append) {
@@ -29463,8 +29660,8 @@ async function loadMentorTrades(append) {
     console.warn('Mentor trades failed:', err);
   }
 
-  // A different trader was opened meanwhile.
-  if (mentorTraderView.relationshipId !== relationshipId) return;
+  // A different trader was opened meanwhile, or this list was loaded again.
+  if (mentorTraderView !== view || view.tradeRun !== run) return;
 
   if (result?.ok !== true) {
     if (result?.error === 'not_found') return handleMentorAccessLost();
@@ -29533,6 +29730,8 @@ async function loadMentorJournals(append) {
   const relationshipId = view.relationshipId;
   if (!list || !relationshipId) return;
 
+  const run = ++view.journalRun;
+
   document.getElementById('mentorViewJournalsMore')?.remove();
 
   if (!append) {
@@ -29551,7 +29750,8 @@ async function loadMentorJournals(append) {
     console.warn('Mentor journals failed:', err);
   }
 
-  if (mentorTraderView.relationshipId !== relationshipId) return;
+  // A different trader was opened meanwhile, or this list was loaded again.
+  if (mentorTraderView !== view || view.journalRun !== run) return;
 
   if (result?.ok !== true) {
     if (result?.error === 'not_found') return handleMentorAccessLost();
@@ -29773,14 +29973,13 @@ async function submitMentorFeedback() {
 
   setTimeout(() => {
     closeMentorFeedbackModal();
-    if (document.getElementById('page-mentor-dashboard')?.classList.contains('active')) loadMentorDashboard().catch(console.warn);
+    if (isMentorViewTabOpen()) loadMentorDashboard().catch(console.warn);
     if (mentorTraderView.relationshipId === ctx.relationshipId) loadMentorFeedbackGiven(false).catch(console.warn);
   }, 900);
 }
 
 // ── Mentor View: the feedback you left this trader ────────────
 const MENTOR_FEEDBACK_PAGE_SIZE = 10;
-let mentorFeedbackOffset = 0;
 
 function buildMentorFeedbackItem(f) {
   const item = document.createElement('div');
@@ -29807,10 +30006,12 @@ async function loadMentorFeedbackGiven(append) {
   const relationshipId = view.relationshipId;
   if (!section || !list || !relationshipId) return;
 
+  const run = ++view.feedbackRun;
+
   document.getElementById('mentorViewFeedbackMore')?.remove();
 
   if (!append) {
-    mentorFeedbackOffset = 0;
+    view.feedbackOffset = 0;
     list.innerHTML = '<div class="mentor-empty">Loading feedback...</div>';
   }
 
@@ -29819,14 +30020,14 @@ async function loadMentorFeedbackGiven(append) {
     result = await callMentorRpc('mentor_list_feedback_given', {
       p_relationship_id: relationshipId,
       p_limit: MENTOR_FEEDBACK_PAGE_SIZE,
-      p_offset: mentorFeedbackOffset
+      p_offset: view.feedbackOffset
     });
   } catch (err) {
     console.warn('Mentor feedback list failed:', err);
   }
 
-  // A different trader was opened meanwhile.
-  if (mentorTraderView.relationshipId !== relationshipId) return;
+  // A different trader was opened meanwhile, or this list was loaded again.
+  if (mentorTraderView !== view || view.feedbackRun !== run) return;
 
   if (result?.ok !== true) {
     if (result?.error === 'not_found') return handleMentorAccessLost();
@@ -29850,7 +30051,7 @@ async function loadMentorFeedbackGiven(append) {
   section.style.display = 'block';
   if (!append) list.textContent = '';
   items.forEach(f => list.appendChild(buildMentorFeedbackItem(f)));
-  mentorFeedbackOffset += items.length;
+  view.feedbackOffset += items.length;
 
   if (result.has_more) {
     list.insertAdjacentHTML('beforeend', `<button class="btn-secondary" id="mentorViewFeedbackMore" type="button" style="font-size:13px;width:100%;" onclick="this.disabled = true; this.textContent = 'Loading...'; loadMentorFeedbackGiven(true)">Load more feedback</button>`);
@@ -29880,9 +30081,8 @@ async function handleMentorInviteReturn() {
     url.searchParams.delete('mentor');
     window.history.replaceState(window.history.state, document.title, url.pathname + url.search + url.hash);
 
-    // Mentor View is free for active mentors, so its sidebar link shows up right away.
-    await refreshMentorViewAccess().catch(console.warn);
-    await showPage('mentor-dashboard', findNavItemForPage('mentor-dashboard'));
+    // Mentor View is free for active mentors. Opening it also loads the new trader.
+    await openMentorView();
     return;
   }
 
@@ -34537,7 +34737,7 @@ window.addEventListener('storage', (event) => {
   const PAGE_TITLES = {
     dashboard: 'Dashboard', tradeprint: 'Tradeprint', strategies: 'Playbook', calendar: 'Calendar',
     trades: 'Trades', notes: 'Notes', calculator: 'Calculator', mentorship: 'Mentorship',
-    'mentor-dashboard': 'Mentor View', 'mentor-trader-view': 'Mentor View', creator: 'Creator',
+    'mentor-trader-view': 'Mentor View', creator: 'Creator',
     prop: 'Prop Firm Center', prints: 'Prints', settings: 'Settings', pro: 'Tradeprint Pro'
   };
 
@@ -35087,9 +35287,9 @@ window.addEventListener('storage', (event) => {
   });
 
   // ── Mentor View: mentee workspace ────────────────────────────────
-  // Journal Notes and Recent Trades are collapsible panels. Their content is
-  // already loaded when a mentee opens; opening a panel only shows it, so it
-  // never triggers another request. Both start collapsed for every mentee.
+  // Journal Notes and Recent Trades are collapsible panels. Their content starts
+  // loading when a mentee opens; opening a panel only shows it, so it never
+  // triggers another request. Both start collapsed for every mentee.
   function setMenteeSection(section, open) {
     if (!section) return;
     section.classList.toggle('is-open', open);
@@ -35188,15 +35388,11 @@ window.addEventListener('storage', (event) => {
     if (noAccess) noAccess.hidden = true;
   }
 
-  if (typeof openMentorTraderView === 'function') {
-    const baseOpenMentorTraderView = openMentorTraderView;
-    openMentorTraderView = async function () {
-      safe('mentee reset', resetMenteeHeader);
-      const out = await baseOpenMentorTraderView.apply(this, arguments);
-      safe('mentee header', renderMenteeHeaderExtras);
-      return out;
-    };
-  }
+  // Used by openMentorTraderView() to draw the header before anything loads.
+  window.tpMenteeHeader = {
+    reset: () => safe('mentee reset', resetMenteeHeader),
+    render: () => safe('mentee header', renderMenteeHeaderExtras)
+  };
 
   safe('mentee counts', () => {
     ['mentorViewJournalsList', 'mentorViewTradesList'].forEach(id => {
