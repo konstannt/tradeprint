@@ -7542,22 +7542,21 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 .tpa-method dt { color: var(--text); font-weight: 600; }
 .tpa-method dd { line-height: 1.55; }
 
-/* ── tooltip + trade drawer (both live on <body>) ──────────────────── */
+/* ── tooltip + trade list modal (both live on <body>) ──────────────── */
 .tpa-tip { position: fixed; z-index: 95; left: 0; top: 0; max-width: 260px; padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--overlay); box-shadow: var(--shadow-pop); font-size: var(--fs-sm); line-height: 1.45; color: var(--text2); pointer-events: none; opacity: 0; transition: opacity 90ms var(--ease); }
 .tpa-tip.is-on { opacity: 1; }
 .tpa-tip b { display: block; color: var(--text); font-size: var(--fs-base); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.tpa-drawer { position: fixed; inset: 0; z-index: 90; visibility: hidden; transition: visibility 0s linear 200ms; }
-.tpa-drawer.is-open { visibility: visible; transition-delay: 0s; }
-.tpa-drawer-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; transition: opacity 180ms var(--ease); }
-.tpa-drawer.is-open .tpa-drawer-scrim { opacity: 1; }
-.tpa-drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: min(560px, 100%); background: var(--overlay); border-left: 1px solid var(--line); box-shadow: var(--shadow-modal); transform: translateX(24px); opacity: 0; transition: transform 200ms var(--ease), opacity 160ms var(--ease); }
-.tpa-drawer.is-open .tpa-drawer-panel { transform: none; opacity: 1; }
-.tpa-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 16px 14px 22px; border-bottom: 1px solid var(--line-soft); }
-.tpa-drawer-head h2 { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
-.tpa-drawer-head p { margin-top: 3px; font-size: var(--fs-md); color: var(--text2); }
-.tpa-drawer-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 22px; border-bottom: 1px solid var(--line-soft); }
-.tpa-drawer-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 12px 20px; }
+/* Uses the shared .modal and .modal-box. It sits below the other modals, so a trade opens on top of it.
+   The header and sort buttons stay put and only the list scrolls. */
+.modal.tpa-trades-modal { z-index: 90; }
+.modal-box.tpa-trades-box { display: flex; flex-direction: column; max-width: 640px; padding: 0; overflow: hidden; }
+.tpa-trades-box .modal-header { position: static; flex: none; margin: 0; }
+.tpa-trades-box .modal-header > div { min-width: 0; }
+.tpa-trades-box .modal-header .modal-close { flex: none; }
+.tpa-trades-box .modal-title { overflow-wrap: anywhere; }
+.tpa-trades-tools { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--line-soft); }
+.tpa-trades-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 14px 14px; }
 .tpa-trade { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; width: 100%; padding: 12px 10px; border: none; border-bottom: 1px solid var(--line-soft); border-radius: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .tpa-trade:hover { background: var(--hover); border-radius: var(--r-md); }
 .tpa-trade strong { font-weight: 600; overflow-wrap: anywhere; }
@@ -7565,7 +7564,8 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 .tpa-trade span { font-size: var(--fs-sm); color: var(--text2); }
 .tpa-trade span:nth-of-type(2) { text-align: right; }
 .tpa-trade .tpa-trade-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.tpa-drawer-list > .btn-secondary { width: 100%; margin-top: 12px; }
+.tpa-trades-list > .tpa-trade:last-child { border-bottom: none; }
+.tpa-trades-list > .btn-secondary { width: 100%; margin-top: 12px; }
 
 /* ── responsive ────────────────────────────────────────────────────── */
 @media (max-width: 1100px) {
@@ -7616,9 +7616,8 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   .tpa-insight { grid-template-columns: 1fr; gap: 12px; }
   .tpa-duel-line { grid-template-columns: minmax(0, 1fr) auto; }
   .tpa-duel-track { grid-column: 1 / -1; grid-row: 2; }
-  .tpa-drawer-head { padding-left: 16px; }
-  .tpa-drawer-tools { padding: 10px 16px; }
-  .tpa-drawer-list { padding: 4px 6px 24px; }
+  .tpa-trades-tools { padding: 10px 16px; }
+  .tpa-trades-list { padding: 4px 6px 12px; }
 
   /* Tables become stacked records; the header row turns into sort buttons. */
   .tpa-table, .tpa-table tbody { display: block; }
@@ -8829,7 +8828,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
 
   function openBucket() {
     const b = tape.buckets[tape.active];
-    if (b) openDrawer(drill(b.label, b.rows));
+    if (b) openTradeList(drill(b.label, b.rows));
   }
 
   (function bindTape() {
@@ -9969,55 +9968,56 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       warnings.map(w => `<div class="tpa-note" style="grid-column:1/-1;">${w}</div>`).join('');
   }
 
-  // ── trade drawer ─────────────────────────────────────────────────
-  const drawer = document.createElement('div');
-  drawer.className = 'tpa-drawer';
-  drawer.setAttribute('aria-hidden', 'true');
-  drawer.innerHTML = `
-    <div class="tpa-drawer-scrim" data-drawer="close"></div>
-    <div class="tpa-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="tpaDrawerTitle">
-      <div class="tpa-drawer-head">
-        <div><h2 id="tpaDrawerTitle"></h2><p id="tpaDrawerSub"></p></div>
-        <button class="modal-close" type="button" data-drawer="close" aria-label="Close">×</button>
+  // ── trade list modal ─────────────────────────────────────────────
+  // One shared modal for every chart, table and insight that opens a list of trades.
+  const tradesModal = document.createElement('div');
+  tradesModal.className = 'modal tpa-trades-modal';
+  tradesModal.id = 'tpaTradesModal';
+  tradesModal.innerHTML = `
+    <div class="modal-box tpa-trades-box" role="dialog" aria-modal="true" aria-labelledby="tpaTradesTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="tpaTradesTitle"></div>
+          <div class="trade-recap-subtitle" id="tpaTradesSub"></div>
+        </div>
+        <button class="modal-close" type="button" data-trades="close" aria-label="Close">×</button>
       </div>
-      <div class="tpa-drawer-tools">
-        <div class="tpa-seg" id="tpaDrawerSort" role="group" aria-label="Sort trades"></div>
-        <button class="tpa-link" type="button" id="tpaDrawerFilter" data-drawer="filter" hidden></button>
+      <div class="tpa-trades-tools">
+        <div class="tpa-seg" id="tpaTradesSort" role="group" aria-label="Sort trades"></div>
+        <button class="tpa-link" type="button" id="tpaTradesFilter" data-trades="filter" hidden></button>
       </div>
-      <div class="tpa-drawer-list" id="tpaDrawerList"></div>
+      <div class="tpa-trades-list" id="tpaTradesList"></div>
     </div>`;
   const tip = document.createElement('div');
   tip.className = 'tpa-tip';
   tip.setAttribute('role', 'presentation');
-  document.body.append(drawer, tip);
+  document.body.append(tradesModal, tip);
 
-  const DRAWER_PAGE = 60;
-  const drawerState = { open: false, item: null, sort: 'new', limit: DRAWER_PAGE, opener: null };
+  const TRADES_PAGE = 60;
+  const tradeList = { open: false, item: null, sort: 'new', limit: TRADES_PAGE, opener: null };
 
-  function openDrawer(key) {
+  function openTradeList(key) {
     const item = drills.get(key);
     if (!item) return;
     hideTip();
-    if (!drawerState.open) drawerState.opener = document.activeElement;
-    Object.assign(drawerState, { open: true, item, sort: 'new', limit: DRAWER_PAGE });
-    renderDrawer();
-    $('tpaDrawerList').scrollTop = 0;
-    drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden', 'false');
-    drawer.querySelector('.modal-close').focus({ preventScroll: true });
+    if (!tradeList.open) tradeList.opener = document.activeElement;
+    Object.assign(tradeList, { open: true, item, sort: 'new', limit: TRADES_PAGE });
+    renderTradeList();
+    tradesModal.classList.add('active');
+    $('tpaTradesList').scrollTop = 0;
+    tradesModal.querySelector('.modal-close').focus({ preventScroll: true });
   }
 
-  function closeDrawer() {
-    if (!drawerState.open) return;
-    drawerState.open = false;
-    drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden', 'true');
-    if (drawerState.opener && drawerState.opener.isConnected) drawerState.opener.focus({ preventScroll: true });
-    drawerState.opener = null;
+  function closeTradeList() {
+    if (!tradeList.open) return;
+    tradeList.open = false;
+    tradesModal.classList.remove('active');
+    if (tradeList.opener && tradeList.opener.isConnected) tradeList.opener.focus({ preventScroll: true });
+    tradeList.opener = null;
   }
 
-  function renderDrawer() {
-    const { item, sort, limit } = drawerState;
+  function renderTradeList() {
+    const { item, sort, limit } = tradeList;
     const ids = new Set(item.ids);
     const found = getBase().rows.filter(row => ids.has(row.id)); // already in date and time order
     const rows = item.accountId ? accountRows(found).filter(row => row.accountId === item.accountId) : found;
@@ -10028,26 +10028,26 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     if (sort === 'worst') sorted.sort((a, b) => a.pnl - b.pnl);
     const time = row => row.entry === null ? '' : `, ${formatDisplayTime(row.t.trade_time)}`;
 
-    $('tpaDrawerTitle').textContent = item.title;
-    $('tpaDrawerSub').textContent = m.n ? `${count(m.n, 'trade')}, ${percent(m.winRate)} won, ${money(m.net)} in total, ${money(m.exp)} on average` : 'These trades are no longer in the selected accounts.';
-    $('tpaDrawerSort').innerHTML = [['new', 'Newest'], ['old', 'Oldest'], ['best', 'Best'], ['worst', 'Worst']].map(([value, label]) => `<button type="button" data-drawer="sort" data-value="${value}" aria-pressed="${value === sort}">${label}</button>`).join('');
+    $('tpaTradesTitle').textContent = item.title;
+    $('tpaTradesSub').textContent = m.n ? `${count(m.n, 'trade')}, ${percent(m.winRate)} won, ${money(m.net)} in total, ${money(m.exp)} on average` : 'These trades are no longer in the selected accounts.';
+    $('tpaTradesSort').innerHTML = [['new', 'Newest'], ['old', 'Oldest'], ['best', 'Best'], ['worst', 'Worst']].map(([value, label]) => `<button type="button" data-trades="sort" data-value="${value}" aria-pressed="${value === sort}">${label}</button>`).join('');
 
-    const filterButton = $('tpaDrawerFilter');
+    const filterButton = $('tpaTradesFilter');
     const usable = item.filter && state.filters[item.filter.name] !== item.filter.value;
     filterButton.hidden = !usable;
     filterButton.textContent = usable ? 'Filter the whole tab to these' : '';
 
-    $('tpaDrawerList').innerHTML = sorted.slice(0, limit).map(row => {
+    $('tpaTradesList').innerHTML = sorted.slice(0, limit).map(row => {
       const meta = [row.strategy, formatTradeDirection(row.direction)].filter(v => v && v !== 'Unknown').join(', ');
       const right = [row.r === null ? '' : rText(row.r), OUTCOME_LABELS[row.outcome]].filter(Boolean).join(', ');
       const tags = [getTradeExecutions(row.t).length > 1 ? `${row.t.executions.length} accounts` : '', row.grade ? `Grade ${row.grade}` : '', row.rules === 'no' ? 'Rules broken' : ''].filter(Boolean).map(text => `<span class="tpa-tag">${esc(text)}</span>`)
         .concat(row.mistakes.map(text => `<span class="tpa-tag weakness">${esc(text)}</span>`)).join('');
-      return `<button type="button" class="tpa-trade" data-drawer="trade" data-id="${esc(row.id)}" title="Open this trade">
+      return `<button type="button" class="tpa-trade" data-trades="trade" data-id="${esc(row.id)}" title="Open this trade">
         <strong>${esc(row.asset || 'Trade')}${meta ? `, ${esc(meta)}` : ''}</strong><b class="${toneOf(row.pnl)}">${money(row.pnl)}</b>
         <span>${row.key ? esc(dayLabel(row.key)) : 'No date'}${esc(time(row))}</span><span>${esc(right)}</span>
         ${tags ? `<span class="tpa-trade-tags">${tags}</span>` : ''}
       </button>`;
-    }).join('') + (sorted.length > limit ? `<button type="button" class="btn-secondary" data-drawer="more">Show ${Math.min(DRAWER_PAGE, sorted.length - limit)} more</button>` : '');
+    }).join('') + (sorted.length > limit ? `<button type="button" class="btn-secondary" data-trades="more">Show ${Math.min(TRADES_PAGE, sorted.length - limit)} more</button>` : '');
   }
 
   // ── tooltips ─────────────────────────────────────────────────────
@@ -10166,7 +10166,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
       renderActiveView();
     });
 
-    if (drawerState.open) renderDrawer();
+    if (tradeList.open) renderTradeList();
   }
 
   async function loadTradeprint() {
@@ -10281,7 +10281,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     else if (d.tpaAction) ACTIONS[d.tpaAction]?.();
     else if (d.tpaSeg) keepFocus(() => run(() => SEGMENTS[d.tpaSeg]?.(d.value)));
     else if (d.tpaSort) toggleSort(hit);
-    else if (d.tpaDrill) openDrawer(d.tpaDrill);
+    else if (d.tpaDrill) openTradeList(d.tpaDrill);
   });
 
   root.addEventListener('change', event => {
@@ -10325,21 +10325,29 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   root.addEventListener('focusout', hideTip);
   root.closest('.main')?.addEventListener('scroll', hideTip, { passive: true });
 
-  drawer.addEventListener('click', event => {
-    const hit = event.target.closest('[data-drawer]');
+  // Clicking the backdrop closes the list, but only when the press also began there.
+  let pressedBackdrop = false;
+  tradesModal.addEventListener('pointerdown', event => { pressedBackdrop = event.target === tradesModal; });
+
+  tradesModal.addEventListener('click', event => {
+    if (event.target === tradesModal) {
+      if (pressedBackdrop) closeTradeList();
+      return;
+    }
+    const hit = event.target.closest('[data-trades]');
     if (!hit) return;
-    const action = hit.dataset.drawer;
-    if (action === 'close') closeDrawer();
-    if (action === 'more') { drawerState.limit += DRAWER_PAGE; renderDrawer(); }
+    const action = hit.dataset.trades;
+    if (action === 'close') closeTradeList();
+    if (action === 'more') { tradeList.limit += TRADES_PAGE; renderTradeList(); }
     if (action === 'sort') {
-      drawerState.sort = hit.dataset.value;
-      renderDrawer();
-      drawer.querySelector('#tpaDrawerSort [aria-pressed="true"]')?.focus({ preventScroll: true });
+      tradeList.sort = hit.dataset.value;
+      renderTradeList();
+      tradesModal.querySelector('#tpaTradesSort [aria-pressed="true"]')?.focus({ preventScroll: true });
     }
     if (action === 'trade') openEditTradeFromList(hit.dataset.id);
     if (action === 'filter') {
-      const filter = drawerState.item.filter;
-      closeDrawer();
+      const filter = tradeList.item.filter;
+      closeTradeList();
       state.filters[filter.name] = filter.value;
       if (FILTERS[filter.name].more) state.moreOpen = true;
       renderTradeprint();
@@ -10347,23 +10355,24 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   });
 
   document.addEventListener('keydown', event => {
-    if (!drawerState.open) return;
-    // The Log Trade window opens above the drawer and keeps its own keys.
-    if (document.querySelector('.modal.active, .day-modal-overlay.active')) return;
-    if (event.key === 'Escape') { event.preventDefault(); closeDrawer(); return; }
+    if (!tradeList.open) return;
+    // Other windows, such as Log Trade, open above this one and keep their own keys.
+    if (document.querySelector('.modal.active:not(#tpaTradesModal), .day-modal-overlay.active')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeTradeList(); return; }
     if (event.key !== 'Tab') return;
-    const items = [...drawer.querySelectorAll('button')].filter(node => node.offsetParent);
+    const items = [...tradesModal.querySelectorAll('button')].filter(node => node.offsetParent);
     const first = items[0];
     const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    const now = document.activeElement;
+    if (!tradesModal.contains(now) || (event.shiftKey && now === first)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (!event.shiftKey && now === last) { event.preventDefault(); first.focus(); }
   });
 
-  // Leaving the tab closes the drawer, which lives outside the page element.
+  // Leaving the tab closes the trade list, which lives outside the page element.
   new MutationObserver(() => {
     if (root.classList.contains('active')) return;
     hideTip();
-    closeDrawer();
+    closeTradeList();
   }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
   // ── hand-over ────────────────────────────────────────────────────
