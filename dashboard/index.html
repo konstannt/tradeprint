@@ -7937,7 +7937,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   const RANGES = ['all', '7d', '30d', '90d', 'week', 'month', 'lastmonth', 'ytd', '1y', 'custom'];
 
   const state = {
-    view: readSetting('tp_tradeprint_view', 'overview'),
+    view: 'overview',
     range: readSetting('tp_tradeprint_range', 'all'),
     customStart: readSetting('tp_tradeprint_custom_start', ''),
     customEnd: readSetting('tp_tradeprint_custom_end', ''),
@@ -10187,7 +10187,6 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   function setView(name) {
     if (!VIEWS.includes(name)) return;
     state.view = name;
-    saveSetting('tp_tradeprint_view', name);
     renderActiveView();
     // Start the new view at its top when the rail is stuck to the page edge.
     const main = root.closest('.main');
