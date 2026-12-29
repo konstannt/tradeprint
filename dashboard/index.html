@@ -634,8 +634,14 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 .mistake-picker .account-picker-btn { padding-left: 12px; background: var(--inset); font-weight: 400; font-size: var(--fs-base); }
 .mistake-picker .account-picker-btn::before { display: none; }
 
+.account-menu { right: 0; width: 250px; z-index: 80; }
+
 .account-controls > .account-picker > .account-menu {
   max-height: min(385px, 70vh);
+}
+
+@media (max-width: 400px) {
+  .account-controls > .account-picker > .account-menu { left: 0; right: auto; }
 }
 
 .account-menu-item {
