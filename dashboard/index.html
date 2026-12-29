@@ -10101,7 +10101,16 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
   function renderScope() {
     const { m, range, prev, before, undated, data } = view;
     const dated = view.rows.filter(row => row.key);
-    const span = range ? range.label : dated.length ? formatDateRangeLabel(parseLocalDateKey(dated[0].key), parseLocalDateKey(dated[dated.length - 1].key)) : '';
+    const span = range
+  ? range.label
+  : dated.length
+    ? formatDateRangeLabel(
+        parseLocalDateKey(dated[0].key),
+        state.range === 'all'
+          ? cloneDate(new Date())
+          : parseLocalDateKey(dated[dated.length - 1].key)
+      )
+    : '';
     const parts = [`<span><b>${count(m.n, 'closed trade')}</b></span>`, `<span>${esc(span)}</span>`, `<span>${esc(getAccountPickerLabel())}</span>`];
     const executions = view.rows.reduce((sum, row) => sum + getTradeExecutions(row.t).length, 0);
     if (executions > m.n) parts.push(`<span>${count(executions, 'execution')} across accounts</span>`);
