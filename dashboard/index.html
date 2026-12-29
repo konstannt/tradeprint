@@ -7173,7 +7173,9 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .tpa-filters { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .tpa-filters .tp-select { width: 144px; min-width: 0; }
 .tpa-filters .tp-select-btn, .tpa-more .tp-select-btn { min-height: 36px; font-size: var(--fs-md); background: var(--surface); }
-.tpa-filters .tp-select-menu, .tpa-more .tp-select-menu { min-width: 210px; }
+#tpaRange + .tp-select .tp-select-menu {
+  max-height: min(480px, 65vh);
+}
 .tpa-filters .tp-select:nth-last-of-type(-n+2) .tp-select-menu { left: auto; right: 0; }
 .tpa-filters .tp-select.is-set .tp-select-btn, .tpa-more .tp-select.is-set .tp-select-btn { border-color: var(--accent-line); background: var(--accent-softer); }
 
