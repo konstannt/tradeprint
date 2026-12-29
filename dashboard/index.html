@@ -155,7 +155,7 @@ img { max-width: 100%; }
 
 /* Figures: every value people compare gets tabular numerals */
 .num,
-.stat-value, .dashboard-focus-value, .dashboard-chart-pnl, .dashboard-list-value, .cal-stat-value,
+.stat-value, .dashboard-focus-value, .dashboard-list-value, .cal-stat-value,
 .cal-day-pnl, .cal-week-pnl, .day-modal-stat-val, .trade-feed-pnl, .calc-result-value,
 .tradeprint-score, .tradeprint-simple-main, .tradeprint-rank-value, .tradeprint-hold-value,
 .tradeprint-breakdown-pnl, .prop-big-stat, .prop-hero-stats b, .prop-kv b, .prop-timeline-amount,
@@ -1387,11 +1387,6 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 .dash-equity-chart.is-hovering .eq-veil, .tpa-tape.is-hot .eq-veil { opacity: 0.65; }
 .dash-equity-empty { height: 100%; display: grid; place-items: center; color: var(--text2); font-size: var(--fs-md); border: 1px dashed var(--line); border-radius: var(--r-md); text-align: center; padding: 16px; }
 
-.dash-row { display: grid; gap: 16px; margin-bottom: 16px; }
-.dash-row-main { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; }
-.dash-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dash-side { display: grid; gap: 16px; align-content: start; }
-
 /* Period focus */
 .dashboard-focus { display: grid; gap: 0; }
 
@@ -1421,9 +1416,6 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
   white-space: nowrap;
 }
 
-.dash-rule-panel .dashboard-focus-value { font-size: 30px; text-align: left; display: block; }
-.dash-rule-panel .dashboard-focus-sub { white-space: normal; }
-
 .dashboard-rule-meter {
   height: 8px;
   background: var(--inset);
@@ -1435,14 +1427,8 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 
 .dashboard-rule-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 320ms var(--ease); }
 
-/* P&L trend chart */
-.dash-trend { display: flex; flex-direction: column; }
-
+/* Compact dropdown used in panel headings */
 .dashboard-range-select { min-height: 32px; width: auto; padding: 0 30px 0 10px; font-size: var(--fs-md); background-color: var(--inset); }
-
-.dash-trend .tp-select { min-width: 170px; }
-.dash-trend .tp-select-btn { min-height: 32px; font-size: var(--fs-md); }
-.dash-trend .tp-select-menu { left: auto; right: 0; }
 
 .dashboard-custom-range {
   display: flex;
@@ -1464,108 +1450,6 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 .dashboard-custom-range-msg { flex-basis: 100%; font-size: var(--fs-sm); color: var(--text2); }
 .dashboard-custom-range-msg:empty { display: none; }
 .dashboard-custom-range-msg.error { color: var(--danger); }
-
-.dashboard-chart-summary {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.dashboard-chart-date { font-size: var(--fs-md); font-weight: 500; color: var(--text2); }
-
-.dashboard-chart-pnl { font-family: var(--font-num); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-.dashboard-chart-pnl.green { color: var(--success); }
-.dashboard-chart-pnl.red { color: var(--danger); }
-.dashboard-chart-pnl.flat { color: var(--text2); }
-
-.dashboard-bars {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  height: 190px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line-soft);
-  border-bottom: 1px solid var(--line-soft);
-  touch-action: none;
-  user-select: none;
-  background-image: linear-gradient(to bottom, transparent calc(25% - 0.5px), var(--line-soft) calc(25% - 0.5px), var(--line-soft) calc(25% + 0.5px), transparent calc(25% + 0.5px), transparent calc(75% - 0.5px), var(--line-soft) calc(75% - 0.5px), var(--line-soft) calc(75% + 0.5px), transparent calc(75% + 0.5px));
-}
-
-.dashboard-bars::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--line-strong);
-  z-index: 0;
-}
-
-.dashboard-bar-wrap {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  position: relative;
-  z-index: 1;
-  cursor: crosshair;
-}
-
-.dashboard-bar-wrap.active::before {
-  content: '';
-  position: absolute;
-  top: -16px;
-  bottom: -16px;
-  width: 1px;
-  background: var(--text2);
-  opacity: 0.6;
-}
-
-.dashboard-bars.inactive .dashboard-bar-wrap.active::before { display: none; }
-
-.dashboard-bar {
-  width: 100%;
-  max-width: 18px;
-  min-height: 3px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--text-3);
-  transition: filter var(--dur) var(--ease), opacity var(--dur) var(--ease);
-}
-
-.dashboard-bar.green { bottom: 50%; border-radius: 3px 3px 0 0; background: var(--success); }
-.dashboard-bar.red { top: 50%; border-radius: 0 0 3px 3px; background: var(--danger); }
-.dashboard-bar.flat { top: calc(50% - 1.5px); border-radius: 3px; background: var(--text-3); }
-
-.dashboard-bars:not(.inactive) .dashboard-bar-wrap:not(.active) .dashboard-bar { opacity: 0.45; }
-
-.dashboard-bar-day {
-  position: absolute;
-  bottom: -34px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10.5px;
-  color: var(--text-3);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.dashboard-bar-wrap.active .dashboard-bar-day { color: var(--text); font-weight: 600; }
-
-.dashboard-bar-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-  margin-top: 36px;
-}
-
-.dashboard-chart-empty { position: relative; z-index: 1; width: 100%; align-self: center; background: var(--surface); }
 
 /* Lists: top strategies, recent trades */
 .dashboard-list { display: flex; flex-direction: column; }
@@ -1618,37 +1502,6 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 .dash-kv-grid .dash-kv:nth-last-child(-n+2) { border-bottom: none; }
 .dash-panel-note { font-size: var(--fs-xs); color: var(--text-3); margin-top: 10px; line-height: 1.45; }
 
-/* Quick actions */
-.dashboard-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-
-.dashboard-action {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--inset);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-md);
-  padding: 12px 14px;
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-.dashboard-action:hover { border-color: var(--accent-line); background: var(--accent-softer); }
-.dashboard-action-icon { width: 34px; height: 34px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--raised); color: var(--accent-text); flex-shrink: 0; }
-.dashboard-action-icon svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.dashboard-action-title { font-size: var(--fs-md); font-weight: 600; }
-.dashboard-action-sub { font-size: var(--fs-sm); color: var(--text2); margin-top: 1px; }
-
-@media (max-width: 1240px) {
-  .dash-row-main { grid-template-columns: 1fr; }
-  .dash-side { grid-template-columns: 1fr 1fr; }
-  .dash-row-3 { grid-template-columns: 1fr 1fr; }
-  .dash-row-3 > :first-child { grid-column: 1 / -1; }
-}
-
 @media (max-width: 900px) {
   .dash-hero .stats-grid { grid-template-columns: 1fr 1fr; }
   .dash-hero .stat-card { box-shadow: 1px 0 0 var(--line-soft), 0 1px 0 var(--line-soft); padding: 16px 18px; }
@@ -1657,29 +1510,19 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
   .dash-equity-head { flex-direction: column; }
   .dash-equity-stats { justify-content: flex-start; gap: 20px; }
   .dash-mini-stat { text-align: left; }
-  .dashboard-actions { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 768px) {
-  .dash-side, .dash-row-3 { grid-template-columns: 1fr; }
   .dashboard-panel, .tradeprint-panel, .panel { padding: 16px; }
   .panel-head, .dashboard-panel-heading { margin: -16px -16px 14px; padding: 12px 16px; }
   .dashboard-panel > .dashboard-panel-title:first-child { margin: -16px -16px 14px; padding: 13px 16px; }
   .dashboard-panel-heading { flex-wrap: wrap; }
   .dash-equity { padding: 14px 16px 16px; }
   .dash-equity-chart { height: 180px; }
-  .dashboard-bars { gap: 4px; height: 170px; }
-  .dashboard-bar { max-width: 14px; }
-  .dashboard-chart-summary { align-items: flex-start; flex-direction: column; gap: 2px; }
-  .dashboard-bar-day { font-size: 9px; }
   .dashboard-custom-range-field { flex: 1 1 140px; }
   .dashboard-custom-range-apply { flex: 1 1 100%; }
   .dash-kv-grid { grid-template-columns: 1fr; }
   .dash-kv-grid .dash-kv:nth-last-child(2) { border-bottom: 1px solid var(--line-soft); }
-}
-
-@media (max-width: 520px) {
-  .dashboard-actions { grid-template-columns: 1fr; }
 }
 
 /* =====================================================================
@@ -5699,11 +5542,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .dash-mini-stat b.green { color: var(--success); }
 .dash-mini-stat b.red { color: var(--danger); }
 
-.dashboard-action-copy { min-width: 0; }
-.dashboard-action-title, .dashboard-action-sub { display: block; }
-
-.dash-rule-panel { display: flex; flex-direction: column; }
-
 /* Calendar */
 .cal-today-btn:disabled { opacity: 0.4; cursor: default; }
 .cal-today-btn:disabled:hover { color: var(--text2); border-color: var(--line); background: var(--inset); }
@@ -5732,10 +5570,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
   .dash-hero .stat-card .stat-value { font-size: 21px; }
   .dash-hero .stats-grid > .stat-card:nth-child(3) .stat-value { font-size: 30px; }
 }
-
-/* PNL trend: the bar field takes the panel's spare height so the panel
-   reads as one instrument next to the taller side column */
-.dash-trend .dashboard-bars { flex: 1 1 auto; height: auto; min-height: 190px; }
 
 /* Trades toolbar: one row at common desktop widths */
 .trades-search { flex: 1 1 200px; min-width: 170px; max-width: 300px; }
@@ -5838,12 +5672,221 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
   .trades-page-step { min-width: 38px; padding: 0; }
   .trades-page-step span { display: none; }
 }
+/* =====================================================================
+   DASHBOARD · daily workspace
+   The columns follow the width of the workspace itself, not the window,
+   so they also adapt when the sidebar is collapsed.
+   ===================================================================== */
+#page-dashboard { max-width: 2200px; }
+.dash-work { container: dash / inline-size; }
+
+.dash-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hero" "market" "check" "rules" "snap" "recent" "strat" "profile";
+}
+.dash-grid > * { min-width: 0; margin: 0; }
+.dash-a-hero { grid-area: hero; }
+.dash-a-market { grid-area: market; }
+.dash-a-check { grid-area: check; }
+.dash-a-rules { grid-area: rules; }
+.dash-a-snap { grid-area: snap; }
+.dash-a-recent { grid-area: recent; }
+.dash-a-strat { grid-area: strat; }
+.dash-a-profile { grid-area: profile; }
+
+@container dash (min-width: 700px) {
+  .dash-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto auto auto;
+    grid-template-areas: "hero hero" "check market" "check rules" "snap snap" "recent strat" "profile profile";
+  }
+}
+@container dash (min-width: 700px) and (max-width: 939px) {
+  .dash-work .xc-widget-tools { width: 100%; margin-left: 0; }
+  .dash-work .xc-widget-tools .tp-select { flex: 1 1 auto; min-width: 0; max-width: none; }
+}
+@container dash (min-width: 940px) {
+  .dash-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+    grid-template-areas:
+      "hero hero hero hero market market"
+      "check check check check rules rules"
+      "snap snap snap snap rules rules"
+      "recent recent strat strat profile profile";
+  }
+}
+@container dash (min-width: 1800px) {
+  .dash-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-template-areas:
+      "hero hero hero hero hero hero market market market rules rules rules"
+      "check check check check check check snap snap snap recent recent recent"
+      "profile profile profile profile profile profile strat strat strat strat strat strat";
+  }
+}
+
+/* Panel heading links */
+.dash-link { padding: 4px 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.dash-link:hover { text-decoration: underline; }
+.dash-work .dashboard-panel { display: flex; flex-direction: column; }
+.dash-work .dashboard-panel-heading { flex-wrap: nowrap; }
+.dash-note { margin-top: auto; padding-top: 12px; color: var(--text-3); font-size: var(--fs-xs); line-height: 1.45; }
+
+/* Headline numbers and equity curve */
+.dash-hero { container: dashhero / inline-size; display: flex; flex-direction: column; }
+.dash-hero .dash-equity { flex: 1 1 auto; display: flex; flex-direction: column; }
+.dash-hero .dash-equity-chart { flex: 1 1 210px; height: auto; min-height: 210px; }
+.dash-hero .dash-equity-chart svg { position: absolute; inset: 0; }
+.dash-hero .dash-equity-empty { position: absolute; inset: 0; height: auto; }
+.dash-hero .stats-grid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+.dash-hero .stats-grid > .stat-card:nth-child(3) .stat-value { font-size: clamp(26px, 4.5cqi, 36px); line-height: 1.15; }
+@container dashhero (max-width: 640px) {
+  .dash-hero .stats-grid > .stat-card:nth-child(3) .stat-value { font-size: 30px; }
+  .dash-hero .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash-hero .stats-grid > .stat-card:nth-child(3) { grid-column: 1 / -1; box-shadow: 0 1px 0 var(--line-soft); }
+  .dash-hero .stats-grid > .stat-card:last-child { box-shadow: none; }
+}
+@container dashhero (max-width: 480px) {
+  .dash-hero .dash-equity-chart { flex-basis: 180px; min-height: 180px; }
+}
+
+/* Market Overview */
+.dash-clock { color: var(--text2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mo-markets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mo-market { min-width: 0; padding: 10px 12px 11px; border: 1px solid var(--line-soft); border-radius: var(--r-md); background: var(--inset); }
+.mo-market-name { color: var(--text2); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-market-name b { color: var(--text); font-weight: 600; }
+.mo-state { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: var(--text); font-size: 15.5px; font-weight: 600; line-height: 1.3; }
+.mo-state i { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+.mo-market.is-open .mo-state { color: var(--success); }
+.mo-market.is-open .mo-state i { background: var(--success); box-shadow: 0 0 0 3px var(--pos-soft); }
+.mo-market.is-soon .mo-state i { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.mo-next { margin-top: 3px; color: var(--text); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.mo-when { color: var(--text2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.mo-extra { margin-top: 8px; color: var(--text2); font-size: var(--fs-sm); line-height: 1.45; }
+.mo-extra.is-warn { color: var(--warn); }
+
+.mo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; margin: 12px 0 2px; }
+.mo-head h3 { min-width: 0; color: var(--text2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; }
+.mo-head h3 span { font-weight: 400; }
+.mo-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -8px; }
+.mo-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.mo-row:hover { background: var(--hover); }
+.mo-row > svg { width: 14px; height: 14px; fill: none; stroke: var(--danger); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.mo-row > svg.mh-icon { stroke: var(--mh); }
+.mo-row.is-past > svg { stroke: var(--text-3); }
+.mo-row-main { min-width: 0; }
+.mo-row-name { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-row.is-past .mo-row-name { color: var(--text2); }
+.mo-row-sub { display: block; color: var(--text2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.mo-row-side { color: var(--text2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mo-row-side b { color: var(--text); font-weight: 600; }
+.mo-row.is-soon { background: var(--neg-soft); }
+.mo-row.is-soon .mo-row-side { color: var(--danger); font-weight: 600; }
+.mo-none { padding: 6px 0 2px; color: var(--text2); font-size: var(--fs-md); line-height: 1.45; }
+.mo-foot { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: auto; padding-top: 8px; }
+
+/* Today's Rules */
+.dr-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--inset); color: var(--text2); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.dr-pill:empty { display: none; }
+.dr-pill.is-ok { border-color: var(--pos-line); background: var(--pos-soft); color: var(--success); }
+.dr-pill.is-near, .dr-pill.is-limit { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn); }
+.dr-pill.is-broken { border-color: var(--neg-line); background: var(--neg-soft); color: var(--danger); }
+.dr-list { display: grid; grid-template-columns: minmax(0, 1fr); }
+.dr-name.is-custom { white-space: normal; overflow-wrap: anywhere; }
+.dr-rule { padding: 8px 0 9px; border-bottom: 1px solid var(--line-soft); }
+.dr-rule:first-child { padding-top: 0; }
+.dr-rule:last-child { border-bottom: 0; }
+.dr-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.dr-name { min-width: 0; font-size: var(--fs-md); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-value { flex: 0 0 auto; font-size: var(--fs-md); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.dr-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--text2); font-size: var(--fs-sm); }
+.dr-sub > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-hint { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.dr-hint.is-ok { color: var(--success); }
+.dr-hint.is-near, .dr-hint.is-limit { color: var(--warn); font-weight: 600; }
+.dr-hint.is-broken { color: var(--danger); font-weight: 600; }
+.dr-meter { height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.dr-meter i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 260ms var(--ease); }
+.dr-meter.is-near i, .dr-meter.is-limit i { background: var(--warn); }
+.dr-meter.is-broken i { background: var(--danger); }
+.dr-more { display: inline-flex; flex: 0 0 auto; align-items: center; white-space: nowrap; min-height: 24px; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.dr-more:hover { text-decoration: underline; }
+.dr-accounts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 4px 0 2px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--inset); }
+.dr-account { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-sm); color: var(--text2); font-variant-numeric: tabular-nums; }
+.dr-account span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dr-account span:last-child { flex: 0 0 auto; }
+.dr-violations { margin-bottom: 12px; padding: 9px 12px 10px; border: 1px solid var(--neg-line); border-radius: var(--r-md); background: var(--neg-soft); font-size: var(--fs-sm); line-height: 1.5; }
+.dr-violations b { display: block; color: var(--danger); font-size: var(--fs-md); font-weight: 600; }
+.dr-violations div { color: var(--text); overflow-wrap: anywhere; }
+.dr-empty { display: grid; gap: 10px; justify-items: start; color: var(--text2); font-size: var(--fs-md); line-height: 1.5; }
+.dr-empty b { color: var(--text); font-weight: 600; }
+.dr-history { margin-top: auto; padding-top: 14px; }
+.dr-history-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--fs-md); color: var(--text2); }
+.dr-history-line .dashboard-focus-value { font-size: 18px; }
+.dr-history .dashboard-rule-meter { margin: 7px 0 6px; }
+.dr-history .dash-note { padding-top: 6px; }
+
+/* Performance Snapshot */
+.dash-snap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: -18px -20px -20px; }
+.dash-snap-cell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; min-width: 0; padding: 13px 20px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: 1px 0 0 var(--line-soft); transition: background var(--dur) var(--ease); }
+.dash-snap-cell:last-child { box-shadow: none; }
+.dash-snap-cell:hover { background: var(--hover); }
+.dash-snap-cell .dashboard-focus-label, .dash-snap-cell .dashboard-focus-sub, .dash-snap-cell .dashboard-focus-value { grid-area: auto; }
+.dash-snap-cell .dashboard-focus-value { font-size: 20px; line-height: 1.25; }
+.dash-snap-cell .dashboard-focus-sub { grid-column: 1 / -1; }
+.dash-snap-prev { grid-column: 1 / -1; color: var(--text2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.dash-work .dashboard-panel-heading + .dash-snap { margin-top: -16px; }
+@container dash (max-width: 699px) {
+  .dash-snap { grid-template-columns: minmax(0, 1fr); }
+  .dash-snap-cell { box-shadow: 0 1px 0 var(--line-soft); }
+}
+@container dash (min-width: 1800px) {
+  .dash-snap { grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; }
+  .dash-snap-cell { align-content: center; box-shadow: 0 1px 0 var(--line-soft); }
+  .dash-snap-cell .dashboard-focus-value { font-size: 24px; }
+}
+
+/* Recent trades and top strategies */
+button.dashboard-list-item { width: calc(100% + 16px); margin: 0 -8px; padding: 9px 8px; border-width: 0 0 1px; border-style: solid; border-color: var(--line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.dashboard-list-item:first-child { padding-top: 9px; margin-top: -9px; }
+button.dashboard-list-item:hover { background: var(--hover); }
+.dashboard-list-sub .is-warn { color: var(--warn); }
+button.dashboard-list-item .dashboard-list-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 768px) {
+  .dash-snap { margin: -16px -16px -16px; }
+  .dash-work .dashboard-panel-heading + .dash-snap { margin-top: -14px; }
+  .dash-snap-cell { padding: 12px 16px; }
+  .mo-row { min-height: 44px; }
+  .dash-link, .dr-more { min-height: 36px; }
+}
     /* =====================================================================
    EXECUTION CHECKLIST · dashboard widget, playbook manager, editor
    ===================================================================== */
 /* Shared checklist body (the /checklist pop-out uses the same rules) */
 .xc-body { display: grid; gap: 16px; min-width: 0; }
-.xc-summary { display: grid; gap: 14px; min-width: 0; align-content: start; }
 
 .xc-status {
   --xc-tone: var(--warn);
@@ -5892,23 +5935,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .xc-progress-fill.is-valid { background: var(--success); }
 .xc-progress-fill.is-disqualified { background: var(--danger); }
 
-.xc-counters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--inset);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  overflow: hidden;
-}
-
-.xc-counter { padding: 9px 10px 10px; min-width: 0; box-shadow: 1px 0 0 var(--line-soft); }
-.xc-counter:last-child { box-shadow: none; }
-.xc-counter-label { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 500; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xc-counter-value { font-family: var(--font-num); font-size: 19px; font-weight: 600; line-height: 1.2; margin-top: 3px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.xc-counter-sub { font-size: var(--fs-xs); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xc-counter.is-done .xc-counter-value { color: var(--success); }
-.xc-counter.is-alert .xc-counter-value { color: var(--danger); }
-
 .xc-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
 .xc-dot.is-optional { background: transparent; border: 1.5px solid var(--accent); }
 .xc-dot.is-disqualifying { background: var(--danger); }
@@ -5936,8 +5962,6 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .xc-pill.is-strategy { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-softer); }
 .xc-pill.is-active { color: var(--success); border-color: var(--pos-line); background: var(--pos-soft); }
 
-.xc-actions { display: flex; gap: 8px; }
-.xc-actions .btn-secondary { flex: 1 1 auto; }
 .xc-reset-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .xc-groups { display: grid; gap: 16px; min-width: 0; align-content: start; }
@@ -6027,8 +6051,34 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .xc-icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
 .xc-icon-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-.xc-body.is-wide { grid-template-columns: minmax(260px, 310px) minmax(0, 1fr); gap: 22px; align-items: start; }
-.xc-body.is-wide .xc-cond-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+/* Dashboard checklist: status, progress and reset share one line, and each kind of condition gets its own column */
+.xc-body.is-compact { gap: 14px; }
+.xc-bar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 16px; min-width: 0; }
+.is-compact .xc-status { flex: 1 1 300px; min-width: 0; align-items: center; gap: 11px; padding: 9px 12px; border-radius: var(--r-md); }
+.is-compact .xc-status-icon { width: 28px; height: 28px; flex-basis: 28px; box-shadow: none; }
+.is-compact .xc-status-icon svg { width: 15px; height: 15px; }
+.is-compact .xc-status-title { font-size: var(--fs-base); }
+.is-compact .xc-status-text { margin-top: 1px; font-size: var(--fs-sm); line-height: 1.4; }
+.is-compact .xc-progress { flex: 1 1 150px; min-width: 0; align-self: center; }
+.xc-bar .xc-reset-btn { align-self: center; min-height: 34px; padding: 0 12px; }
+.is-compact .xc-meta { display: flex; align-items: center; gap: 10px; margin-top: -4px; }
+.is-compact .xc-pill { flex: 0 0 auto; max-width: 45%; }
+.is-compact .xc-desc { min-width: 0; }
+.xc-stale { color: var(--warn); font-size: var(--fs-sm); line-height: 1.45; margin-top: -4px; }
+.is-compact .xc-groups { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 16px; }
+.is-compact .xc-group { flex: var(--xc-grow, 1) 1 210px; min-width: 0; }
+.is-compact .xc-group[data-long] { flex-basis: 100%; }   /* a long group takes the full width, in several columns */
+.is-compact .xc-group-head { margin-bottom: 6px; }
+.is-compact .xc-group.is-disqualifying .xc-group-count.is-alert { color: var(--danger); }
+.is-compact .xc-group-count.is-done { color: var(--success); }
+.is-compact .xc-cond-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 5px; }
+.is-compact .xc-cond { min-height: 36px; padding: 7px 10px; gap: 9px; }
+@media (max-width: 768px) {
+  .is-compact .xc-cond { min-height: 44px; align-items: center; }
+  .is-compact .xc-meta { flex-wrap: wrap; }
+  .is-compact .xc-pill { max-width: 100%; }
+  .xc-bar .xc-reset-btn { min-height: 40px; }
+}
 
 .xc-widget-empty { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 4px 0; }
 .xc-widget-empty-title { font-size: var(--fs-base); font-weight: 600; color: var(--text); }
@@ -6147,14 +6197,9 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
 .xc-edit-min-input input::-webkit-inner-spin-button, .xc-edit-min-input input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .xc-edit-footnote { font-size: var(--fs-sm); color: var(--text-3); }
 
-@media (max-width: 1080px) {
-  .xc-body.is-wide { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 768px) {
   .xc-widget-tools { width: 100%; margin-left: 0; }
   .xc-widget-tools .tp-select { flex: 1 1 auto; min-width: 0; max-width: none; }
-  .xc-body.is-wide .xc-cond-list { grid-template-columns: 1fr; }
   .xc-manager-head-actions { width: 100%; }
   .xc-manager-head-actions .btn-primary { flex: 1 1 auto; }
 }
@@ -6963,7 +7008,7 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
       <div class="page-header">
         <div class="page-heading">
           <h1>Dashboard</h1>
-          <p>Your trading snapshot, updated from every logged trade.</p>
+          <p id="dashDate">Your daily trading workspace.</p>
         </div>
         <div class="page-header-actions">
           <button class="btn-primary" onclick="openLogTradeFromPage()">
@@ -6974,7 +7019,9 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
         </div>
       </div>
 
-      <section class="dash-hero" aria-label="Performance overview">
+      <div class="dash-work">
+        <div class="dash-grid">
+      <section class="dash-hero dash-a-hero" aria-label="Performance overview">
         <div class="stats-grid" id="dashboardStatsGrid">
           <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value">—</div></div>
           <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value">—</div></div>
@@ -6993,80 +7040,15 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
         </div>
       </section>
 
-      <div class="dash-row dash-row-main">
-        <div class="dashboard-panel dash-trend">
+        <section class="dashboard-panel dash-a-market" aria-labelledby="dashMarketTitle">
           <div class="dashboard-panel-heading">
-            <div class="dashboard-panel-title">PNL Trend</div>
-            <select class="dashboard-range-select" id="dashboardRangeSelect" aria-label="Chart range" onchange="setDashboardChartRange(this.value)">
-              <option value="7d">Last week</option>
-              <option value="30d" selected>Last month</option>
-              <option value="90d">Last 3 months</option>
-              <option value="ytd">Year to date</option>
-              <option value="1y">Last 1 year</option>
-              <option value="all">All time</option>
-              <option value="custom">Custom date range</option>
-            </select>
+            <div class="dashboard-panel-title" id="dashMarketTitle">Market Overview</div>
+            <span class="dash-clock" id="dashClock"></span>
           </div>
+          <div id="dashMarket" style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;"></div>
+        </section>
 
-          <div class="dashboard-custom-range" id="dashboardCustomRange" hidden>
-            <div class="dashboard-custom-range-field">
-              <label for="dashboardCustomStart">Start date</label>
-              <input type="date" id="dashboardCustomStart" oninput="syncDashboardCustomRangeLimits()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDashboardCustomRange();}"/>
-            </div>
-            <div class="dashboard-custom-range-field">
-              <label for="dashboardCustomEnd">End date</label>
-              <input type="date" id="dashboardCustomEnd" oninput="syncDashboardCustomRangeLimits()" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDashboardCustomRange();}"/>
-            </div>
-            <button class="btn-primary dashboard-custom-range-apply" type="button" onclick="applyDashboardCustomRange()">Apply</button>
-            <div class="dashboard-custom-range-msg" id="dashboardCustomRangeMsg" aria-live="polite"></div>
-          </div>
-
-          <div class="dashboard-chart-summary">
-            <div class="dashboard-chart-date" id="dashboardChartDate">Last month</div>
-            <div class="dashboard-chart-pnl flat" id="dashboardChartPnl">$0.00</div>
-          </div>
-
-          <div class="dashboard-bars" id="dashboardBars"></div>
-
-          <div class="dashboard-bar-labels">
-            <span id="dashboardRangeStartLabel">30 days ago</span>
-            <span id="dashboardRangeEndLabel">Today</span>
-          </div>
-        </div>
-
-        <div class="dash-side">
-          <div class="dashboard-panel">
-            <div class="dashboard-panel-title">Current Focus</div>
-            <div class="dashboard-focus">
-              <div class="dashboard-focus-item">
-                <div class="dashboard-focus-label">Today</div>
-                <div class="dashboard-focus-value" id="dashTodayPnl">—</div>
-                <div class="dashboard-focus-sub" id="dashTodayTrades">No trades today</div>
-              </div>
-              <div class="dashboard-focus-item">
-                <div class="dashboard-focus-label">This Week</div>
-                <div class="dashboard-focus-value" id="dashWeekPnl">—</div>
-                <div class="dashboard-focus-sub" id="dashWeekStats">No trades this week</div>
-              </div>
-              <div class="dashboard-focus-item">
-                <div class="dashboard-focus-label">This Month</div>
-                <div class="dashboard-focus-value" id="dashMonthPnl">—</div>
-                <div class="dashboard-focus-sub" id="dashMonthStats">No trades this month</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="dashboard-panel dash-rule-panel">
-            <div class="dashboard-panel-title">Rule Discipline</div>
-            <div class="dashboard-focus-value" id="dashRuleRate">—</div>
-            <div class="dashboard-rule-meter"><div class="dashboard-rule-fill" id="dashRuleFill"></div></div>
-            <div class="dashboard-focus-sub" id="dashRuleSub">No rule data yet</div>
-          </div>
-        </div>
-      </div>
-
-            <div class="dash-row">
-        <div class="dashboard-panel xc-widget" id="xcWidget">
+        <div class="dashboard-panel xc-widget dash-a-check" id="xcWidget">
           <div class="dashboard-panel-heading">
             <div class="dashboard-panel-title">Execution Checklist</div>
             <div class="xc-widget-tools" id="xcWidgetTools">
@@ -7081,44 +7063,68 @@ th .pb-label { color: inherit; font-size: inherit; font-weight: inherit; }
           </div>
           <div id="xcWidgetBody"><div class="dashboard-empty">Loading your checklists...</div></div>
         </div>
-      </div>
-      
-      <div class="dash-row dash-row-3">
-        <div class="dashboard-panel">
+
+        <section class="dashboard-panel dash-a-rules" aria-labelledby="dashRulesTitle">
+          <div class="dashboard-panel-heading">
+            <div class="dashboard-panel-title" id="dashRulesTitle">Today's Rules</div>
+            <span class="dr-pill" id="dashRulesPill" role="status"></span>
+            <button class="dash-link" type="button" style="margin-left:auto" onclick="openPlaybookRules()">Edit rules</button>
+          </div>
+          <div id="dashRulesToday"><div class="dashboard-empty">Loading your rules...</div></div>
+          <div class="dr-history">
+            <div class="dr-history-line"><span>Rule discipline, all trades</span><span class="dashboard-focus-value" id="dashRuleRate">—</span></div>
+            <div class="dashboard-rule-meter"><div class="dashboard-rule-fill" id="dashRuleFill"></div></div>
+            <div class="dashboard-focus-sub" id="dashRuleSub">No rule data yet</div>
+            <div class="dash-note">Checked against the trades you log, not your live broker account.</div>
+          </div>
+        </section>
+
+        <section class="dashboard-panel dash-a-snap" aria-labelledby="dashSnapTitle">
+          <div class="dashboard-panel-heading">
+            <div class="dashboard-panel-title" id="dashSnapTitle">Performance Snapshot</div>
+          </div>
+          <div class="dash-snap">
+            <button class="dash-snap-cell" type="button" onclick="dashReview('day')" title="Review today's trades and notes">
+              <span class="dashboard-focus-label">Today</span>
+              <span class="dashboard-focus-value" id="dashTodayPnl">—</span>
+              <span class="dashboard-focus-sub" id="dashTodayTrades">No trades today</span>
+              <span class="dash-snap-prev" id="dashTodayPrev"></span>
+            </button>
+            <button class="dash-snap-cell" type="button" onclick="dashReview('week')" title="Review this week's trades">
+              <span class="dashboard-focus-label">This Week</span>
+              <span class="dashboard-focus-value" id="dashWeekPnl">—</span>
+              <span class="dashboard-focus-sub" id="dashWeekStats">No trades this week</span>
+              <span class="dash-snap-prev" id="dashWeekPrev"></span>
+            </button>
+            <button class="dash-snap-cell" type="button" onclick="dashReview('month')" title="Open this month in the Calendar">
+              <span class="dashboard-focus-label">This Month</span>
+              <span class="dashboard-focus-value" id="dashMonthPnl">—</span>
+              <span class="dashboard-focus-sub" id="dashMonthStats">No trades this month</span>
+              <span class="dash-snap-prev" id="dashMonthPrev"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="dashboard-panel dash-a-recent" aria-labelledby="dashRecentTitle">
+          <div class="dashboard-panel-heading">
+            <div class="dashboard-panel-title" id="dashRecentTitle">Recent Trades</div>
+            <button class="dash-link" type="button" onclick="showPage('trades', findNavItemForPage('trades'))">View all</button>
+          </div>
+          <div class="dashboard-list" id="dashboardRecentTrades"></div>
+        </section>
+
+        <section class="dashboard-panel dash-a-strat" aria-labelledby="dashStratTitle">
+          <div class="dashboard-panel-heading">
+            <div class="dashboard-panel-title" id="dashStratTitle">Top Strategies</div>
+            <button class="dash-link" type="button" onclick="showPage('strategies', findNavItemForPage('strategies'))">Playbook</button>
+          </div>
+          <div class="dashboard-list" id="dashboardStrategies"></div>
+        </section>
+
+        <section class="dashboard-panel dash-a-profile">
           <div class="dashboard-panel-title">Performance Profile</div>
           <div id="dashProfile"><div class="dashboard-empty">Loading your trades...</div></div>
-        </div>
-
-        <div class="dashboard-panel">
-          <div class="dashboard-panel-title">Top Strategies</div>
-          <div class="dashboard-list" id="dashboardStrategies"></div>
-        </div>
-
-        <div class="dashboard-panel">
-          <div class="dashboard-panel-title">Recent Trades</div>
-          <div class="dashboard-list" id="dashboardRecentTrades"></div>
-        </div>
-      </div>
-
-      <div class="dashboard-panel">
-        <div class="dashboard-panel-title">Quick Actions</div>
-        <div class="dashboard-actions">
-          <button class="dashboard-action" onclick="openLogTradeFromPage()">
-            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
-            <span class="dashboard-action-copy"><span class="dashboard-action-title">Log Trade</span><span class="dashboard-action-sub">Add a trade from anywhere.</span></span>
-          </button>
-          <button class="dashboard-action" onclick="showPage('calendar', findNavItemForPage('calendar'))">
-            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
-            <span class="dashboard-action-copy"><span class="dashboard-action-title">Open Calendar</span><span class="dashboard-action-sub">Review daily and weekly performance.</span></span>
-          </button>
-          <button class="dashboard-action" onclick="showPage('trades', findNavItemForPage('trades'))">
-            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
-            <span class="dashboard-action-copy"><span class="dashboard-action-title">View Trades</span><span class="dashboard-action-sub">Filter, edit, and review your log.</span></span>
-          </button>
-          <button class="dashboard-action" onclick="showPage('notes', findNavItemForPage('notes'))">
-            <span class="dashboard-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-            <span class="dashboard-action-copy"><span class="dashboard-action-title">Open Notes</span><span class="dashboard-action-sub">Write reviews and insert trade cards.</span></span>
-          </button>
+        </section>
         </div>
       </div>
     </div>
@@ -18185,21 +18191,6 @@ async function loadDashboard() {
   renderDashboard();
 }
 
-function getTradeDate(t) {
-  return new Date(t.date + 'T12:00:00');
-}
-
-function getDateKey(date) {
-  return date.toISOString().split('T')[0];
-}
-
-function getStartOfWeek(date) {
-  const d = new Date(date);
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() - d.getDay());
-  return d;
-}
-
 function getTradeSummary(trades) {
   const total = trades.length;
   const wins = trades.filter(t => t.result === 'win').length;
@@ -18236,91 +18227,56 @@ function renderDashboard() {
   const trades = Array.isArray(allTrades) ? allTrades : [];
   const summary = getTradeSummary(trades);
 
-  if (!trades.length) {
-    statsGrid.innerHTML = `
-      <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value">0</div></div>
-      <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value">—</div></div>
-      <div class="stat-card"><div class="stat-label">Total PNL</div><div class="stat-value">—</div></div>
-      <div class="stat-card"><div class="stat-label">Avg R:R</div><div class="stat-value">—</div></div>`;
-
-    setDashValue('dashTodayPnl', '—');
-    setDashValue('dashWeekPnl', '—');
-    setDashValue('dashMonthPnl', '—');
-    document.getElementById('dashTodayTrades').textContent = 'No trades today';
-    document.getElementById('dashWeekStats').textContent = 'No trades this week';
-    document.getElementById('dashMonthStats').textContent = 'No trades this month';
-    document.getElementById('dashRuleRate').textContent = '—';
-    document.getElementById('dashRuleFill').style.width = '0%';
-    document.getElementById('dashRuleSub').textContent = 'No rule data yet';
-    document.getElementById('dashboardBars').innerHTML = '<div class="dashboard-empty" style="width:100%;">Log trades to build your PNL trend.</div>';
-    document.getElementById('dashboardStrategies').innerHTML = '<div class="dashboard-empty">No strategy data yet.</div>';
-    document.getElementById('dashboardRecentTrades').innerHTML = '<div class="dashboard-empty">No recent trades yet.</div>';
-    return;
-  }
-
   statsGrid.innerHTML = `
     <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-value">${summary.total}</div></div>
     <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value">${summary.winRate ?? '—'}${summary.winRate !== null ? '%' : ''}</div></div>
-    <div class="stat-card"><div class="stat-label">Total PNL</div><div class="stat-value" style="color:${summary.totalPnl > 0 ? 'var(--success)' : summary.totalPnl < 0 ? 'var(--danger)' : 'var(--text)'}">${formatPnl(summary.totalPnl)}</div></div>
+    <div class="stat-card"><div class="stat-label">Total PNL</div><div class="stat-value" style="color:${summary.totalPnl > 0 ? 'var(--success)' : summary.totalPnl < 0 ? 'var(--danger)' : 'var(--text)'}">${trades.length ? formatPnl(summary.totalPnl) : '—'}</div></div>
     <div class="stat-card"><div class="stat-label">Avg R:R</div><div class="stat-value">${summary.avgRR !== null ? summary.avgRR.toFixed(2) : '—'}</div></div>`;
-
-  const today = new Date();
-  const todayKey = getDateKey(today);
-  const weekStart = getStartOfWeek(today);
-  const month = today.getMonth();
-  const year = today.getFullYear();
-
-  const todayTrades = trades.filter(t => t.date === todayKey);
-  const weekTrades = trades.filter(t => getTradeDate(t) >= weekStart && getTradeDate(t) <= today);
-  const monthTrades = trades.filter(t => {
-    const d = getTradeDate(t);
-    return d.getMonth() === month && d.getFullYear() === year;
-  });
-
-  const todaySummary = getTradeSummary(todayTrades);
-  const weekSummary = getTradeSummary(weekTrades);
-  const monthSummary = getTradeSummary(monthTrades);
-
-  setDashValue('dashTodayPnl', todayTrades.length ? formatPnl(todaySummary.totalPnl) : '—', todayTrades.length ? todaySummary.totalPnl : null);
-  setDashValue('dashWeekPnl', weekTrades.length ? formatPnl(weekSummary.totalPnl) : '—', weekTrades.length ? weekSummary.totalPnl : null);
-  setDashValue('dashMonthPnl', monthTrades.length ? formatPnl(monthSummary.totalPnl) : '—', monthTrades.length ? monthSummary.totalPnl : null);
-
-  document.getElementById('dashTodayTrades').textContent = todayTrades.length ? `${todayTrades.length} trade${todayTrades.length !== 1 ? 's' : ''} · ${todaySummary.winRate ?? 0}% WR` : 'No trades today';
-  document.getElementById('dashWeekStats').textContent = weekTrades.length ? `${weekTrades.length} trade${weekTrades.length !== 1 ? 's' : ''} · ${weekSummary.winRate ?? 0}% WR` : 'No trades this week';
-  document.getElementById('dashMonthStats').textContent = monthTrades.length ? `${monthTrades.length} trade${monthTrades.length !== 1 ? 's' : ''} · ${monthSummary.winRate ?? 0}% WR` : 'No trades this month';
 
   document.getElementById('dashRuleRate').textContent = summary.ruleRate !== null ? `${summary.ruleRate}%` : '—';
   document.getElementById('dashRuleFill').style.width = summary.ruleRate !== null ? `${summary.ruleRate}%` : '0%';
   document.getElementById('dashRuleSub').textContent = summary.ruleRate !== null ? `${summary.rulesFollowed} of ${summary.ruleTrades.length} trades followed rules` : 'No rule data yet';
 
-  renderDashboardBars(trades);
+  renderDashboardSnapshot(trades);
   renderDashboardStrategies(trades);
   renderDashboardRecentTrades(trades);
 }
 
-let dashboardDailyBars = [];
-let dashboardChartSummary = { label: 'PNL Trend', pnl: 0 };
-let dashboardChartRange = localStorage.getItem('tp_dashboard_chart_range') || '30d';
+// Weeks run Sunday to Saturday, the same as the Calendar. Dates are compared as YYYY-MM-DD in local time, so a
+// trade logged this morning, or late in the evening, is always counted on the right day.
+function getSnapshotPeriods(now = new Date()) {
+  const today = toLocalDateKey(now);
+  const week = toLocalDateKey(getSundayOfWeek(now));
+  const lastWeek = toLocalDateKey(addDays(getSundayOfWeek(now), -7));
+  const month = today.slice(0, 7);
+  const lastMonth = toLocalDateKey(makeLocalDate(now.getFullYear(), now.getMonth() - 1, 1)).slice(0, 7);
+  return { today, week, lastWeek, month, lastMonth };
+}
 
-const DASHBOARD_CHART_RANGES = ['7d', '30d', '90d', 'ytd', '1y', 'all', 'custom'];
-const DASHBOARD_CUSTOM_START_KEY = 'tp_dashboard_custom_start';
-const DASHBOARD_CUSTOM_END_KEY = 'tp_dashboard_custom_end';
-const DASHBOARD_CUSTOM_DAILY_MAX_DAYS = 92;   // custom ranges up to ~3 months: one bar per day
-const DASHBOARD_CUSTOM_WEEKLY_MAX_DAYS = 371; // up to ~1 year: one bar per week, longer: one bar per month
+function renderDashboardSnapshot(trades) {
+  const p = getSnapshotPeriods();
+  const dated = trades.map(t => ({ t, key: getTradeDateKey(t) })).filter(x => x.key);
+  const pick = test => dated.filter(x => test(x.key)).map(x => x.t);
+  const pnl = list => getTradeSummary(list).totalPnl;
 
-if (!DASHBOARD_CHART_RANGES.includes(dashboardChartRange)) dashboardChartRange = '30d';
+  const paint = (valueId, subId, prevId, list, emptyText, prevText) => {
+    const s = getTradeSummary(list);
+    setDashValue(valueId, list.length ? formatPnl(s.totalPnl) : '—', list.length ? s.totalPnl : null);
+    document.getElementById(subId).textContent = list.length ? `${list.length} trade${list.length !== 1 ? 's' : ''} · ${s.winRate ?? 0}% WR` : emptyText;
+    document.getElementById(prevId).textContent = prevText;
+  };
 
-function setDashboardChartRange(value) {
-  dashboardChartRange = DASHBOARD_CHART_RANGES.includes(value) ? value : '30d';
-  localStorage.setItem('tp_dashboard_chart_range', dashboardChartRange);
+  // The last day before today that has a trade.
+  const lastDay = dated.reduce((max, x) => (x.key < p.today && x.key > max ? x.key : max), '');
+  const lastWeek = pick(k => k >= p.lastWeek && k < p.week);
+  const lastMonth = pick(k => k.startsWith(p.lastMonth));
 
-  if (dashboardChartRange === 'custom') {
-    if (!getDashboardCustomRange()) saveDashboardCustomRange(getDefaultDashboardCustomRange());
-    prefillDashboardCustomRangeInputs();
-  }
-
-  setDashboardCustomRangeMsg('');
-  renderDashboardBars(allTrades);
+  paint('dashTodayPnl', 'dashTodayTrades', 'dashTodayPrev', pick(k => k === p.today), 'No trades today',
+    lastDay ? `${parseLocalDateKey(lastDay).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}: ${formatPnl(pnl(pick(k => k === lastDay)))}` : 'No earlier sessions');
+  paint('dashWeekPnl', 'dashWeekStats', 'dashWeekPrev', pick(k => k >= p.week && k <= p.today), 'No trades this week',
+    lastWeek.length ? `Last week: ${formatPnl(pnl(lastWeek))}` : 'Last week: no trades');
+  paint('dashMonthPnl', 'dashMonthStats', 'dashMonthPrev', pick(k => k.startsWith(p.month)), 'No trades this month',
+    lastMonth.length ? `Last month: ${formatPnl(pnl(lastMonth))}` : 'Last month: no trades');
 }
 
 function makeLocalDate(year, month, day) {
@@ -18339,24 +18295,8 @@ function addDays(date, days) {
   return next;
 }
 
-function formatDateShort(date) {
-  return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
-}
-
 function formatDateFull(date) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function formatMonthLabel(date) {
-  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-}
-
-function getMonday(date) {
-  const d = cloneDate(date);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return d;
 }
 
 function getLastDayOfMonth(date) {
@@ -18408,396 +18348,6 @@ function getDefaultDashboardCustomRange() {
   return { start: addDays(end, -29), end };
 }
 
-function getDashboardCustomRange() {
-  const start = parseLocalDateKey(localStorage.getItem(DASHBOARD_CUSTOM_START_KEY));
-  const end = parseLocalDateKey(localStorage.getItem(DASHBOARD_CUSTOM_END_KEY));
-
-  if (!start || !end || end < start) return null;
-  return { start, end };
-}
-
-function saveDashboardCustomRange(range) {
-  localStorage.setItem(DASHBOARD_CUSTOM_START_KEY, toLocalDateKey(range.start));
-  localStorage.setItem(DASHBOARD_CUSTOM_END_KEY, toLocalDateKey(range.end));
-}
-
-function getDashboardRangeLabel(range) {
-  if (range === '7d') return 'Last week';
-  if (range === '30d') return 'Last month';
-  if (range === '90d') return 'Last 3 months';
-  if (range === 'ytd') return 'Year to date';
-  if (range === '1y') return 'Last 1 year';
-  if (range === 'all') return 'All time';
-
-  if (range === 'custom') {
-    const custom = getDashboardCustomRange() || getDefaultDashboardCustomRange();
-    return formatDateRangeLabel(custom.start, custom.end);
-  }
-
-    return 'Last month';
-}
-
-function makeDashboardBucket(start, end, label, shortLabel, type) {
-  return {
-    start: cloneDate(start),
-    end: cloneDate(end),
-    startKey: toLocalDateKey(start),
-    endKey: toLocalDateKey(end),
-    label,
-    shortLabel,
-    type
-  };
-}
-
-function buildDailyBucketsBetween(start, end) {
-  const buckets = [];
-
-  for (let cursor = cloneDate(start); cursor <= end; cursor = addDays(cursor, 1)) {
-    buckets.push(makeDashboardBucket(cursor, cursor, formatDateFull(cursor), formatDateShort(cursor), 'day'));
-  }
-
-  return buckets;
-}
-
-// Full Sunday to Saturday weeks, clipped to the range. Weekend trades are included.
-function buildWeeklyBucketsBetween(start, end) {
-  const buckets = [];
-  let cursor = getSundayOfWeek(start);
-
-  while (cursor <= end) {
-    const weekStart = cursor < start ? cloneDate(start) : cloneDate(cursor);
-    const saturday = addDays(cursor, 6);
-    const weekEnd = saturday > end ? cloneDate(end) : saturday;
-
-    if (weekStart <= weekEnd) {
-      buckets.push(makeDashboardBucket(weekStart, weekEnd, formatDateRangeLabel(weekStart, weekEnd), formatDateShort(weekStart), 'week'));
-    }
-
-    cursor = addDays(cursor, 7);
-  }
-
-  return buckets;
-}
-
-function buildMonthlyBucketsBetween(start, end) {
-  const buckets = [];
-  const spansYears = start.getFullYear() !== end.getFullYear();
-  let cursor = makeLocalDate(start.getFullYear(), start.getMonth(), 1);
-
-  while (cursor <= end) {
-    const lastDay = getLastDayOfMonth(cursor);
-    const monthStart = cursor < start ? cloneDate(start) : cloneDate(cursor);
-    const monthEnd = lastDay > end ? cloneDate(end) : lastDay;
-    const clipped = toLocalDateKey(monthStart) !== toLocalDateKey(cursor) || toLocalDateKey(monthEnd) !== toLocalDateKey(lastDay);
-    const monthName = cursor.toLocaleDateString('en-US', { month: 'short' });
-
-    buckets.push(makeDashboardBucket(
-      monthStart,
-      monthEnd,
-      clipped ? formatDateRangeLabel(monthStart, monthEnd) : formatMonthLabel(cursor),
-      spansYears ? `${monthName} '${String(cursor.getFullYear()).slice(-2)}` : monthName,
-      'month'
-    ));
-
-    cursor = makeLocalDate(cursor.getFullYear(), cursor.getMonth() + 1, 1);
-  }
-
-  return buckets;
-}
-
-function buildDailyDashboardBuckets(days) {
-  const today = cloneDate(new Date());
-  return buildDailyBucketsBetween(addDays(today, -(days - 1)), today);
-}
-
-function buildWeeklyDashboardBuckets(range) {
-  const today = cloneDate(new Date());
-  const start = range === 'ytd'
-    ? makeLocalDate(today.getFullYear(), 0, 1)
-    : addDays(today, -364);
-
-  return buildWeeklyBucketsBetween(start, today);
-}
-
-function buildMonthlyDashboardBuckets(trades) {
-  const today = cloneDate(new Date());
-  const keys = trades.map(getTradeDateKey).filter(Boolean).sort();
-
-  if (!keys.length) {
-    return buildMonthlyBucketsBetween(makeLocalDate(today.getFullYear(), today.getMonth(), 1), today);
-  }
-
-  const earliest = parseLocalDateKey(keys[0]);
-  const latest = parseLocalDateKey(keys[keys.length - 1]);
-  const end = latest > today ? latest : today;
-
-  return buildMonthlyBucketsBetween(makeLocalDate(earliest.getFullYear(), earliest.getMonth(), 1), end);
-}
-
-function buildCustomDashboardBuckets(range) {
-  const days = getDayCountInclusive(range.start, range.end);
-
-  if (days <= DASHBOARD_CUSTOM_DAILY_MAX_DAYS) return buildDailyBucketsBetween(range.start, range.end);
-  if (days <= DASHBOARD_CUSTOM_WEEKLY_MAX_DAYS) return buildWeeklyBucketsBetween(range.start, range.end);
-  return buildMonthlyBucketsBetween(range.start, range.end);
-}
-
-function buildDashboardBuckets(trades, range) {
-  if (range === '7d') return buildDailyDashboardBuckets(7);
-  if (range === '30d') return buildDailyDashboardBuckets(30);
-  if (range === '90d') return buildDailyDashboardBuckets(90);
-  if (range === 'ytd') return buildWeeklyDashboardBuckets('ytd');
-  if (range === '1y') return buildWeeklyDashboardBuckets('1y');
-  if (range === 'all') return buildMonthlyDashboardBuckets(trades);
-  if (range === 'custom') return buildCustomDashboardBuckets(getDashboardCustomRange() || getDefaultDashboardCustomRange());
-
-    return buildDailyDashboardBuckets(30);
-}
-
-function shouldShowDashboardBarLabel(index, total) {
-  if (total <= 14) return true;
-  if (total <= 31) return index === 0 || index === total - 1 || index % 5 === 0;
-  if (total <= 95) return index === 0 || index === total - 1 || index % 14 === 0;
-  return index === 0 || index === total - 1 || index % 8 === 0;
-}
-
-// ── Custom date range controls
-function setDashboardCustomRangeMsg(text, tone = '') {
-  const el = document.getElementById('dashboardCustomRangeMsg');
-  if (!el) return;
-
-  el.textContent = text || '';
-  el.className = `dashboard-custom-range-msg${tone ? ` ${tone}` : ''}`;
-}
-
-function syncDashboardCustomRangeLimits() {
-  const startInput = document.getElementById('dashboardCustomStart');
-  const endInput = document.getElementById('dashboardCustomEnd');
-  if (!startInput || !endInput) return;
-
-  endInput.min = startInput.value || '';
-  startInput.max = endInput.value || '';
-}
-
-function prefillDashboardCustomRangeInputs() {
-  const range = getDashboardCustomRange() || getDefaultDashboardCustomRange();
-  const startInput = document.getElementById('dashboardCustomStart');
-  const endInput = document.getElementById('dashboardCustomEnd');
-
-  if (startInput) startInput.value = toLocalDateKey(range.start);
-  if (endInput) endInput.value = toLocalDateKey(range.end);
-
-  syncDashboardCustomRangeLimits();
-}
-
-function syncDashboardCustomRangeUi() {
-  const row = document.getElementById('dashboardCustomRange');
-  if (row) row.hidden = dashboardChartRange !== 'custom';
-}
-
-function applyDashboardCustomRange() {
-  const startValue = document.getElementById('dashboardCustomStart')?.value || '';
-  const endValue = document.getElementById('dashboardCustomEnd')?.value || '';
-
-  if (!startValue || !endValue) {
-    setDashboardCustomRangeMsg('Choose both a start date and an end date.', 'error');
-    return;
-  }
-
-  const start = parseLocalDateKey(startValue);
-  const end = parseLocalDateKey(endValue);
-
-  if (!start || !end) {
-    setDashboardCustomRangeMsg('Enter valid dates.', 'error');
-    return;
-  }
-
-  if (end < start) {
-    setDashboardCustomRangeMsg('The end date cannot be before the start date.', 'error');
-    return;
-  }
-
-  saveDashboardCustomRange({ start, end });
-  setDashboardCustomRangeMsg('');
-
-  dashboardChartRange = 'custom';
-  localStorage.setItem('tp_dashboard_chart_range', 'custom');
-
-  renderDashboardBars(allTrades);
-}
-
-function setDashboardChartInactive() {
-  const dateEl = document.getElementById('dashboardChartDate');
-  const pnlEl = document.getElementById('dashboardChartPnl');
-  const bars = document.getElementById('dashboardBars');
-
-  document.querySelectorAll('.dashboard-bar-wrap').forEach(el => {
-    el.classList.remove('active');
-  });
-
-  if (bars) bars.classList.add('inactive');
-
-  if (dateEl) dateEl.textContent = dashboardChartSummary.label;
-
-  if (pnlEl) {
-    pnlEl.textContent = formatPnl(dashboardChartSummary.pnl);
-    pnlEl.className = `dashboard-chart-pnl ${dashboardChartSummary.pnl > 0 ? 'green' : dashboardChartSummary.pnl < 0 ? 'red' : 'flat'}`;
-  }
-}
-
-function setDashboardChartActive(index) {
-  if (!dashboardDailyBars.length) return;
-
-  const bars = document.getElementById('dashboardBars');
-  const safeIndex = Math.max(0, Math.min(index, dashboardDailyBars.length - 1));
-  const item = dashboardDailyBars[safeIndex];
-  const dateEl = document.getElementById('dashboardChartDate');
-  const pnlEl = document.getElementById('dashboardChartPnl');
-
-  if (bars) bars.classList.remove('inactive');
-  if (dateEl) dateEl.textContent = item.label;
-
-  if (pnlEl) {
-    pnlEl.textContent = formatPnl(item.pnl);
-    pnlEl.className = `dashboard-chart-pnl ${item.pnl > 0 ? 'green' : item.pnl < 0 ? 'red' : 'flat'}`;
-  }
-
-  document.querySelectorAll('.dashboard-bar-wrap').forEach((el, i) => {
-    el.classList.toggle('active', i === safeIndex);
-  });
-}
-
-function getDashboardBarIndexFromPoint(clientX) {
-  const bars = document.getElementById('dashboardBars');
-  if (!bars || !dashboardDailyBars.length) return 0;
-
-  const rect = bars.getBoundingClientRect();
-  const ratio = (clientX - rect.left) / rect.width;
-  return Math.max(0, Math.min(dashboardDailyBars.length - 1, Math.floor(ratio * dashboardDailyBars.length)));
-}
-
-function renderDashboardBars(trades) {
-  const bars = document.getElementById('dashboardBars');
-  const rangeSelect = document.getElementById('dashboardRangeSelect');
-  const startLabel = document.getElementById('dashboardRangeStartLabel');
-  const endLabel = document.getElementById('dashboardRangeEndLabel');
-
-  if (!bars) return;
-
-  const list = Array.isArray(trades) ? trades : [];
-    const requested = rangeSelect?.value || dashboardChartRange || '30d';
-  const range = DASHBOARD_CHART_RANGES.includes(requested) ? requested : '30d';
-
-  dashboardChartRange = range;
-  localStorage.setItem('tp_dashboard_chart_range', range);
-
-  if (rangeSelect) {
-    rangeSelect.value = range;
-    rangeSelect._syncPrettySelect?.();
-  }
-
-  syncDashboardCustomRangeUi();
-
-  const buckets = buildDashboardBuckets(list, range).map(bucket => ({ ...bucket, pnl: 0, trades: 0 }));
-  const firstKey = buckets.length ? buckets[0].startKey : '';
-  const lastKey = buckets.length ? buckets[buckets.length - 1].endKey : '';
-  let rangeTradeCount = 0;
-
-  // Same P&L rule as the rest of Tradeprint: each trade's saved pnl.
-  // `trades` is already filtered to the selected accounts.
-  list.forEach(t => {
-    const key = getTradeDateKey(t);
-    if (!key || key < firstKey || key > lastKey) return;
-
-    const bucket = buckets.find(b => key >= b.startKey && key <= b.endKey);
-    if (!bucket) return;
-
-    bucket.pnl += parseFloat(t.pnl) || 0;
-    bucket.trades += 1;
-    rangeTradeCount += 1;
-  });
-
-  buckets.forEach(bucket => {
-    bucket.pnl = Math.round(bucket.pnl * 100) / 100;
-  });
-
-  dashboardDailyBars = buckets;
-  dashboardChartSummary = {
-    label: getDashboardRangeLabel(range),
-    pnl: Math.round(buckets.reduce((sum, bucket) => sum + bucket.pnl, 0) * 100) / 100
-  };
-
-  if (buckets.length) {
-    const first = buckets[0];
-    const last = buckets[buckets.length - 1];
-
-    if (startLabel) startLabel.textContent = range === 'custom' ? formatDateFull(first.start) : first.shortLabel;
-    if (endLabel) endLabel.textContent = range === 'custom' ? formatDateFull(last.end) : last.shortLabel;
-  }
-
-  if (range === 'custom' && !rangeTradeCount) {
-    dashboardDailyBars = [];
-    bars.onpointermove = null;
-    bars.onpointerdown = null;
-    bars.onpointerleave = null;
-    bars.style.gap = '';
-    bars.innerHTML = buckets.length
-      ? `<div class="dashboard-empty dashboard-chart-empty">No trades logged between ${formatDateFull(buckets[0].start)} and ${formatDateFull(buckets[buckets.length - 1].end)}.</div>`
-      : '<div class="dashboard-empty dashboard-chart-empty">No trades logged in this date range.</div>';
-    setDashboardChartInactive();
-    return;
-  }
-
-  const maxAbs = Math.max(...buckets.map(d => Math.abs(d.pnl)), 1);
-  const maxBarWidth = buckets.length > 70 ? 6 : buckets.length > 35 ? 10 : 18;
-
-  // Dense charts get a smaller gap so the bars never push past the panel.
-  bars.style.gap = buckets.length > 70 ? '1px' : buckets.length > 35 ? '3px' : '';
-
-  bars.innerHTML = buckets.map((d, index) => {
-    const height = d.pnl === 0 ? 3 : Math.max(8, Math.round((Math.abs(d.pnl) / maxAbs) * 78));
-    const cls = d.pnl > 0 ? 'green' : d.pnl < 0 ? 'red' : 'flat';
-    const label = shouldShowDashboardBarLabel(index, buckets.length) ? d.shortLabel : '';
-
-    return `
-      <div class="dashboard-bar-wrap" data-index="${index}">
-        <div class="dashboard-bar ${cls}" style="height:${height}px;max-width:${maxBarWidth}px;"></div>
-        <div class="dashboard-bar-day">${label}</div>
-      </div>
-    `;
-  }).join('');
-
-  bars.onpointermove = (e) => {
-    setDashboardChartActive(getDashboardBarIndexFromPoint(e.clientX));
-  };
-
-  bars.onpointerdown = (e) => {
-    bars.setPointerCapture?.(e.pointerId);
-    setDashboardChartActive(getDashboardBarIndexFromPoint(e.clientX));
-  };
-
-  bars.onpointerleave = () => {
-    setDashboardChartInactive();
-  };
-
-  bars.querySelectorAll('.dashboard-bar-wrap').forEach((el, index) => {
-    el.onmouseenter = () => setDashboardChartActive(index);
-    el.onclick = () => setDashboardChartActive(index);
-  });
-
-  setDashboardChartInactive();
-}
-
-// Sets the saved range on the dropdown before the custom dropdowns are built,
-// so the button label always matches the range the chart is showing.
-(function initDashboardChartRangeControls() {
-  const select = document.getElementById('dashboardRangeSelect');
-  if (select) select.value = dashboardChartRange;
-
-  if (dashboardChartRange === 'custom') prefillDashboardCustomRangeInputs();
-  syncDashboardCustomRangeUi();
-})();
-
 function renderDashboardStrategies(trades) {
   const container = document.getElementById('dashboardStrategies');
   const byStrategy = {};
@@ -18829,9 +18379,14 @@ function renderDashboardStrategies(trades) {
   `).join('');
 }
 
+// Newest first: by date, then time of trade, then when it was logged. A click opens the trade.
 function renderDashboardRecentTrades(trades) {
   const container = document.getElementById('dashboardRecentTrades');
-  const recent = [...trades].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  const newest = (a, b) => (a < b ? 1 : a > b ? -1 : 0);
+  const recent = [...trades].sort((a, b) =>
+    newest(String(a.date || ''), String(b.date || '')) ||
+    newest(String(a.trade_time || ''), String(b.trade_time || '')) ||
+    newest(String(a.created_at || ''), String(b.created_at || ''))).slice(0, 5);
 
   if (!recent.length) {
     container.innerHTML = '<div class="dashboard-empty">No recent trades yet.</div>';
@@ -18843,18 +18398,25 @@ function renderDashboardRecentTrades(trades) {
     const date = new Date(t.date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const strategy = t.strategies?.name || 'Unknown';
     const accountName = t.broker_accounts?.name || getAccountName(t.account_id);
-const displayStrategy = !isSingleAccountActive() ? `${accountName} · ${strategy}` : strategy;
-    const asset = t.asset ? ` · ${t.asset}` : '';
-    const result = t.result === 'breakeven' ? 'be' : (t.result || '-');
+    const title = [t.asset, strategy].filter(Boolean).join(' · ');
+    const result = { win: 'Win', loss: 'Loss', breakeven: 'Breakeven' }[t.result] || '';
+    const details = [
+      escapeHtml(date),
+      t.trade_time ? escapeHtml(formatDisplayTime(t.trade_time)) : '',
+      result,
+      t.followed_rules === false ? '<span class="is-warn">Rules broken</span>' : '',
+      t.actual_rr ? escapeHtml(`${t.actual_rr}R`) : '',
+      isSingleAccountActive() ? '' : escapeHtml(accountName)
+    ].filter(Boolean).join(' · ');
 
     return `
-      <div class="dashboard-list-item">
-        <div class="dashboard-list-main">
-          <div class="dashboard-list-title">${escapeHtml(displayStrategy)}${escapeHtml(asset)} — ${escapeHtml(result)}</div>
-          <div class="dashboard-list-sub">${date}${t.actual_rr ? ` · ${t.actual_rr}R` : ''}${t.followed_rules ? '' : ' · Rules broken'}</div>
-        </div>
-        <div class="dashboard-list-value" style="color:${pnl > 0 ? 'var(--success)' : pnl < 0 ? 'var(--danger)' : 'var(--text)'}">${formatPnl(pnl)}</div>
-      </div>
+      <button class="dashboard-list-item" type="button" data-trade-id="${escapeHtml(t.id)}" onclick="openEditTradeFromList(this.dataset.tradeId)" title="Open this trade">
+        <span class="dashboard-list-main">
+          <span class="dashboard-list-title" style="display:block">${escapeHtml(title)}</span>
+          <span class="dashboard-list-sub" style="display:block">${details}</span>
+        </span>
+        <span class="dashboard-list-value" style="color:${pnl > 0 ? 'var(--success)' : pnl < 0 ? 'var(--danger)' : 'var(--text)'}">${formatPnl(pnl)}</span>
+      </button>
     `;
   }).join('');
 }
@@ -25174,6 +24736,99 @@ function mhTooltip(rows) {
     const t = mhDescribe(r);
     return `${r.market_name}${r.variant === 'all' ? '' : ` (${r.instruments.join(', ')})`}: ${t.main}`;
   })].join('\n');
+}
+
+// ── live status ────────────────────────────────────────────────
+// Whether a market is open right now and when that changes. The standing weekly hours below are only the starting
+// point: every holiday, early close and changed session comes from the same market_schedule_exceptions rows as the
+// calendar, so a change there shows up here too.
+//   Stocks:  9:30 AM to 4:00 PM ET, Monday to Friday (regular session).
+//   Futures: Sunday 6:00 PM to Friday 5:00 PM ET, with a break from 5:00 to 6:00 PM ET, Monday to Thursday.
+const MH_FUTURES = ['cme_equity_index', 'comex_metals', 'nymex_energy'];
+const MH_REFERENCE = { cme_equity_index: 'ES', comex_metals: 'GC', nymex_energy: 'CL' };   // when products in a group differ
+const mhWallFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function mhToday(ms = Date.now()) { return mhIsoFmt.format(new Date(ms)); }
+function mhWeekday(dateStr) { return new Date(`${dateStr}T12:00:00Z`).getUTCDay(); }
+
+// Minutes after midnight, Eastern, on a date → the exact moment, in daylight or standard time.
+function mhEastern(dateStr, minutes) {
+  const wall = Date.parse(`${dateStr}T00:00:00Z`) + minutes * 60000;
+  const offset = ms => {
+    const p = {};
+    mhWallFmt.formatToParts(new Date(ms)).forEach(x => { p[x.type] = Number(x.value); });
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+  };
+  return wall - offset(wall - offset(wall));
+}
+
+function mhRowFor(group, dateStr) {
+  const rows = (mhByDate[dateStr] || []).filter(r => r.market_group === group);
+  return rows.find(r => r.variant === 'all') || rows.find(r => (r.instruments || []).includes(MH_REFERENCE[group])) || null;
+}
+
+// Every open stretch that starts on this date: [{ from, to, pending }]
+function mhOpenOn(group, dateStr) {
+  const row = mhRowFor(group, dateStr);
+  const wd = mhWeekday(dateStr);
+  const at = minutes => mhEastern(dateStr, minutes);
+  const ms = iso => (iso ? new Date(iso).getTime() : null);
+  const pending = !!row && row.confirmation_status !== 'confirmed';
+  const type = row && !pending ? row.exception_type : '';
+  const windows = type && Array.isArray(row.trading_windows) ? row.trading_windows.map(w => ({ from: ms(w.opens_at), to: ms(w.closes_at) })).filter(w => w.to > w.from) : [];
+  const add = (list, from, to) => { if (to > from) list.push({ from, to, pending }); };
+  const out = [];
+
+  if (!MH_FUTURES.includes(group)) {
+    if (wd === 0 || wd === 6 || type === 'closed') return out;
+    // Options list one window per kind of product. The regular session is the first one to close.
+    if (windows.length && group === 'us_equities') windows.forEach(w => add(out, w.from, w.to));
+    else add(out, ms(type && row.opens_at) ?? at(570), ms(type && row.closes_at) ?? at(960));
+    return out;
+  }
+
+  const midnight = mhEastern(mhAddDays(dateStr, 1), 0);
+  const reopens = type ? ms(row.reopens_at) : null;
+  const reopensToday = reopens !== null && reopens >= at(1020) && reopens < midnight;
+
+  if (wd >= 1 && wd <= 5 && type !== 'closed') {
+    if (windows.length) windows.forEach(w => add(out, w.from, w.to));
+    else add(out, ms(type && row.opens_at) ?? at(0), ms(type && row.closes_at) ?? at(1020));
+  }
+
+  let evening = null;
+  if (reopensToday) evening = reopens;
+  else if (type === 'late_open' && wd === 0) evening = ms(row.opens_at);
+  else if (wd <= 4 && reopens === null) {
+    // An evening session runs through midnight, so there is none before a day that does not start open.
+    const next = mhAddDays(dateStr, 1);
+    if (mhWeekday(next) > 5 || mhOpenOn(group, next)[0]?.from === midnight) evening = at(1080);
+  }
+  if (evening !== null) add(out, evening, midnight);
+  return out;
+}
+
+// { open, changesAt, pending, since }: changesAt is the next close when open, the next open when closed.
+function mhStatus(group, now = Date.now()) {
+  const today = mhToday(now);
+  const spans = [];
+  for (let i = -5; i <= 10; i++) {
+    mhOpenOn(group, mhAddDays(today, i)).forEach(s => {
+      const last = spans[spans.length - 1];
+      if (last && s.from <= last.to) { last.to = Math.max(last.to, s.to); last.pending = s.pending; }
+      else spans.push({ ...s, startPending: s.pending });
+    });
+  }
+  const current = spans.find(s => now >= s.from && now < s.to);
+  if (current) return { open: true, changesAt: current.to, pending: current.pending, since: current.from };
+  const next = spans.find(s => s.from > now);
+  const before = spans.filter(s => s.to <= now).pop();
+  return { open: false, changesAt: next ? next.from : null, pending: !!next && next.startPending, since: before ? before.to : null };
+}
+
+// Whether the holiday schedule for these dates has been loaded in this session.
+function mhIsLoaded(start, end) {
+  return [...mhRanges.keys()].some(k => { const [s, e] = k.split('|'); return s <= start && e >= end; });
 }
 
 // ── calendar ───────────────────────────────────────────────────
@@ -33336,32 +32991,13 @@ function xcStatusCopy(ev) {
   };
 }
 
-// Shared checklist body. /checklist builds the same markup.
+// The dashboard checklist. The /checklist pop-out has its own, taller layout with the same rules.
 function xcBodyHtml(checklist, checked, options = {}) {
-  const { wide = false, strategyName = '' } = options;
+  const { strategyName = '', checkedAt = 0 } = options;
   const ev = xcEvaluate(checklist, checked);
   const copy = xcStatusCopy(ev);
   const g = ev.groups;
   const statusIcon = ev.status === 'valid' ? XC_ICONS.check : ev.status === 'disqualified' ? XC_ICONS.ban : XC_ICONS.clock;
-
-  const counter = (type, label, value, sub, tone = '') => `
-    <div class="xc-counter${tone ? ` ${tone}` : ''}">
-      <div class="xc-counter-label"><span class="xc-dot is-${type}"></span>${label}</div>
-      <div class="xc-counter-value">${value}</div>
-      <div class="xc-counter-sub">${sub}</div>
-    </div>`;
-
-  const counters = [
-    g.required.length
-      ? counter('required', 'Required', `${ev.requiredDone}/${g.required.length}`, ev.requiredLeft ? `${ev.requiredLeft} to go` : 'Complete', ev.requiredLeft ? '' : 'is-done')
-      : counter('required', 'Required', '0', 'None set'),
-    g.optional.length
-      ? counter('optional', 'Optional', `${ev.optionalDone}/${g.optional.length}`, ev.minOptional ? `Need ${ev.minOptional}` : 'None needed', ev.minOptional && !ev.optionalLeft ? 'is-done' : '')
-      : counter('optional', 'Optional', '0', 'None set'),
-    g.disqualifying.length
-      ? counter('disqualifying', 'Disqualifiers', String(ev.disqualifiersActive.length), `of ${g.disqualifying.length} active`, ev.disqualifiersActive.length ? 'is-alert' : '')
-      : counter('disqualifying', 'Disqualifiers', '0', 'None set')
-  ].join('');
 
   const rules = {
     required: 'All must be checked',
@@ -33375,13 +33011,19 @@ function xcBodyHtml(checklist, checked, options = {}) {
     disqualifying: `${ev.disqualifiersActive.length} active`
   };
 
+  const tones = {
+    required: ev.requiredLeft ? '' : ' is-done',
+    optional: ev.minOptional && !ev.optionalLeft ? ' is-done' : '',
+    disqualifying: ev.disqualifiersActive.length ? ' is-alert' : ''
+  };
+
   const groupsHtml = XC_TYPES.filter(type => g[type].length).map(type => `
-    <section class="xc-group is-${type}">
+    <section class="xc-group is-${type}" style="--xc-grow:${Math.min(3, Math.max(1, Math.ceil(g[type].length / 4)))}"${g[type].length > 7 ? ' data-long' : ''}>
       <div class="xc-group-head">
         <span class="xc-dot is-${type}"></span>
         <span class="xc-group-name">${XC_TYPE_LABELS[type]}</span>
         <span class="xc-group-rule">${rules[type]}</span>
-        <span class="xc-group-count">${counts[type]}</span>
+        <span class="xc-group-count${tones[type]}">${counts[type]}</span>
       </div>
       <div class="xc-cond-list">
         ${g[type].map(c => {
@@ -33402,9 +33044,14 @@ function xcBodyHtml(checklist, checked, options = {}) {
       </div>`
     : '';
 
+  // Checks are kept until they are reset, so a setup confirmed on an earlier day is pointed out.
+  const stale = ev.checkedCount && checkedAt && toLocalDateKey(new Date(checkedAt)) !== toLocalDateKey(new Date())
+    ? `<div class="xc-stale">These checks are from ${escapeHtml(new Date(checkedAt).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }))}. Reset before your next setup.</div>`
+    : '';
+
   return `
-    <div class="xc-body${wide ? ' is-wide' : ''}" data-xc-id="${escapeHtml(checklist.id)}">
-      <div class="xc-summary">
+    <div class="xc-body is-compact" data-xc-id="${escapeHtml(checklist.id)}">
+      <div class="xc-bar">
         <div class="xc-status is-${ev.status}" role="status" aria-live="polite">
           <span class="xc-status-icon" aria-hidden="true">${statusIcon}</span>
           <div class="xc-status-copy">
@@ -33418,12 +33065,9 @@ function xcBodyHtml(checklist, checked, options = {}) {
             <div class="xc-progress-fill is-${ev.status}" style="width:${ev.percent}%"></div>
           </div>
         </div>
-        <div class="xc-counters">${counters}</div>
-        ${meta}
-        <div class="xc-actions">
-          <button class="btn-secondary xc-reset-btn" type="button" data-xc-action="reset"${ev.checkedCount ? '' : ' disabled'}>${XC_ICONS.reset}Reset checklist</button>
-        </div>
+        <button class="btn-secondary xc-reset-btn" type="button" data-xc-action="reset" title="Clear every check"${ev.checkedCount ? '' : ' disabled'}>${XC_ICONS.reset}Reset</button>
       </div>
+      ${stale}${meta}
       <div class="xc-groups">${groupsHtml}</div>
     </div>`;
 }
@@ -33562,8 +33206,8 @@ function xcRenderWidget() {
   const focusReset = body.contains(focused) && !!focused.closest('[data-xc-action="reset"]');
 
   body.innerHTML = xcBodyHtml(active, xcGetChecked(state, active.id), {
-    wide: true,
-    strategyName: xcStrategyName(active)
+    strategyName: xcStrategyName(active),
+    checkedAt: Number(state.progress[active.id]?.at) || 0
   });
 
   if (focusCond) {
@@ -35486,6 +35130,547 @@ window.addEventListener('storage', (event) => {
   safe('initial dashboard', () => {
     if (typeof tradesLoaded !== 'undefined' && tradesLoaded) renderDashboardEnhancements();
   });
+})();
+  </script>
+  <script>
+/* =====================================================================
+   DASHBOARD · daily workspace
+   Market Overview, Today's Rules and the Performance Snapshot shortcuts.
+   Everything here reads data the app already has:
+     market hours   market_schedule_exceptions, through mhLoad() and mhStatus()
+     news           economic_events, through loadEconEvents()
+     rules          the Playbook rules, through getRulesForAccount() and checkRuleOnDay()
+     trades         the trades already loaded for the dashboard
+   It never writes to the database.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const page = $('page-dashboard');
+  if (!page || !$('dashMarket')) return;
+
+  const esc = value => escapeHtml(value);
+  const MINUTE = 60000;
+  const NEWS_DAYS = 14;      // how far ahead high-impact news is listed
+  const HOURS_DAYS = 100;    // the longest gap between US market holidays is about 11 weeks
+  const NEWS_ROWS = 3;
+  const RULE_ROWS = 6;
+
+  const isShown = () => page.classList.contains('active') && document.visibilityState !== 'hidden';
+  let shownDay = '';
+  let newsTried = false;
+  let hoursTried = false;
+  let modalOpener = null;
+
+  // Redraws a panel only when its content changed, and keeps keyboard focus on the same control.
+  function paint(host, html) {
+    if (!host || host._dashHtml === html) return;
+    const key = host.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    host._dashHtml = html;
+    host.innerHTML = html;
+    if (key) [...host.querySelectorAll('[data-key]')].find(el => el.dataset.key === key)?.focus({ preventScroll: true });
+  }
+
+  // "24m", "5h 18m" or "2d 3h", rounded up to the minute.
+  function span(ms) {
+    const minutes = Math.max(1, Math.ceil(ms / MINUTE));
+    if (minutes < 60) return `${minutes}m`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`;
+    const days = Math.floor(hours / 24);
+    return hours % 24 ? `${days}d ${hours % 24}h` : `${days}d`;
+  }
+
+  // ── Market Overview ─────────────────────────────────────────────
+  function marketCard(group, name, exchange, now) {
+    const s = mhStatus(group, now);
+    const today = mhToday(now);
+    const row = mhRowFor(group, today);
+    const wd = mhWeekday(today);
+    const minutesLeft = s.changesAt ? (s.changesAt - now) / MINUTE : Infinity;
+    let state = s.open ? 'Open' : 'Closed';
+
+    if (!s.open) {
+      const dailyBreak = MH_FUTURES.includes(group) && s.since && s.changesAt && s.changesAt - s.since <= 60 * MINUTE;
+      if (dailyBreak) state = 'Daily break';
+      else if (row?.confirmation_status === 'confirmed' && row.exception_type === 'closed') state = 'Holiday';
+      else if (wd === 6 || (wd === 0 && s.changesAt && mhToday(s.changesAt) !== today)) state = 'Weekend';
+    }
+
+    const soon = !s.open && minutesLeft <= 30;
+    const next = s.changesAt
+      ? `<div class="mo-next">${s.open ? 'Closes' : 'Opens'} in ${span(s.changesAt - now)}</div><div class="mo-when">${mhText(mhWhen(new Date(s.changesAt).toISOString(), today))}${s.pending ? ' (unconfirmed)' : ''}</div>`
+      : '<div class="mo-when">Next session not confirmed</div>';
+
+    return `<div class="mo-market${s.open ? ' is-open' : soon ? ' is-soon' : ''}">
+      <div class="mo-market-name"><b>${name}</b> · ${exchange}</div>
+      <div class="mo-state"><i aria-hidden="true"></i>${state}</div>${next}
+    </div>`;
+  }
+
+  // Metals and energy often keep different holiday hours than index futures. Said only when they differ.
+  function futuresDifferences(now) {
+    const index = mhStatus('cme_equity_index', now);
+    const names = { comex_metals: 'Metals', nymex_energy: 'Energy' };
+    const lines = new Map();
+    Object.keys(names).forEach(group => {
+      const s = mhStatus(group, now);
+      if (s.open === index.open && s.changesAt === index.changesAt) return;
+      const text = `${s.open ? 'open' : 'closed'}${s.changesAt ? ` until ${mhWhen(new Date(s.changesAt).toISOString(), mhToday(now))}` : ''}`;
+      lines.set(text, [...(lines.get(text) || []), names[group]]);
+    });
+    return [...lines].map(([text, list]) => {
+      const who = list.join(' and ').toLowerCase();
+      return `${who[0].toUpperCase()}${who.slice(1)} futures: ${text}`;
+    });
+  }
+
+  // Release times are shown in the viewer's own time zone, as everywhere else in the app.
+  function newsWhen(ev, now) {
+    const at = new Date(ev.release_at);
+    const day = econIsoDate(at);
+    const today = econIsoDate(new Date(now));
+    const time = formatEconTime(ev).local;
+    if (day === today) return time;
+    if (day === econAddDays(today, 1)) return `Tomorrow, ${time}`;
+    return `${at.toLocaleDateString('en-US', day <= econAddDays(today, 6) ? { weekday: 'short' } : { weekday: 'short', month: 'short', day: 'numeric' })}, ${time}`;
+  }
+
+  function newsRow(ev, now) {
+    const status = getEconStatus(ev);
+    const left = new Date(ev.release_at).getTime() - now;
+    const past = left <= 0;
+    const soon = !past && left <= 30 * MINUTE;
+    const metric = ev.metrics?.[0];
+    const actual = status.key === 'released' && metric ? formatEconValue(metric, 'actual') : null;
+    const when = esc(newsWhen(ev, now));
+    const state = { released: 'Released', due: left > -15 * MINUTE ? 'Due now' : 'Awaiting data', delayed: 'Delayed', unavailable: 'No data' }[status.key] || 'Past';
+    const side = past
+      ? `${when} · <b>${esc(actual || state)}</b>`
+      : `${when}${left < 24 * 60 * MINUTE ? ` · <b>${soon ? 'in ' : ''}${span(left)}</b>` : ''}`;
+    const title = [ev.display_name, actual ? `${metric.display_name}: ${actual}` : '', !past && ev.schedule_confidence === 'provisional' ? 'Tentative time' : ''].filter(Boolean).join('\n');
+    return `<button type="button" class="mo-row${past ? ' is-past' : ''}${soon ? ' is-soon' : ''}" data-key="n${esc(ev.id)}" data-open="news" data-date="${esc(ev.release_date_et)}" data-id="${esc(ev.id)}" title="${esc(title)}">
+      ${ECON_NEWS_ICON}<span class="mo-row-main"><span class="mo-row-name">${esc(ev.short_name || ev.display_name)}</span></span><span class="mo-row-side">${side}</span></button>`;
+  }
+
+  // { html, standard }: standard is how many standard-impact releases there are today.
+  function newsHtml(now, today) {
+    const head = note => `<div class="mo-head"><h3>High-impact news${note ? ` <span>· ${note}</span>` : ''}</h3><button type="button" class="dash-link" data-key="week-news" data-open="week-news">This week</button></div>`;
+    const end = econAddDays(today, NEWS_DAYS);
+    if (!econIsRangeCovered(today, end, Infinity)) {
+      return { standard: 0, html: head('') + (newsTried
+        ? '<div class="mo-none">The economic calendar could not be loaded. <button type="button" class="dash-link" data-key="retry" data-open="retry">Try again</button></div>'
+        : '<div class="mo-none">Loading the economic calendar...</div>') };
+    }
+    const all = getEconEventsInRange(today, end);
+    const high = all.filter(ev => getEconImpact(ev) === 'high');
+    const isPast = ev => new Date(ev.release_at).getTime() <= now;
+    const mine = high.filter(ev => ev.release_date_et === today);
+    // Today's latest release stays on the list, so its number can still be checked during the session.
+    const past = mine.filter(isPast).slice(-1);
+    const rows = [...past, ...high.filter(ev => !isPast(ev)).slice(0, NEWS_ROWS - past.length)];
+    return {
+      standard: all.filter(ev => ev.release_date_et === today && getEconImpact(ev) === 'standard').length,
+      html: head([mine.length ? '' : 'none today', high.length && !formatEconTime(high[0]).same ? 'your local time' : ''].filter(Boolean).join(', ')) + (rows.length ? `<div class="mo-list">${rows.map(ev => newsRow(ev, now)).join('')}</div>` : `<div class="mo-none">Nothing scheduled in the next ${NEWS_DAYS} days.</div>`)
+    };
+  }
+
+  function hoursHtml(today) {
+    const head = '<div class="mo-head"><h3>Holidays and early closes</h3></div>';
+    if (!mhIsLoaded(today, today)) {
+      return head + `<div class="mo-none">${hoursTried
+        ? 'The holiday schedule could not be loaded, so only regular hours are shown. <button type="button" class="dash-link" data-key="retry" data-open="retry">Try again</button>'
+        : 'Loading the holiday schedule...'}</div>`;
+    }
+    // The next one, plus the one right after it when they belong together, such as Christmas Eve and Christmas Day.
+    const coming = mhDaysInRange(today, mhAddDays(today, HOURS_DAYS));
+    const days = coming.slice(0, coming[1] && coming[1] <= mhAddDays(coming[0], 7) ? 2 : 1);
+    if (!days.length) return head + '<div class="mo-none">No changes to regular hours are scheduled.</div>';
+    return head + `<div class="mo-list">${days.map(d => {
+      const rows = mhByDate[d];
+      return `<button type="button" class="mo-row" data-key="h${d}" data-open="hours" data-date="${d}">${mhIconFor(rows)}<span class="mo-row-main"><span class="mo-row-name">${esc(mhEventName(rows))}</span><span class="mo-row-sub">${mhText(mhSummary(rows))}</span></span><span class="mo-row-side">${esc(d === today ? 'Today' : d === mhAddDays(today, 1) ? 'Tomorrow' : mhDayFmt.format(new Date(`${d}T17:00:00Z`)))}</span></button>`;
+    }).join('')}</div>`;
+  }
+
+  function renderMarket() {
+    const now = Date.now();
+    const today = mhToday(now);
+    $('dashClock').textContent = mhTime(new Date(now).toISOString());
+    const pendingToday = (mhByDate[today] || []).some(r => r.confirmation_status !== 'confirmed');
+    const extra = futuresDifferences(now).map(line => `<div class="mo-extra">${mhText(line)}</div>`);
+    if (pendingToday) extra.push('<div class="mo-extra is-warn">Some of today\'s holiday hours are not confirmed yet. Check with your broker.</div>');
+    const news = newsHtml(now, today);
+    paint($('dashMarket'), `
+      <div class="mo-markets">${marketCard('us_equities', 'Stocks', 'NYSE', now)}${marketCard('cme_equity_index', 'Futures', 'CME', now)}</div>${extra.join('')}
+      ${news.html}${hoursHtml(today)}
+      <div class="mo-foot"><button type="button" class="dash-link" data-key="calendar" data-open="calendar">Full calendar</button>${news.standard ? `<button type="button" class="dash-link" data-key="standard" data-open="day-news">${news.standard} standard release${news.standard === 1 ? '' : 's'} today</button>` : ''}</div>`);
+  }
+
+  function openWeek() {
+    // On Saturday the week is over, so the next one is shown.
+    const today = parseLocalDateKey(mhToday());
+    const start = getSundayOfWeek(today.getDay() === 6 ? addDays(today, 1) : today);
+    openEconModal('week', toLocalDateKey(start), toLocalDateKey(addDays(start, 6)));
+  }
+
+  async function openCalendar() {
+    await showPage('calendar', findNavItemForPage('calendar'));
+    window.tpCalendarGoToday?.();
+  }
+
+  $('dashMarket').addEventListener('click', event => {
+    const btn = event.target.closest('[data-open]');
+    if (!btn) return;
+    const { open, date, id } = btn.dataset;
+    modalOpener = btn.dataset.key;
+    if (open === 'news') openEconModal('day', date, date, id);
+    else if (open === 'day-news') openEconModal('day', econTodayEt(), econTodayEt());
+    else if (open === 'week-news') openWeek();
+    else if (open === 'hours') openMhModal('day', date, date);
+    else if (open === 'calendar') openCalendar();
+    else if (open === 'retry') { newsTried = false; hoursTried = false; renderMarket(); loadMarketData(); }
+  });
+
+  // Focus goes back to the row that opened the window.
+  const returnFocus = () => {
+    if (!modalOpener || !page.classList.contains('active')) return;
+    [...$('dashMarket').querySelectorAll('[data-key]')].find(el => el.dataset.key === modalOpener)?.focus({ preventScroll: true });
+    modalOpener = null;
+  };
+  const baseCloseMhModal = closeMhModal;
+  closeMhModal = function () { const out = baseCloseMhModal.apply(this, arguments); returnFocus(); return out; };
+  const baseCloseEconModal = closeEconModal;
+  closeEconModal = function () { const out = baseCloseEconModal.apply(this, arguments); returnFocus(); return out; };
+
+  // One request each for news and hours. The first covers the same dates as the current Calendar month, so opening
+  // the Calendar afterwards needs no request of its own. Later refreshes only ask for the days shown here, and both
+  // loaders skip the request entirely while what they have is still fresh.
+  async function loadMarketData() {
+    const now = new Date();
+    const today = econTodayEt();
+    const first = !econIsRangeCovered(today, econAddDays(today, NEWS_DAYS), Infinity);
+    const from = econIsoDate(new Date(now.getFullYear(), now.getMonth(), -48, 12));
+    const to = econIsoDate(new Date(now.getFullYear(), now.getMonth() + 1, 56, 12));
+    const hoursTo = mhAddDays(today, HOURS_DAYS);
+    await Promise.all([
+      (first ? loadEconEvents(from, to) : loadEconEvents(today, econAddDays(today, NEWS_DAYS))).then(() => { newsTried = true; }),
+      mhLoad(from, hoursTo > to ? hoursTo : to).then(() => { hoursTried = true; })
+    ]);
+    if (isShown()) renderMarket();
+  }
+
+  // While an official release is due, its number is checked for once a minute, for 15 minutes at most.
+  async function loadDueRelease() {
+    const now = Date.now();
+    const today = econTodayEt();
+    const due = getEconEventsForDate(today).some(ev => {
+      const age = now - new Date(ev.release_at).getTime();
+      return age >= 0 && age <= 15 * MINUTE && getEconImpact(ev) === 'high' && ['due', 'delayed'].includes(getEconStatus(ev).key);
+    });
+    if (!due) return;
+    await loadEconEvents(today, today, { force: true });
+    if (isShown()) renderMarket();
+  }
+
+  // ── Today's Rules ───────────────────────────────────────────────
+  const RULE_ORDER = ['max_daily_loss_dollars', 'max_daily_loss_r', 'max_trades_per_day', 'max_losing_trades_per_day', 'max_consecutive_losses', 'max_risk_per_trade', 'max_position_size', 'no_trades_before', 'no_trades_after', 'allowed_weekdays', 'custom'];
+  const RULE_SHORT = {
+    max_daily_loss_dollars: 'Daily loss', max_daily_loss_r: 'Daily loss (R)', max_trades_per_day: 'Trades taken',
+    max_losing_trades_per_day: 'Losing trades', max_consecutive_losses: 'Losses in a row', max_risk_per_trade: 'Risk per trade',
+    max_position_size: 'Position size', no_trades_before: 'Start time', no_trades_after: 'Cutoff time', allowed_weekdays: 'Trading days'
+  };
+  const SEVERITY = ['idle', 'ok', 'wait', 'todo', 'unknown', 'near', 'limit', 'broken'];
+  const worse = (a, b) => SEVERITY.indexOf(a) - SEVERITY.indexOf(b);
+  const openRules = new Set();
+  let allRulesShown = false;
+
+  const money = v => `$${formatRuleMoney(v)}`;
+  const cents = v => Math.round(v * 100) / 100;
+
+  // The clock the trade times are written in: the Tradeprint time zone setting when it was chosen, else this device.
+  function clockMinutes() {
+    let zone = '';
+    try { zone = localStorage.getItem('tp_tradeprint_session_zone') || ''; } catch (err) { /* private mode */ }
+    if (zone) {
+      try { return parseClockMinutes(new Date().toLocaleTimeString('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })); } catch (err) { /* not a zone name */ }
+    }
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  }
+
+  // One rule, one account, today. `used` and `max` draw the bar. Whether a rule is broken is always decided by the
+  // same check the Playbook and the calendar use, never here.
+  function readRule(rule, ordered, date) {
+    const cfg = rule.config || {};
+    const check = ordered.length ? checkRuleOnDay(rule, ordered, date) : { status: 'followed' };
+    if (check.status === 'none') return null;
+    const broken = check.status === 'broken';
+    const count = (used, max) => {
+      const left = max - used;
+      const state = broken ? 'broken' : left <= 0 ? 'limit' : left === 1 && max > 1 ? 'near' : 'ok';
+      return { used, max, state, value: `${used} of ${max}`, hint: broken ? 'Over the limit' : left <= 0 ? 'Limit reached' : `${left} left` };
+    };
+    const loss = (net, max, fmt) => {
+      const used = cents(Math.max(0, -net));
+      const state = broken ? 'broken' : used >= max ? 'limit' : used >= max * 0.75 ? 'near' : 'ok';
+      return { used, max, state, value: `${fmt(used)} of ${fmt(max)}`, hint: broken ? (used > max ? 'Over the limit' : 'Went over the limit') : used >= max ? 'Limit reached' : used ? `${fmt(cents(max - used))} left` : 'No loss recorded' };
+    };
+    const largest = (field, max, fmt) => {
+      const values = ordered.map(t => parseFloat(t[field])).filter(v => v > 0);
+      const top = values.length ? Math.max(...values) : null;
+      return { state: broken ? 'broken' : ordered.length ? 'ok' : 'idle', value: `${fmt(max)} max`, hint: broken ? `Largest today ${fmt(top)}` : top === null ? (ordered.length ? '' : 'No trades yet') : `Largest today ${fmt(top)}` };
+    };
+
+    let r;
+    switch (rule.rule_type) {
+      case 'max_trades_per_day': { const max = Number(cfg.count); if (!(max > 0)) return null; r = count(ordered.length, max); break; }
+      case 'max_losing_trades_per_day': { const max = Number(cfg.count); if (!(max >= 0)) return null; r = count(ordered.filter(t => t.result === 'loss').length, max); if (!max && !broken) Object.assign(r, { state: 'ok', hint: 'None so far' }); break; }
+      case 'max_consecutive_losses': {
+        const max = Number(cfg.count);
+        if (!(max > 0)) return null;
+        const run = ordered.reduce((n, t) => (t.result === 'loss' ? n + 1 : t.result === 'win' ? 0 : n), 0);
+        r = count(run, max);
+        if (broken) r.hint = 'Traded after the stop';
+        else if (run >= max) r.hint = 'Stop for the day';
+        break;
+      }
+      case 'max_daily_loss_dollars': { const max = Number(cfg.amount); if (!(max > 0)) return null; r = loss(ordered.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0), max, money); break; }
+      case 'max_daily_loss_r': { const max = Number(cfg.r); if (!(max > 0)) return null; r = loss(ordered.reduce((sum, t) => sum + getTradeSignedR(t), 0), max, v => `${formatRuleR(v)}R`); break; }
+      case 'max_risk_per_trade': { const max = Number(cfg.amount); if (!(max > 0)) return null; r = largest('risk_amount', max, money); break; }
+      case 'max_position_size': { const max = Number(cfg.size); if (!(max > 0)) return null; r = largest('position_size', max, formatRuleMoney); break; }
+      case 'no_trades_before':
+      case 'no_trades_after': {
+        const at = parseClockMinutes(cfg.time);
+        if (at === null) return null;
+        const left = at - clockMinutes();
+        const before = rule.rule_type === 'no_trades_before';
+        r = before
+          ? { state: broken ? 'broken' : left > 0 ? 'wait' : 'ok', hint: left > 0 ? `Starts in ${span(left * MINUTE)}` : 'Started' }
+          : { state: broken ? 'broken' : left <= 0 ? 'limit' : left <= 30 ? 'near' : 'ok', hint: left > 0 ? `${span(left * MINUTE)} left` : 'Stop for the day' };
+        if (broken) r.hint = before ? 'Traded before it' : 'Traded after it';
+        r.value = formatDisplayTime(cfg.time);
+        break;
+      }
+      case 'allowed_weekdays': {
+        const days = Array.isArray(cfg.days) ? cfg.days.map(Number) : [];
+        if (!days.length) return null;
+        const allowed = days.includes(new Date(`${date}T12:00:00`).getDay());
+        r = { state: broken ? 'broken' : allowed ? 'ok' : 'limit', value: formatRuleWeekdays(days), hint: broken ? 'Traded on a day off' : allowed ? 'Today is allowed' : 'Today is a day off' };
+        break;
+      }
+      default: return null;
+    }
+    if (check.status === 'unknown') { r.state = 'unknown'; r.hint = `Log ${check.need} to check`; }
+    return r;
+  }
+
+  function readCustomRule(rule, accountId, date) {
+    if (!pb.checkinsLoaded) return { state: 'idle', value: '', hint: pb.checkinsError ? "Check-ins couldn't be loaded" : 'Loading...' };
+    const c = pbFindCheckin(rule.id, date, accountId);
+    return c ? { state: c.status === 'broken' ? 'broken' : 'ok', value: '', hint: c.status === 'broken' ? 'Broken' : 'Followed' } : { state: 'todo', value: '', hint: '' };
+  }
+
+  // Everything the panel shows, worked out from today's trades in the accounts being viewed.
+  function readToday(date = toLocalDateKey(new Date())) {
+    const rows = (Array.isArray(allLoadedTrades) ? allLoadedTrades : []).filter(t => t.date === date && pbInView(t.account_id));
+    const accounts = allAccounts.filter(a => pbInView(a.id)).map(a => a.id);
+    if (!accounts.length || rows.some(t => !t.account_id)) accounts.push(RULE_NO_ACCOUNT);
+
+    const rules = new Map();
+    accounts.forEach(accountId => {
+      const ordered = sortTradesForRuleCheck(rows.filter(t => (t.account_id || RULE_NO_ACCOUNT) === accountId));
+      getRulesForAccount(accountId, date).forEach(rule => {
+        const reading = rule.rule_type === 'custom' ? readCustomRule(rule, accountId, date) : readRule(rule, ordered, date);
+        if (!reading) return;
+        // One row per kind of limit. An account with its own limit is one more account on that row.
+        const key = rule.rule_type === 'custom' ? rule.id : rule.rule_type;
+        if (!rules.has(key)) rules.set(key, { key, rule, readings: [] });
+        rules.get(key).readings.push({ accountId, rule, traded: ordered.length, ...reading });
+      });
+    });
+
+    const list = [...rules.values()].sort((a, b) => RULE_ORDER.indexOf(a.rule.rule_type) - RULE_ORDER.indexOf(b.rule.rule_type));
+    list.forEach(item => {
+      // The account that needs the most attention leads, then the one closest to its limit.
+      item.readings.sort((a, b) => worse(b.state, a.state) || (b.used ?? 0) / (b.max || 1) - (a.used ?? 0) / (a.max || 1) || b.traded - a.traded);
+      item.state = item.readings[0].state;
+    });
+
+    const result = getDayRuleViolations(mergeLinkedTrades(rows));
+    const custom = list.filter(x => x.rule.rule_type === 'custom').flatMap(x => x.readings.filter(r => r.state === 'broken').map(r => `${getTradingRuleLabel(x.rule)}${accounts.length > 1 ? ` (${getRuleAccountName(r.accountId)})` : ''}`));
+    const marked = mergeLinkedTrades(rows).filter(t => t.followed_rules === false).length;
+    return { date, rows, accounts, list, result, custom, marked };
+  }
+
+  function ruleHtml({ key, readings, state }, several) {
+    const lead = readings[0];
+    const rule = lead.rule;
+    const custom = rule.rule_type === 'custom';
+    const label = getTradingRuleLabel(rule);
+    const many = readings.length > 1;
+    const open = many && openRules.has(key);
+    const id = esc(key);
+    const share = many
+      ? `<button type="button" class="dr-more" data-key="r${id}" data-rule="${id}" aria-expanded="${open}">${open ? 'Hide accounts' : `${esc(getRuleAccountName(lead.accountId))} +${readings.length - 1}`}</button>`
+      : `<span>${several ? esc(getRuleAccountName(lead.accountId)) : ''}</span>`;
+    const checkin = custom && pb.checkinsLoaded
+      ? `<button type="button" class="dr-more" data-key="c${id}" data-checkin="${esc((readings.find(r => r.state === 'todo') || lead).accountId)}">${readings.some(r => r.state === 'todo') ? 'Check in' : 'Change'}</button>` : '';
+    const hint = r => (r.hint ? `<span class="dr-hint is-${r.state}">${esc(r.hint)}</span>` : '');
+    const showMeter = lead.max > 0;
+    return `<div class="dr-rule">
+      <div class="dr-line"><span class="dr-name${custom ? ' is-custom' : ''}" title="${esc(label)}">${esc(custom ? label : RULE_SHORT[rule.rule_type])}</span>${custom ? checkin : `<span class="dr-value">${esc(lead.value)}</span>`}</div>
+      ${showMeter ? `<div class="dr-meter is-${state}"><i style="width:${Math.min(100, lead.used / lead.max * 100)}%"></i></div>` : ''}
+      ${many || several || lead.hint || lead.state === 'todo' ? `<div class="dr-sub">${share}${hint(lead) || (custom && lead.state === 'todo' ? '<span class="dr-hint">Not checked in</span>' : '')}</div>` : ''}
+      ${open ? `<div class="dr-accounts">${readings.map(r => `<div class="dr-account"><span>${esc(getRuleAccountName(r.accountId))}</span><span>${esc([r.value, r.hint || (r.state === 'todo' ? 'Not checked in' : '')].filter(Boolean).join(' · '))}</span></div>`).join('')}</div>` : ''}
+    </div>`;
+  }
+
+  function setPill(state, text) {
+    const pill = $('dashRulesPill');
+    pill.className = `dr-pill${state ? ` is-${state}` : ''}`;
+    pill.textContent = text;
+  }
+
+  let rulesToday = null;
+
+  function renderRules() {
+    const host = $('dashRulesToday');
+    if (!tradingRulesLoaded || !tradesLoaded) { setPill('', ''); paint(host, '<div class="dashboard-empty">Loading your rules...</div>'); return; }
+    if (tradingRulesLoadError) {
+      setPill('', '');
+      paint(host, '<div class="dr-empty"><span>Your trading rules could not be loaded.</span><button type="button" class="btn-secondary" data-key="retry-rules" data-act="retry">Try again</button></div>');
+      return;
+    }
+    const today = rulesToday = readToday();
+    if (!today.list.length) {
+      setPill('', '');
+      const any = getLiveTradingRules().length;
+      paint(host, `<div class="dr-empty"><span>${any ? 'None of your rules apply to the accounts you are viewing today.' : '<b>Turn your limits into a live daily check.</b><br>Add rules such as a daily loss limit or a maximum number of trades in Playbook. They show up here on their own, with what you have left.'}</span><button type="button" class="btn-secondary" data-key="add-rules" data-act="rules">${any ? 'Open rules' : 'Add trading rules'}</button></div>`);
+      return;
+    }
+
+    const several = today.accounts.length > 1;
+    const broken = [...today.result.violations.map(v => v.message), ...today.custom];
+    const states = today.list.flatMap(x => x.readings.map(r => r.state));
+    if (broken.length) setPill('broken', `${broken.length} violation${broken.length === 1 ? '' : 's'}`);
+    else if (states.includes('limit')) setPill('limit', 'Limit reached');
+    else if (states.includes('near')) setPill('near', 'Close to a limit');
+    else if (states.includes('unknown')) setPill('', 'Partly checked');
+    else setPill('ok', 'Within limits');
+
+    const visible = allRulesShown ? today.list : today.list.slice(0, RULE_ROWS);
+    const extra = today.list.length - RULE_ROWS;
+    paint(host, `${broken.length ? `<div class="dr-violations"><b>Recorded today</b>${broken.slice(0, 4).map(m => `<div>${esc(m)}</div>`).join('')}${broken.length > 4 ? `<div>and ${broken.length - 4} more</div>` : ''}${today.result.violations.length ? '<button type="button" class="dr-more" data-key="breakdown" data-act="breakdown">View breakdown</button>' : ''}</div>` : ''}
+      <div class="dr-list">${visible.map(x => ruleHtml(x, several)).join('')}</div>
+      ${extra > 0 ? `<button type="button" class="dr-more" data-key="all-rules" data-act="all" aria-expanded="${allRulesShown}">${allRulesShown ? 'Show fewer rules' : `Show ${extra} more rule${extra === 1 ? '' : 's'}`}</button>` : ''}
+      ${today.marked ? `<div class="dash-note" style="margin-top:0">You marked ${pluralTrades(today.marked)} today as breaking your rules.</div>` : ''}`);
+  }
+
+  $('dashRulesToday').addEventListener('click', event => {
+    const btn = event.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.rule) {
+      if (openRules.has(btn.dataset.rule)) openRules.delete(btn.dataset.rule); else openRules.add(btn.dataset.rule);
+      renderRules();
+    } else if (btn.dataset.checkin !== undefined) openRuleCheckin(toLocalDateKey(new Date()), btn.dataset.checkin);
+    else if (btn.dataset.act === 'rules') openPlaybookRules();
+    else if (btn.dataset.act === 'all') { allRulesShown = !allRulesShown; renderRules(); }
+    else if (btn.dataset.act === 'retry') { tradingRulesLoaded = false; renderRules(); loadRules(); }
+    else if (btn.dataset.act === 'breakdown' && rulesToday) {
+      // The same breakdown window the day view opens, filled with today's trades.
+      dayRuleBreakdown = { dateStr: rulesToday.date, result: rulesToday.result, trades: mergeLinkedTrades(rulesToday.rows) };
+      openRuleBreakdownModal();
+    }
+  });
+
+  // Rules are loaded once per session and shared with the Playbook. Check-ins are only requested when one of the
+  // rules in force is a custom rule.
+  async function loadRules() {
+    await ensureTradingRulesLoaded();
+    renderRules();
+    if (!pb.checkinsLoaded && !pb.checkinsError && getLiveTradingRules().some(r => r.rule_type === 'custom' && r.enabled)) {
+      await loadRuleCheckins();
+      renderRules();
+    }
+  }
+
+  // ── Performance Snapshot shortcuts ──────────────────────────────
+  window.dashReview = function (period) {
+    const now = new Date();
+    if (period === 'month') { openCalendar(); return; }
+    if (period === 'week') {
+      const start = getSundayOfWeek(now);
+      openWeekModal(toLocalDateKey(start), toLocalDateKey(addDays(start, 6)), allTrades);
+      return;
+    }
+    const today = toLocalDateKey(now);
+    openDayModal(today);
+    // The day window reads the Calendar's trades, which may not be loaded yet. The dashboard already has them.
+    dayTrades = allTrades.filter(t => t.date === today);
+    renderDayTrades();
+  };
+
+  // ── keeping it current ──────────────────────────────────────────
+  function renderDate() {
+    $('dashDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  function renderWorkspace() {
+    shownDay = toLocalDateKey(new Date());
+    renderDate();
+    try { renderMarket(); } catch (err) { console.error('[Dashboard] market overview failed:', err); }
+    try { renderRules(); } catch (err) { console.error('[Dashboard] rules failed:', err); }
+  }
+
+  const baseRenderDashboard = renderDashboard;
+  renderDashboard = function () {
+    const out = baseRenderDashboard.apply(this, arguments);
+    renderWorkspace();
+    return out;
+  };
+
+  // Rule edits and check-ins made in the Playbook, or from the dashboard itself.
+  const baseRefreshRuleViews = refreshRuleDependentViews;
+  refreshRuleDependentViews = function () {
+    const out = baseRefreshRuleViews.apply(this, arguments);
+    renderRules();
+    return out;
+  };
+  const baseSaveRuleCheckins = saveRuleCheckins;
+  saveRuleCheckins = async function () {
+    const out = await baseSaveRuleCheckins.apply(this, arguments);
+    renderRules();
+    return out;
+  };
+
+  // Once a minute, on the minute, and only while the dashboard is on screen.
+  function tick() {
+    setTimeout(tick, MINUTE - (Date.now() % MINUTE) + 200);
+    if (isShown()) refresh();
+  }
+
+  function refresh() {
+    if (shownDay !== toLocalDateKey(new Date()) && tradesLoaded) renderDashboard();   // midnight passed
+    else renderWorkspace();
+    loadMarketData();
+    loadDueRelease();
+  }
+
+  document.addEventListener('visibilitychange', () => { if (isShown()) refresh(); });
+  let wasActive = page.classList.contains('active');
+  new MutationObserver(() => {
+    const active = page.classList.contains('active');
+    if (active && !wasActive) refresh();
+    wasActive = active;
+  }).observe(page, { attributes: true, attributeFilter: ['class'] });
+
+  renderWorkspace();
+  if (user?.id) {
+    loadMarketData();
+    loadRules();
+    setTimeout(tick, MINUTE - (Date.now() % MINUTE) + 200);
+  }
 })();
   </script>
 </body>
