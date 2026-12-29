@@ -8763,7 +8763,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <defs>
           <clipPath id="tpaClipUp"><rect x="0" y="0" width="${w}" height="${yEq(0).toFixed(1)}"/></clipPath>
                     <clipPath id="tpaClipDown"><rect x="0" y="${yEq(0).toFixed(1)}" width="${w}" height="${(tops[0] + heights[0] - yEq(0) + 1).toFixed(1)}"/></clipPath>
-          <mask id="tpaFocus" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${total}"><rect width="${w}" height="${total}" fill="#fff"/><rect class="eq-veil" x="0" y="0" width="${w}" height="${total}"/></mask>
+                    <mask id="tpaFocus" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${total}"><rect width="${w}" height="${total}" fill="#fff"/><g class="eq-veil"><rect width="${w}" height="${tops[1] - title}"/><rect x="${step / 2}" y="${tops[1] - title}" width="${w}" height="${total}"/></g></mask>
         </defs>
         <rect class="tpa-band" y="${tops[0]}" height="${bottom - tops[0]}" width="${Math.max(step, 2).toFixed(1)}" x="0"/>
         <g class="eq-grid">${grid}</g>
@@ -8771,7 +8771,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
         <path d="${area}" class="eq-area-neg" clip-path="url(#tpaClipDown)" mask="url(#tpaFocus)"/>
         ${line(yEq(0), 'eq-zero')}
         <path d="${path}" class="eq-line" mask="url(#tpaFocus)"/>
-        ${bars}
+                <g mask="url(#tpaFocus)">${bars}</g>
         ${line(yBar(0), 'eq-zero')}
         ${labels}${ticks}
         <line class="eq-cursor" y1="${tops[0]}" y2="${bottom}" x1="0" x2="0"/>
@@ -8818,7 +8818,7 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     const dot = host.querySelector('.eq-dot');
     dot.setAttribute('cx', cx);
         dot.setAttribute('cy', geo.yEq(b.equity));
-    host.querySelector('.eq-veil').setAttribute('x', cx);
+        host.querySelector('.eq-veil').setAttribute('transform', `translate(${cx} 0)`);
     put('eq', money(b.equity), toneOf(b.equity));
     put('bar', money(b.pnl), toneOf(b.pnl));
     put('dd', isZero(b.dip) ? 'At a new high' : money(b.dip), isZero(b.dip) ? '' : 'tpa-neg');
