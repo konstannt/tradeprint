@@ -1031,8 +1031,8 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
 
 .prop-nav-divider { height: 0; margin: 4px 0; }
 
-/* Prop Firm Center + Prints: featured destinations */
-.prop-nav-row, .prints-nav-row {
+/* Academy + Prop Firm Center + Prints: featured destinations */
+.prop-nav-row, .prints-nav-row, .academy-nav-row {
   border: 1px solid var(--line);
   background: var(--bg2);
   color: var(--text);
@@ -1040,19 +1040,19 @@ input:checked + .slider::before, .prints-mini-switch input:checked + span::befor
   margin-bottom: 4px;
 }
 
-.prop-nav-row svg, .prints-nav-row svg { color: var(--accent-text); }
+.prop-nav-row svg, .prints-nav-row svg, .academy-nav-row svg { color: var(--accent-text); }
 
-.prop-nav-row:hover, .prints-nav-row:hover {
+.prop-nav-row:hover, .prints-nav-row:hover, .academy-nav-row:hover {
   border-color: var(--accent-line);
   background: var(--accent-softer);
 }
 
-.prop-nav-row.active, .prints-nav-row.active {
+.prop-nav-row.active, .prints-nav-row.active, .academy-nav-row.active {
   border-color: var(--accent-line);
   background: var(--accent-soft);
 }
 
-.prop-nav-row.active::before, .prints-nav-row.active::before { display: none; }
+.prop-nav-row.active::before, .prints-nav-row.active::before, .academy-nav-row.active::before { display: none; }
 
 .user-row {
   display: flex;
@@ -7052,6 +7052,10 @@ button.dashboard-list-item .dashboard-list-sub { white-space: nowrap; overflow: 
         <span class="settings-label">Creator</span>
       </div>
                 <div class="prop-nav-divider"></div>
+      <div class="settings-row academy-nav-row" id="academy-nav" tabindex="0" onclick="showPage('academy', this)">
+        <svg viewBox="0 0 24 24"><path d="M22 9.5L12 4.5 2 9.5l10 5 10-5z"/><path d="M6 11.7v4.6c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9v-4.6"/><path d="M22 9.5v5.8"/></svg>
+        <span class="settings-label">Academy</span>
+      </div>
       <div class="settings-row prop-nav-row" id="prop-nav" tabindex="0" onclick="showPage('prop', this)">
         <svg viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg>
                 <span class="settings-label">Prop Firm Center</span>
@@ -10949,6 +10953,13 @@ button.tpa-cell:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--te
     </div>
   </div>
 </div>
+
+    <!-- ACADEMY: free for every signed-in user. Everything inside is drawn by /assets/academy/academy.js, loaded on first open. -->
+    <div class="page" id="page-academy">
+      <div id="academyRoot">
+        <div class="page-header"><div class="page-heading"><h1>Academy</h1><p>Loading your courses...</p></div></div>
+      </div>
+    </div>
 
     <div class="page" id="page-prop">
       <div class="page-header">
@@ -17011,9 +17022,46 @@ function handlePointsCalcTickerChange() {
 // Mentor View tab is free (see loadMentorshipTab).
 const TRADEPRINT_PRO_PAGES = ['tradeprint', 'calculator', 'prints', 'prop'];
 
+// ─── ACADEMY LOADER ───────────────────────────────────────────
+// Academy lives in its own files, so nothing is downloaded until the tab is opened.
+// It is free for every signed-in user: 'academy' must not be added to TRADEPRINT_PRO_PAGES.
+// Change this version whenever a file in /assets/academy/ changes.
+window.TP_ACADEMY_VERSION = '2026.12.1';
+let academyLoadPromise = null;
+
+function loadAcademyFiles() {
+  if (!academyLoadPromise) {
+    const file = (tag, attrs) => new Promise((resolve, reject) => {
+      const el = Object.assign(document.createElement(tag), attrs);
+      el.onload = resolve;
+      el.onerror = () => { el.remove(); reject(new Error('Academy could not be loaded.')); };
+      document.head.appendChild(el);
+    });
+    const v = `?v=${encodeURIComponent(window.TP_ACADEMY_VERSION)}`;
+    academyLoadPromise = Promise.all([
+      file('link', { rel: 'stylesheet', href: `/assets/academy/academy.css${v}` }),
+      file('script', { src: `/assets/academy/academy.js${v}` })
+    ]).catch(err => { academyLoadPromise = null; throw err; });
+  }
+  return academyLoadPromise;
+}
+
+async function openAcademyPage() {
+  try {
+    await loadAcademyFiles();
+    await window.TPAcademy.open();
+  } catch (err) {
+    console.warn('[Academy] could not open:', err);
+    document.getElementById('academyRoot').innerHTML = `<div class="page-header"><div class="page-heading"><h1>Academy</h1><p>Academy couldn't be loaded. Check your connection and try again.</p></div><div class="page-header-actions"><button class="btn-primary" type="button" onclick="openAcademyPage()">Try again</button></div></div>`;
+  }
+}
+
 let pageSwitchToken = 0;
 
 async function showPage(name, el) {
+  // Remembers the reading position when leaving a lesson.
+  if (window.TPAcademy?.leave) window.TPAcademy.leave();
+
   const tok = ++pageSwitchToken;
   const leavingNotes = name !== 'notes' && !!currentNoteId;
 
@@ -17075,6 +17123,8 @@ async function showPage(name, el) {
       await openPropCenterPage();
         } else if (name === 'creator') {
       await openCreatorPage();
+    } else if (name === 'academy') {
+      await openAcademyPage();
         } else if (name === 'tradeprint') {
       await loadTradeprint();
       pageLoaded.tradeprint = true;
@@ -17112,6 +17162,18 @@ async function showPage(name, el) {
   }
 }
 
+    // Academy may never have been opened in this visit, so this does not depend on its files.
+    // Progress that has not synced yet is kept for this user's next sign-in on this browser.
+    function clearAcademyLocalData() {
+      window.TPAcademy?.signOut?.();
+      try {
+        Object.keys(localStorage).filter(key => key.startsWith('tp_ac_v1:')).forEach(key => {
+          const waiting = JSON.parse(localStorage.getItem(key))?.out || {};
+          if (!Object.keys(waiting.l || {}).length && !Object.keys(waiting.q || {}).length) localStorage.removeItem(key);
+        });
+      } catch (err) {}
+    }
+
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
     function openMobileSidebar() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('overlay').classList.add('active'); }
     function closeMobileSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('overlay').classList.remove('active'); }
@@ -17129,6 +17191,7 @@ async function showPage(name, el) {
 
       ['tp_token', 'tp_refresh_token', 'tp_session', 'tp_user'].forEach(key => localStorage.removeItem(key));
       if (typeof xcClearLocalData === 'function') xcClearLocalData();
+      clearAcademyLocalData();
           
       try {
         sessionStorage.removeItem(STRIPE_RETURN_STORAGE_KEY);
@@ -35182,7 +35245,7 @@ window.addEventListener('storage', (event) => {
     dashboard: 'Dashboard', tradeprint: 'Tradeprint', strategies: 'Playbook', calendar: 'Calendar',
     trades: 'Trades', notes: 'Notes', calculator: 'Calculator', mentorship: 'Mentorship',
     'mentor-trader-view': 'Mentor View', creator: 'Creator',
-    prop: 'Prop Firm Center', prints: 'Prints', settings: 'Settings', pro: 'Tradeprint Pro'
+    prop: 'Prop Firm Center', prints: 'Prints', academy: 'Academy', settings: 'Settings', pro: 'Tradeprint Pro'
   };
 
   function syncDocumentTitle() {
