@@ -3124,6 +3124,12 @@ body.light { --mh: #0a74d6; --mh-soft: rgba(10, 116, 214, 0.08); --mh-line: rgba
 .trade-account-picker .account-picker-btn { padding-left: 12px; background: var(--inset); font-weight: 400; font-size: var(--fs-base); }
 .trade-account-picker .account-picker-btn::before { display: none; }
 .trade-account-picker .account-menu { left: 0; right: 0; width: 100%; z-index: 2; }
+/* Each row is two buttons: the name picks only that account, the checkbox adds or removes it. */
+.trade-account-row { grid-template-columns: minmax(0, 1fr) 46px; gap: 0; padding: 0; }
+.trade-account-row > button { min-width: 0; min-height: 36px; padding: 0; border: none; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; cursor: pointer; }
+.trade-account-row > .trade-account-pick { display: flex; align-items: center; padding: 6px 0 6px 9px; text-align: left; }
+.trade-account-row > .trade-account-check { display: grid; align-self: stretch; place-items: center; }
+@media (max-width: 768px) { .trade-account-row > button { min-height: 44px; } }
 .trade-account-picker.open .account-menu { display: block; animation: tpMenuIn 120ms var(--ease) both; }
 .trade-account-picker.open .account-picker-btn { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .trade-account-picker.open .account-picker-btn::after { transform: translateY(-25%) rotate(-135deg); }
@@ -13691,9 +13697,13 @@ function setTradeFormAccounts(keys) {
   // Keep what is typed in the normal inputs with the account it belongs to.
   if (!wasMulti && form.shown) form.drafts.set(form.shown, readShownAccountDraft());
 
-  if (next.length === 1) {
+    if (next.length === 1) {
     const key = next[0];
-    if (wasMulti || form.drafts.has(key)) {
+    const typed = !wasMulti && !form.shown ? readShownAccountDraft() : null;
+    if (typed && (isDraftPnlEntered(typed) || countDraftAdvanced(typed))) {
+      // Typed while no account was selected: the values on screen stay, and
+      // belong to the account picked now.
+    } else if (wasMulti || form.drafts.has(key)) {
       if (key !== form.shown) showAccountDraft(copyAccountDraft(form.drafts.get(key)));
     } else if (form.shown && form.shown !== key) {
       // One account unchecked, then another checked: the trade was moved, as
@@ -13716,6 +13726,14 @@ function setTradeFormAccounts(keys) {
   updateTradeRuleWarning();
 }
 
+// Clicking an account's name: the trade is in that account only.
+function selectTradeFormAccount(key) {
+  setTradeFormAccounts([key]);
+  setTradeAccountPickerOpen(false);
+  document.getElementById('tradeAccountBtn').focus({ preventScroll: true });
+}
+
+// Clicking its checkbox: adds or removes it, and the list stays open.
 function toggleTradeFormAccount(key) {
   const selected = tradeAccountForm.selected;
   setTradeFormAccounts(selected.includes(key) ? selected.filter(k => k !== key) : [...selected, key]);
@@ -13749,7 +13767,7 @@ function renderTradeAccountPicker() {
 
   const { selected } = tradeAccountForm;
   const keys = getTradeFormAccountKeys();
-  const focused = menu.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    const focused = menu.contains(document.activeElement) ? document.activeElement : null;
 
   btn.textContent = !selected.length ? 'Select an account...'
     : selected.length === 1 ? getTradeFormAccountName(selected[0])
@@ -13762,13 +13780,17 @@ function renderTradeAccountPicker() {
     </div>` : '') + keys.map(key => {
       const checked = selected.includes(key);
       return `
-      <button class="account-menu-item${checked ? ' active' : ''}" type="button" role="checkbox" aria-checked="${checked}" data-key="${escapeHtml(key)}" onclick="toggleTradeFormAccount(this.dataset.key)">
-        <span class="account-menu-name">${escapeHtml(getTradeFormAccountName(key))}</span>
-        <span class="account-check${checked ? ' checked' : ''}"></span>
-      </button>`;
+      <div class="account-menu-item trade-account-row${checked ? ' active' : ''}">
+        <button class="trade-account-pick" type="button" data-key="${escapeHtml(key)}" onclick="selectTradeFormAccount(this.dataset.key)">
+          <span class="account-menu-name">${escapeHtml(getTradeFormAccountName(key))}</span>
+        </button>
+        <button class="trade-account-check" type="button" role="checkbox" aria-checked="${checked}" aria-label="Include ${escapeHtml(getTradeFormAccountName(key))}" data-key="${escapeHtml(key)}" onclick="toggleTradeFormAccount(this.dataset.key)">
+          <span class="account-check${checked ? ' checked' : ''}"></span>
+        </button>
+      </div>`;
     }).join('');
 
-  if (focused) [...menu.querySelectorAll('[data-key]')].find(el => el.dataset.key === focused && !el.disabled)?.focus();
+  if (focused) [...menu.querySelectorAll('[data-key]')].find(el => el.dataset.key === focused.dataset.key && el.className === focused.className && !el.disabled)?.focus();
 }
 
 // Swaps the form between one account and several.
