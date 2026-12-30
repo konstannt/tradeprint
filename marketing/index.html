@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0c0e14" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
+  <title>Tradeprint | Marketing Studio</title>
+
+  <!--
+    Tradeprint Marketing Studio 3.0
+    Internal tool for social images. Static page: no Supabase, no tokens, no user data.
+    Everything is saved only in this browser (localStorage).
+
+    Needs marketing/assets/tp-kit.js (shared with the Video Studio). That file holds the app
+    screens, sample data, feature facts, themes and fonts. Edit it and both studios change.
+
+    Where things are in this file
+      1. The studio's own layout (CSS)     4. Controls and gallery
+      2. The ad: renderAd()                5. Preview, screenshot mode, export
+      3. Presets                           6. Brand Assets (/marketing#brand)
+  -->
+  <style>
+    .mk{display:grid;grid-template-columns:292px minmax(0,1fr) 368px;height:calc(100dvh - var(--top))}
+    .pane{min-height:0;background:var(--surface);display:flex;flex-direction:column}
+    .pane-l{border-right:1px solid var(--line-soft)}.pane-r{border-left:1px solid var(--line-soft)}
+    .scroll{overflow-y:auto;min-height:0;flex:1;padding:4px 16px 40px}
+    .gal-top{padding:12px 14px 10px;border-bottom:1px solid var(--line-soft);flex:none}
+    .gal-top .chips{gap:5px}.gal-top .chip{padding:4px 9px}
+    .gal{padding:12px 14px 40px;overflow-y:auto;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-content:start}
+    .gal h3{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--text2);margin-top:4px}
+    .pre{border:0;background:none;text-align:left;display:grid;gap:7px;font-size:12px;font-weight:500;color:var(--text2);line-height:1.3;align-content:start;min-width:0}
+    .pre>i{display:block;position:relative;aspect-ratio:4/5;border-radius:9px;overflow:hidden;background:var(--inset);box-shadow:0 0 0 1px var(--line);transition:box-shadow .14s}
+    .pre:hover{color:var(--text)}.pre:hover>i{box-shadow:0 0 0 1px var(--line-strong)}.pre[aria-pressed="true"]{color:var(--text)}.pre[aria-pressed="true"]>i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+    .pre .ad{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+    .mid{min-width:0;min-height:0;display:flex;flex-direction:column}
+    .bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line-soft);flex:none;flex-wrap:wrap}
+    .bar .f{width:226px}.bar .f select{min-height:34px;padding-top:5px;padding-bottom:5px}.bar .cust{display:flex;gap:6px;align-items:center;color:var(--text3)}.bar .cust input{color:var(--text);width:74px;min-height:34px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--inset)}
+    .zoom{margin-left:auto;font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
+    .vp{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(var(--line-soft) 1px,transparent 1px);background-size:16px 16px}
+    .shell{position:relative;overflow:hidden;border-radius:5px;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(2,3,7,.6);flex:none}
+    .scale{position:absolute;left:0;top:0;transform-origin:0 0}
+    .zone{position:absolute;background:repeating-linear-gradient(135deg,rgba(239,68,68,.16) 0 14px,rgba(239,68,68,.06) 14px 28px);border:3px dashed rgba(239,68,68,.75);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9}.zone span{font:600 28px/1.2 var(--font);color:#fca5a5;background:rgba(12,14,20,.88);padding:9px 16px;border-radius:9px;text-align:center}
+    .lay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;grid-column:1/-1}.lay button{border:1px solid var(--line-soft);background:var(--inset);border-radius:9px;padding:9px 4px 8px;display:grid;gap:6px;justify-items:center;font-size:11px;font-weight:500;color:var(--text2);line-height:1.2;text-align:center;align-content:start}.lay button:hover{border-color:var(--line-strong);color:var(--text)}.lay button[aria-pressed="true"]{border-color:var(--accent-line);background:var(--accent-soft);color:var(--text)}.lay svg.i{width:20px;height:20px}
+    .feat{grid-column:1/-1;display:grid;gap:2px}.feat label{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:7px;font-size:13.5px;cursor:pointer}.feat label:hover{background:rgba(255,255,255,.03)}.feat input{accent-color:var(--accent);width:15px;height:15px}.feat em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--text3)}
+    .shot{position:fixed;inset:0;z-index:150;background:#000;display:flex;align-items:center;justify-content:center}.shot-in{position:relative;overflow:hidden}.shot-ui{position:fixed;right:16px;top:16px;display:flex;gap:10px;align-items:center;transition:opacity .25s;font-size:12.5px;background:rgba(26,29,41,.94);border:1px solid var(--line-strong);border-radius:10px;padding:6px 6px 6px 12px}.shot-ui.off{opacity:0;pointer-events:none}
+    .only-sm{display:none}
+    @media (max-width:1180px){.mk{grid-template-columns:minmax(0,1fr) 348px}.pane-l{position:fixed;left:0;top:var(--top);bottom:0;width:300px;z-index:40;transform:translateX(-102%);transition:transform .2s;box-shadow:0 18px 44px rgba(2,3,7,.55)}.pane-l.open{transform:none}.only-sm{display:inline-flex}}
+    @media (max-width:820px){body.st{overflow:auto}.mk{display:block;height:auto}.vp{flex:none;height:58vh}.pane-r{border:0;border-top:1px solid var(--line-soft)}.scroll{overflow:visible}.st-nav a,.st-nav button{padding:0 9px}.lbl{display:none}.bar .f{width:180px}.zoom{display:none}}
+    @media (max-width:520px){.st-logo{display:none}.st-top{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px}.st-nav{margin:0;width:100%}.st-right{width:100%}.st-right .primary{margin-left:auto}.pane-l{top:0}}
+    .ad{--k:1;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--af);line-height:1.3;font-style:normal;text-align:left;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-kerning:normal}
+    .ad *{box-sizing:border-box;margin:0;padding:0}
+    .ad-bg,.ad-bg i{position:absolute;inset:0;display:block}.ad-bg svg{position:absolute;display:block}
+    .ad-in{position:relative;z-index:1;height:100%;display:grid;padding:var(--pt) var(--pr) var(--pb) var(--pl);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"brand" "copy" "viz" "foot"}
+    .ad.p-bottom .ad-in{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"brand" "viz" "copy" "foot"}
+    .ad.bleed-bottom:not(.p-left):not(.p-right) .ad-in{grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"brand" "copy" "foot" "viz";padding-bottom:0}
+    .ad.p-left .ad-in,.ad.p-right .ad-in{column-gap:calc(var(--k)*72px);grid-template-rows:auto minmax(0,1fr) auto}
+    .ad.p-left .ad-in{grid-template-columns:var(--cols);grid-template-areas:"brand viz" "copy viz" "foot viz"}
+    .ad.p-right .ad-in{grid-template-columns:var(--cols);grid-template-areas:"viz brand" "viz copy" "viz foot"}
+    .ad.p-center .ad-in,.ad.no-viz .ad-in{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"brand" "copy" "foot"}
+    .ad-brand{grid-area:brand;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:calc(var(--k)*62px)}
+    .ad.p-left .ad-brand,.ad.p-right .ad-brand{justify-content:flex-start;gap:calc(var(--k)*30px)}
+    .ad-copy{grid-area:copy;margin-top:calc(var(--k)*var(--cg)*1px);min-width:0;position:relative}
+    .ad.p-left .ad-copy,.ad.p-right .ad-copy,.ad.p-center .ad-copy,.ad.no-viz .ad-copy{align-self:center;margin:calc(var(--k)*34px) 0}
+    .ad-viz{grid-area:viz;position:relative;min-width:0;min-height:0;margin:calc(var(--k)*42px) 0}
+    .ad.p-left .ad-viz,.ad.p-right .ad-viz{margin:0}
+    .ad.no-foot .ad-viz{margin-bottom:0}
+    .ad.bleed-bottom:not(.p-left):not(.p-right) .ad-viz{margin:calc(var(--k)*46px) 0 0}
+    .ad.bleed-bottom:not(.p-left):not(.p-right) .ad-foot{margin-top:calc(var(--k)*34px)}
+    .ad-foot{grid-area:foot;min-width:0;position:relative;z-index:2}
+    .ad.a-center{text-align:center}.ad.a-center .ad-cta,.ad.a-center.solo .ad-brand,.ad.a-center .ad-bul{justify-content:center}.ad.a-center .ad-sub{margin-left:auto;margin-right:auto}
+    .ad-mark{display:flex;align-items:center;gap:calc(var(--k)*18px);font-size:calc(var(--k)*54px);font-weight:700;letter-spacing:-.035em;line-height:1;white-space:nowrap}
+    .ad-mark b{font-weight:700;color:var(--ac)}.ad-mark img,.ad-mark svg{height:calc(var(--k)*68px);width:auto;display:block}.ad-mark img{border-radius:calc(var(--k)*16px)}
+    .ad-badge{display:inline-flex;align-items:center;gap:calc(var(--k)*13px);height:calc(var(--k)*56px);padding:0 calc(var(--k)*24px);border-radius:99em;background:var(--fill);border:2px solid var(--badge-line);font-size:calc(var(--k)*25px);font-weight:600;white-space:nowrap;color:var(--ink)}
+    .ad-badge::before{content:'';width:calc(var(--k)*11px);height:calc(var(--k)*11px);border-radius:50%;background:var(--ac)}
+    .ad-eye{font-size:calc(var(--k)*var(--ts)*30px);font-weight:600;color:var(--ac-ink);margin-bottom:calc(var(--k)*20px)}
+    .ad-h{font-weight:600;line-height:1.03;letter-spacing:-.042em;text-wrap:balance}.ad-h .hl{color:var(--ac-ink)}
+    .ad-sub{margin-top:calc(var(--k)*24px);font-size:calc(var(--k)*var(--ts)*38px);line-height:1.38;letter-spacing:-.012em;color:var(--muted);max-width:25em;text-wrap:pretty}
+    .ad-bul{display:flex;flex-wrap:wrap;gap:calc(var(--k)*12px) calc(var(--k)*26px);margin-top:calc(var(--k)*24px);font-size:calc(var(--k)*var(--ts)*30px);font-weight:500}
+    .ad-bul span{display:flex;align-items:center;gap:calc(var(--k)*12px)}.ad-bul svg{width:1em;height:1em;stroke:var(--ac-ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .ad-cta{display:flex;align-items:center;gap:calc(var(--k)*30px);flex-wrap:wrap}
+    .ad-btn{display:inline-flex;align-items:center;gap:calc(var(--k)*16px);height:calc(var(--k)*94px);padding:0 calc(var(--k)*42px);border-radius:calc(var(--k)*18px);background:var(--ac);color:var(--on-ac);font-size:calc(var(--k)*36px);font-weight:600;letter-spacing:-.012em;white-space:nowrap}
+    .ad-btn svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+    .ad-url{font-size:calc(var(--k)*36px);font-weight:600;letter-spacing:-.012em;white-space:nowrap}
+    .ad-fine{margin-top:calc(var(--k)*20px);font-size:calc(var(--k)*23px);line-height:1.4;color:var(--dim)}.ad-cta:empty+.ad-fine{margin-top:0}
+    .ad .stage{position:absolute;left:0;top:0;transform-origin:0 0}
+    .ad .scr{position:absolute}.ad .scr>.tpx{transform-origin:0 0}
+    .ad .scr.sh>.tpx{filter:none}.ad .scr .frame{border-radius:16px;position:absolute;inset:0;box-shadow:0 34px 90px rgba(2,3,7,.55),0 6px 20px rgba(2,3,7,.35)}
+    .ad .scr.lt .frame{box-shadow:0 30px 80px rgba(30,34,70,.24),0 4px 14px rgba(30,34,70,.12)}
+    .ad .tag{position:absolute;top:-19px;left:18px;z-index:3;height:34px;padding:0 14px;border-radius:99px;background:var(--bg);border:1.5px solid var(--badge-line);font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;white-space:nowrap}.ad .tag::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ac)}
+    /* Brand Assets. Its control styles only apply inside that view. */
+    #brandView{--topbar-h:var(--top);--controls-w:368px;--btn-sheen:inset 0 1px 0 rgba(255,255,255,.14)}
+    #brandView{
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: var(--btn-sheen), 0 1px 2px rgba(10, 12, 40, 0.35); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-quiet { background: transparent; border-color: transparent; color: var(--text2); }
+    .btn-quiet:hover { color: var(--text); border-color: var(--line); }
+    .btn-quiet[aria-pressed="true"] { color: var(--text); border-color: var(--accent-line); background: var(--accent-softer); }
+    .st-controls {
+      min-height: 0;
+      overflow-y: auto;
+      background: var(--surface);
+      border-left: 1px solid var(--line-soft);
+      padding: 6px 20px 48px;
+    }
+    .ctl-group { border-bottom: 1px solid var(--line-soft); }
+    .ctl-group:last-of-type { border-bottom: none; }
+
+    .ctl-group > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ctl-group > summary::-webkit-details-marker { display: none; }
+    .ctl-group > summary small { margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--text3); }
+
+    .ctl-group > summary::after {
+      content: '';
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-right: 1.6px solid var(--text2);
+      border-bottom: 1.6px solid var(--text2);
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform 140ms;
+    }
+
+    .ctl-group:not([open]) > summary::after { transform: rotate(-45deg); }
+
+    .ctl-body { display: grid; gap: 16px; padding-bottom: 20px; }
+
+    .field { display: grid; gap: 7px; min-width: 0; }
+
+    .field > label, .field-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text2);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-count { color: var(--text3); font-variant-numeric: tabular-nums; }
+    .field-count.over { color: var(--danger); }
+
+    .field input[type="text"], .field textarea, .field select {
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--inset);
+      color: var(--text);
+      outline: none;
+      transition: border-color 140ms, box-shadow 140ms;
+    }
+
+    .field textarea { resize: vertical; min-height: 48px; }
+    .field input:hover, .field textarea:hover, .field select:hover { border-color: var(--line-strong); }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .field input.mono { font-family: var(--font-num); letter-spacing: 0.06em; font-weight: 600; }
+
+    .field select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.25 8 9.75l3.5-3.5' fill='none' stroke='%23979db1' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: calc(100% - 10px) 50%;
+    }
+
+    .field-hint { font-size: 12px; color: var(--text3); line-height: 1.5; }
+    .field-hint b { color: var(--text2); font-weight: 600; }
+    .field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+
+    .seg {
+      display: grid;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--inset);
+    }
+
+    .seg button {
+      min-height: 30px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg button:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); box-shadow: 0 0 0 1px var(--line-strong); }
+    .seg button[aria-pressed="true"] em { color: var(--accent-text); }
+    .seg button em { font-style: normal; color: var(--text3); margin-left: 4px; font-weight: 500; }
+
+    .st-preview-bar .seg { grid-auto-columns: auto; }
+
+    /* Template picker */
+    .tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+
+    .tpl-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line-soft);
+      background: var(--inset);
+      color: var(--text);
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      transition: border-color 140ms, background 140ms;
+      min-width: 0;
+    }
+
+    .tpl-tile:hover { border-color: var(--line-strong); }
+    .tpl-tile[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-soft); }
+    .tpl-tile-icon { width: 28px; height: 28px; flex: none; border-radius: 7px; display: grid; place-items: center; background: var(--raised); color: var(--text2); }
+    .tpl-tile[aria-pressed="true"] .tpl-tile-icon { background: var(--accent); color: #fff; }
+    .tpl-tile-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .tpl-tile-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tpl-new { margin-left: auto; flex: none; font-size: 10px; font-weight: 700; color: var(--accent-text); border: 1px solid var(--accent-line); border-radius: 999px; padding: 1px 6px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .chip {
+      border: 1px solid var(--line-soft);
+      background: var(--inset);
+      color: var(--text2);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      line-height: 1.3;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip:hover { border-color: var(--accent-line); color: var(--text); }
+
+    .toggle-list { display: grid; gap: 2px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .toggle-row small { display: block; font-size: 11.5px; color: var(--text3); margin-top: 1px; }
+
+    .switch { position: relative; width: 38px; height: 22px; flex: 0 0 38px; }
+    .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--line-strong); pointer-events: none; transition: background 140ms; }
+    .switch span::before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); transition: transform 140ms; }
+    .switch input:checked + span { background: var(--accent); }
+    .switch input:checked + span::before { transform: translateX(16px); }
+    .switch input:focus-visible + span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px rgba(99, 102, 241, 0.7); }
+
+    .range-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+    .range-row output { font-size: 12px; color: var(--text2); text-align: right; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    .ctl-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text2);
+      background: var(--inset);
+      border: 1px solid var(--line-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .ctl-footer { padding-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+    &.br-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--controls-w);
+      height: calc(100vh - var(--topbar-h));
+      height: calc(100dvh - var(--topbar-h));
+    }
+
+    .br-preview { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+    .br-bar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--canvas);
+    }
+
+    .br-types { grid-auto-columns: auto !important; }
+    .br-types button { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; }
+    .br-types svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .br-types button[aria-pressed="true"] svg { color: var(--accent-text); }
+
+    .br-bar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .br-size { font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .br-backdrop button { min-width: 0; padding: 0 9px; }
+    .br-backdrop i { display: block; width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+    .br-backdrop .bd-checker { background: repeating-conic-gradient(#3a3f52 0% 25%, #23273a 0% 50%) 50% / 7px 7px; }
+    .br-backdrop .bd-dark { background: #0c0e14; }
+    .br-backdrop .bd-light { background: #f4f5f8; }
+
+    .br-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow: hidden;
+      background-color: var(--canvas);
+      background-image: radial-gradient(var(--line-soft) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .br-stage {
+      position: relative;
+      flex: none;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgba(2, 3, 7, 0.55);
+    }
+
+    .br-stage.bd-checker { background: repeating-conic-gradient(#2b3043 0% 25%, #1e2232 0% 50%) 50% / 20px 20px; }
+    .br-stage.bd-dark { background: #0c0e14; }
+    .br-stage.bd-light { background: #f4f5f8; box-shadow: 0 0 0 1px #d5d9e3, 0 24px 60px rgba(2, 3, 7, 0.55); }
+    .br-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .br-stage .br-guides { pointer-events: none; }
+
+    .br-context {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 20px 14px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--canvas);
+    }
+
+    .br-context-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-right: 2px; }
+    .br-ctx { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-soft); }
+    .br-ctx.on-dark { background: #0c0e14; }
+    .br-ctx.on-light { background: #f4f5f8; border-color: #dfe2ea; }
+    .br-ctx.on-indigo { background: #6366f1; border-color: #6366f1; }
+    .br-ctx canvas { display: block; flex: none; }
+    .br-ctx small { font-size: 10.5px; color: var(--text3); font-variant-numeric: tabular-nums; }
+    .br-ctx.on-light small { color: #6b7180; }
+    .br-ctx.on-indigo small { color: rgba(255, 255, 255, 0.75); }
+
+    /* Presets */
+    .preset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .preset-grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .preset-tile {
+      display: grid;
+      gap: 7px;
+      padding: 7px 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--line-soft);
+      background: var(--inset);
+      color: var(--text2);
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      transition: border-color 140ms, background 140ms, color 140ms;
+      min-width: 0;
+    }
+
+    .preset-tile:hover { border-color: var(--line-strong); color: var(--text); }
+    .preset-tile[aria-pressed="true"] { border-color: var(--accent-line); background: var(--accent-softer); color: var(--text); }
+    .preset-thumb { position: relative; display: block; width: 100%; border-radius: 6px; overflow: hidden; background: repeating-conic-gradient(#262a3b 0% 25%, #1b1f2d 0% 50%) 50% / 10px 10px; }
+    .preset-thumb canvas { display: block; width: 100%; height: 100%; }
+    .preset-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Color control */
+    .color-ctl { display: grid; gap: 8px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .swatch {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 7px;
+      border: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      transition: transform 80ms;
+    }
+
+    .swatch:hover { transform: translateY(-1px); }
+    .swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+
+    .color-input-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 8px; align-items: center; }
+
+    .color-input-row input[type="color"] {
+      width: 38px;
+      height: 38px;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--inset);
+      cursor: pointer;
+    }
+
+    .color-input-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-input-row input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+    .color-input-row input[type="color"]::-moz-color-swatch { border: none; border-radius: 5px; }
+    .field .color-input-row input[type="text"] { font-family: var(--font-num); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .br-export-info { font-size: 12px; line-height: 1.5; color: var(--text2); }
+    .br-export-info b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .br-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .br-actions .btn { min-height: 40px; }
+    .br-actions .btn-wide { grid-column: 1 / -1; }
+    .br-status { font-size: 12px; color: var(--text3); min-height: 18px; }
+    .br-status.ok { color: var(--success); }
+    .br-status.err { color: var(--danger); }
+
+    .size-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .size-chips button {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line-soft);
+      background: var(--inset);
+      color: var(--text2);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .size-chips button:hover { color: var(--text); border-color: var(--line-strong); }
+    .size-chips button[aria-pressed="true"] { color: var(--text); border-color: var(--accent-line); background: var(--accent-soft); }
+    .size-chips button small { font-weight: 500; color: var(--text3); margin-left: 4px; }
+
+    .br-font-warn { font-size: 12px; color: var(--warn); }
+
+    }
+    @media (max-width:900px){#brandView{ .st-controls{border-left:none;border-top:1px solid var(--line-soft)}
+      &.br-main { display: block; height: auto; }
+      .br-bar { padding: 10px 16px; }
+      .br-bar-right { margin-left: auto; }
+      .br-viewport { padding: 20px 16px; min-height: 0; }
+      .br-context { padding: 10px 16px 12px; }
+      .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } }
+    @media (max-width:560px){#brandView{ .br-size{display:none} .br-types button span{display:none} .br-types button{padding:0 11px} .preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))} } }
+
+  </style>
+</head>
+<body class="st">
+  <noscript style="padding:30px;display:block">Marketing Studio needs JavaScript.</noscript>
+  <header class="st-top">
+    <a class="st-logo" href="/dashboard" title="Back to Tradeprint">trade<span>print</span></a>
+    <nav class="st-nav" aria-label="Studios">
+      <button type="button" id="navAds" aria-current="page">Images</button>
+      <a href="/marketing/video">Video</a>
+      <button type="button" id="navBrand">Brand assets</button>
+    </nav>
+    <div class="st-right" id="adActions">
+      <button class="btn quiet icon" id="undo" type="button" title="Undo (Ctrl or Cmd + Z)" aria-label="Undo"></button>
+      <button class="btn quiet" id="saved" type="button">Saved</button>
+      <button class="btn lblbtn" id="shotBtn" type="button" title="Show only the ad, for a screenshot"><span class="lbl">Screenshot</span></button>
+      <button class="btn primary" id="export" type="button">Export</button>
+    </div>
+    <div class="st-right" id="brandActions" hidden><button class="btn primary" id="brandTopDl" type="button">Download PNG</button></div>
+  </header>
+
+  <main class="mk" id="adsView">
+    <aside class="pane pane-l" id="left" aria-label="Presets">
+      <div class="gal-top"><div class="chips" id="cats" role="group" aria-label="Preset type"></div></div>
+      <div class="gal" id="gal"></div>
+    </aside>
+    <section class="mid" aria-label="Preview">
+      <div class="bar" id="bar"></div>
+      <div class="vp" id="vp"><div class="shell" id="shell"><div class="scale" id="scale"><div id="ad"></div><div id="zones"></div></div></div></div>
+    </section>
+    <aside class="pane pane-r" aria-label="Settings">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="scroll" id="ctl"></div>
+    </aside>
+  </main>
+
+  <!-- BRAND ASSETS (second view: logos, profile pictures, lockups, banners) -->
+  <main class="br-main" id="brandView" hidden>
+    <section class="br-preview" aria-label="Brand asset preview">
+      <div class="br-bar">
+        <div class="seg br-types" id="brandTypes" role="group" aria-label="Asset type"></div>
+        <div class="br-bar-right">
+          <span class="br-size" id="brandSize"></span>
+          <div class="seg br-backdrop" id="brandBackdrop" role="group" aria-label="Preview background"></div>
+          <button class="btn btn-quiet" id="brandGuidesBtn" type="button" aria-pressed="true" title="Show crop and safe-area guides (preview only)">Guides</button>
+        </div>
+      </div>
+      <div class="br-viewport" id="brandViewport">
+        <div class="br-stage bd-checker" id="brandStage">
+          <canvas id="brandCanvas" aria-label="Asset preview"></canvas>
+          <canvas class="br-guides" id="brandGuides" aria-hidden="true"></canvas>
+        </div>
+      </div>
+      <div class="br-context" id="brandContext"></div>
+    </section>
+    <aside class="st-controls" id="brandControls" aria-label="Brand asset settings"></aside>
+  </main>
+
+  <script>
+  // Loads the shared kit from this page's folder, then starts the studio
+  (() => {
+    const p = location.pathname, dir = p.endsWith('/') ? p : /\.html?$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
+    const s = document.createElement('script');
+    s.src = dir + 'assets/tp-kit.js?v=3.0';
+    s.onload = () => { startAds(window.TPKit); startBrand(window.TPKit); };
+    s.onerror = () => { document.querySelector('#vp').innerHTML = '<div class="note warn" style="max-width:420px;background:#1d2130;color:#fcd34d;padding:18px">A file is missing. Upload <b>marketing/assets/tp-kit.js</b> to GitHub, then reload this page.</div>'; };
+    document.head.appendChild(s);
+  })();
+
+  function startAds(K) {
+    'use strict';
+    const { esc, UI } = K, $ = (s, r = document) => r.querySelector(s);
+    const style = document.createElement('style'); style.textContent = UI.css + K.screenCss + K.BLOCK_CSS; document.head.prepend(style);
+    const IS_TOUCH = matchMedia('(hover: none)').matches, IS_SAFARI = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|FxiOS/.test(navigator.userAgent);
+    /* ============================================================
+       2. THE AD
+       renderAd() draws any design at any size into any element. The preview, the preset
+       thumbnails and every export use this one function.
+       ============================================================ */
+    const FORMATS = [
+      { id: 'story', name: 'Story or Reel', sub: 'Instagram, TikTok, Facebook', w: 1080, h: 1920 },
+      { id: 'feed', name: 'Instagram feed', sub: '4:5', w: 1080, h: 1350 },
+      { id: 'square', name: 'Square', sub: 'Any feed', w: 1080, h: 1080 },
+      { id: 'x', name: 'X post', sub: '16:9', w: 1600, h: 900 },
+      { id: 'discord', name: 'Discord', sub: 'Announcement image', w: 1920, h: 1080 },
+      { id: 'linkedin', name: 'LinkedIn or Facebook link', sub: '1.91:1', w: 1200, h: 628 },
+      { id: 'youtube', name: 'YouTube thumbnail', sub: '16:9', w: 1280, h: 720 },
+      { id: 'pin', name: 'Pinterest', sub: '2:3', w: 1000, h: 1500 },
+      { id: 'header', name: 'Wide header', sub: 'X or email header, 3:1', w: 1500, h: 500 },
+      { id: 'custom', name: 'Custom size', sub: 'Your own pixels', w: 1200, h: 1200 }
+    ];
+    const fmtOf = d => { const f = FORMATS.find(x => x.id === d.format) || FORMATS[1]; return f.id === 'custom' ? { ...f, w: K.clamp(Math.round(+d.cw || 1200), 200, 4000), h: K.clamp(Math.round(+d.ch || 1200), 200, 4000) } : f; };
+
+    const LAYOUTS = [
+      ['single', 'One screen', '<rect x="3" y="5" width="18" height="14" rx="2"/>'],
+      ['layered', 'Layered screens', '<rect x="2" y="3" width="14" height="11" rx="2"/><path d="M19 9h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-1"/>'],
+      ['grid', 'Screen grid', '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>'],
+      ['features', 'Feature list', '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'],
+      ['featuregrid', 'Feature tiles', '<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="10" y="11" width="5" height="5" rx="1"/><rect x="17" y="11" width="4" height="5" rx="1"/>'],
+      ['steps', 'Steps or timeline', '<path d="M5 4v16"/><circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><path d="M10 6h11M10 12h11M10 18h11"/>'],
+      ['stats', 'Big numbers', '<path d="M4 19V9M10 19V5M16 19v-7M21 19H2"/>'],
+      ['plans', 'Free and Pro', '<rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/>'],
+      ['offer', 'Price and code', '<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/>'],
+      ['courses', 'Academy course list', K.ICON.academy],
+      ['upload', 'My own image', K.ICON.image],
+      ['none', 'Text only', '<path d="M5 6h14M12 6v13M9 19h6"/>']
+    ];
+    const SCREEN_LAYOUTS = { single: 1, layered: 3, grid: 4 };
+    const rich = v => esc(v).replace(/\[([^\]\n]+)\]/g, '<span class="hl">$1</span>').replace(/\n/g, '<br>');
+    const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>';
+
+    // Places 1 to 4 screens. Tries a few arrangements and keeps the one that shows them largest.
+    function arrange(layout, sz, aw, ah, phones) {
+      if (sz.length === 1) return { w: sz[0].w, h: sz[0].h, at: [[0, 0, 1]] };
+      const out = [], done = at => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; at.forEach(([x, y, s], i) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + sz[i].w * s); y1 = Math.max(y1, y + sz[i].h * s); }); const w = x1 - x0, h = y1 - y0, k = Math.min(aw / w, ah / h);
+        // Prefer big screens, and arrangements that don't cover the first one
+        const [mx, my, ms] = at[0], mw = sz[0].w * ms, mh = sz[0].h * ms; let hid = 0; at.slice(1).forEach(([x, y, s], i) => { const q = sz[i + 1], ox = Math.min(mx + mw, x + q.w * s) - Math.max(mx, x), oy = Math.min(my + mh, y + q.h * s) - Math.max(my, y); if (ox > 0 && oy > 0) hid += ox * oy / (mw * mh); });
+        out.push({ w, h, k: k * (1 - 0.9 * Math.min(1, hid)) * at.reduce((a, p) => a + p[2], 0) / at.length, at: at.map(([x, y, s]) => [x - x0, y - y0, s]) }); };
+      if (layout === 'layered' && phones) { let x = 0; done(sz.map((q, i) => { const p = [x, i % 2 ? 90 : 0, 1]; x += q.w + 44; return p; })); }
+      else if (layout === 'grid') {
+        for (const c of [1, 2, 3]) { if (c > sz.length) continue; const cw = 520, hs = Array(c).fill(0), at = sz.map(q => { const i = hs.indexOf(Math.min(...hs)), s = cw / q.w, p = [i * (cw + 22), hs[i], s]; hs[i] += q.h * s + 22; return p; }); done(at); }
+      } else {
+        const m = sz[0], rest = sz.slice(1), W = m.w, H = m.h, s2 = rest.map(q => Math.min(1.12, Math.max(0.5, W * 0.62 / q.w)));
+        if (rest.length === 1) { const q = rest[0]; for (const s of [s2[0], s2[0] * 0.86]) { done([[0, 0, 1], [W - q.w * s + 34, H - Math.min(110, H * 0.24), s]]); done([[0, 0, 1], [W - Math.min(150, W * 0.2), Math.max(46, (H - q.h * s) / 2 + 40), s]]); } for (const u of [0.45, 0.6, 0.8]) { const s = Math.min(1.7, H * u / q.h); done([[0, 0, 1], [W - Math.min(80, W * 0.12), H - q.h * s - Math.min(40, H * 0.06), s]]); } }
+        else {
+          const [a, b] = rest, half = (W + 60 - 20) / 2, sa = Math.min(1.15, half / a.w), sb = Math.min(1.15, half / b.w);
+          done([[0, 0, 1], [-30, H - 70, sa], [W + 30 - b.w * sb, H - 26, sb]]);
+          const s = Math.min(1.05, (H + 90) / (a.h + b.h + 18)); if (s > 0.42) done([[0, 0, 1], [W - 90, -36, s], [W - 50, -36 + a.h * s + 18, s]]);
+          done([[0, 0, 1], [W - a.w * s2[0] + 34, H - 80, s2[0]], [-34, H - 80 + a.h * s2[0] - 90, s2[1]]]);
+        }
+      }
+      return out.sort((x, y) => y.k - x.k)[0];
+    }
+
+    function artHtml(t, st, side, ink, calm) {
+      const a = st / 100, c = ink.dark ? '#ffffff' : t.accent;
+      const line = ink.dark ? `rgba(255,255,255,${(0.075 * a).toFixed(3)})` : `rgba(40,44,90,${(0.1 * a).toFixed(3)})`;
+      switch (t.style) {
+        case 'grid': return `<i style="background-image:linear-gradient(${line} 2px,transparent 2px),linear-gradient(90deg,${line} 2px,transparent 2px);background-size:90px 90px;background-position:-1px -1px"></i><i style="background:radial-gradient(110% 80% at 50% 0%,transparent 10%,${t.bg} 78%)"></i>`;
+        case 'dots': return `<i style="background-image:radial-gradient(${ink.dark ? `rgba(255,255,255,${0.16 * a})` : `rgba(40,44,90,${0.2 * a})`} 2.4px,transparent 2.6px);background-size:34px 34px"></i>`;
+        case 'glow': return `<i style="background:radial-gradient(70% 55% at 78% 34%,${K.rgba(t.bg2, 0.95 * a)},${K.rgba(t.bg2, 0)}),radial-gradient(60% 45% at 8% 100%,${K.rgba(t.bg2, 0.6 * a)},${K.rgba(t.bg2, 0)})"></i>`;
+        case 'gradient': return `<i style="background:linear-gradient(155deg,${t.bg} ${Math.round(38 - a * 26)}%,${t.bg2} ${Math.round(160 - a * 60)}%)"></i>`;
+        case 'fingerprint': { const p = { right: 'right:-13%;top:50%;transform:translateY(-50%)', left: 'left:-13%;top:50%;transform:translateY(-50%)', center: 'left:50%;top:50%;transform:translate(-50%,-50%)' }[side];  // The lines fade where the text sits, so it stays easy to read
+          const m = calm === 'band' ? 'linear-gradient(to bottom,#000 22%,rgba(0,0,0,.2) 40%,rgba(0,0,0,.2) 64%,#000 82%)' : calm === 'center' ? 'radial-gradient(60% 34% at 50% 50%,rgba(0,0,0,.16) 40%,#000 100%)' : calm === 'left' ? 'linear-gradient(to right,rgba(0,0,0,.1) 12%,#000 62%)' : 'linear-gradient(#000,#000)';
+          return `<svg style="height:118%;${p};-webkit-mask-image:${m};mask-image:${m}" viewBox="0 0 1000 1240" fill="none" stroke="${ink.dark && K.lum(t.accent) < 0.9 && K.lum(t.bg) < 0.05 ? t.accent : c}" stroke-width="10" stroke-linecap="round" opacity="${((calm === 'soft' ? 0.15 : 0.42) * a).toFixed(3)}"><path d="${K.FINGERPRINT.paths.map(x => x.d).join('')}"/></svg>`; }
+      }
+      return '';
+    }
+
+    function renderAd(el, d, fmt = fmtOf(d), { logo = '' } = {}) {
+      const ratio = fmt.w / fmt.h, kind = ratio > 2.3 ? 'banner' : ratio > 1.12 ? 'wide' : ratio > 0.9 ? 'square' : ratio > 0.62 ? 'portrait' : 'tall', side = kind === 'wide' || kind === 'banner';
+      const H = kind === 'banner' ? 640 : side ? 1080 : Math.round(1080 / ratio), W = side ? Math.round(H * ratio) : 1080;
+      const t = { bg: d.bg, bg2: d.bg2, accent: d.accent, style: d.style }, ink = K.adInks(t), acInk = ink.acInk;
+      const viz = d.layout !== 'none';
+      let place = d.place === 'auto' ? (side ? 'left' : 'top') : d.place;
+      if (!side && (place === 'left' || place === 'right')) place = 'top';
+      if (place === 'center' && viz) place = side ? 'left' : 'top';
+      const align = d.align === 'auto' ? (!viz && !side ? 'left' : 'left') : d.align;
+      const k = { tall: 1, portrait: 0.9, square: 0.8, wide: 0.9, banner: 0.62 }[kind];
+      const pad = { tall: [264, 72], portrait: [72, 72], square: [60, 60], wide: [78, 92], banner: [48, 64] }[kind];
+      let pt = pad[0], pb = pad[0], pr = pad[1];
+      if (kind === 'tall') { if (d.safe === 'reels') { pt = 240; pb = 490; pr = 150; } else if (d.safe === 'none') { pt = pb = 96; } }
+      const bleed = viz && d.bleed !== 'none' ? (side ? 'side' : place === 'top' ? 'bottom' : 'none') : 'none';
+      const V = { ...ink.vars, '--k': k, '--ts': d.textScale / 100, '--cg': kind === 'tall' ? 52 : kind === 'portrait' ? 44 : 34, '--cols': place === 'right' ? `minmax(0,${100 - d.split}fr) minmax(0,${d.split}fr)` : `minmax(0,${d.split}fr) minmax(0,${100 - d.split}fr)`, '--pt': `${pt}px`, '--pb': `${pb}px`, '--pl': `${pad[1]}px`, '--pr': `${pr}px` };
+      const S = d.show, foot = [];
+      if (S.cta && d.cta) foot.push(`<span class="ad-btn">${esc(d.cta)}${ARROW}</span>`);
+      if (S.url && d.url) foot.push(`<span class="ad-url">${esc(d.url)}</span>`);
+      const fine = [S.fine && d.fine, S.note && viz && (SCREEN_LAYOUTS[d.layout] ? d.note : '')].filter(Boolean).map(esc).join('<br>');
+      const hasFoot = foot.length || fine;
+      const mark = `<svg viewBox="0 0 ${K.MARK.w} ${K.MARK.h}" fill="${acInk}"><path d="${K.MARK.d}"/></svg>`;
+      const brand = (S.logo ? (logo ? `<img src="${esc(logo)}" alt="">` : mark) : '') + (S.brand ? '<span>trade<b>print</b></span>' : ''), badge = S.badge && d.badge ? `<span class="ad-badge">${esc(d.badge)}</span>` : '';
+      const n = SCREEN_LAYOUTS[d.layout] || 0, light = d.appTheme === 'light' || (d.appTheme === 'auto' && !ink.dark);
+      const ids = d.screens.filter(Boolean).slice(0, n);
+      const stage = n ? ids.map((id, i) => { const s = K.screen(id); return `<div class="scr${light ? ' lt' : ''}" style="z-index:${i + 1}">${d.shadow ? `<div class="frame"${s.phone ? ' style="border-radius:42px"' : ''}></div>` : ''}${d.labels && ids.length > 1 ? `<span class="tag">${esc(K.feature(s.f).name)}</span>` : ''}${K.screenHtml(id, d.data, { light, alt: !!d.alt })}</div>`; }).join('') : `<div class="scr">${K.block(d, kind)}</div>`;
+      const bul = S.bullets ? K.lines(d.bullets) : [];
+      el.className = `ad k-${kind} p-${place} a-${align} bleed-${bleed}${viz ? '' : ' no-viz'}${hasFoot ? '' : ' no-foot'}${brand && badge ? '' : ' solo'}`;
+      el.style.cssText = `width:${W}px;height:${H}px;` + Object.entries(V).map(([a, b]) => `${a}:${b}`).join(';');
+      el.innerHTML = `<div class="ad-bg">${artHtml(t, d.strength, d.artSide === 'auto' ? (viz ? (place === 'right' ? 'left' : 'right') : align === 'center' ? 'center' : 'right') : d.artSide, ink, !viz ? (side ? (align === 'center' ? 'center' : 'left') : 'band') : 'soft')}</div><div class="ad-in">${brand || badge ? `<div class="ad-brand">${brand ? `<div class="ad-mark">${brand}</div>` : ''}${badge}</div>` : ''}<div class="ad-copy" style="transform:translate(${d.copyX}px,${d.copyY}px)">${S.eyebrow && d.eyebrow ? `<div class="ad-eye">${esc(d.eyebrow)}</div>` : ''}${S.headline && d.headline ? `<div class="ad-h">${rich(d.headline)}</div>` : ''}${S.sub && d.sub ? `<div class="ad-sub">${rich(d.sub)}</div>` : ''}${bul.length ? `<div class="ad-bul">${bul.map(b => `<span>${K.I('check')}${esc(b)}</span>`).join('')}</div>` : ''}</div>${viz ? `<div class="ad-viz"><div class="stage">${stage}</div></div>` : ''}${hasFoot ? `<div class="ad-foot"><div class="ad-cta">${foot.join('')}</div>${fine ? `<div class="ad-fine">${fine}</div>` : ''}</div>` : ''}</div>`;
+
+      // Headline: as large as its size setting allows, never more lines than you wrote (3 at most when it wraps by itself)
+      const h = el.querySelector('.ad-h'), maxH = { tall: 124, portrait: 108, square: 92, wide: viz ? 100 : 148, banner: 72 }[kind] * d.headScale / 100 * (viz ? 1 : kind === 'wide' ? 1 : 1.12);
+      const fitHead = cap => { if (!h) return; const want = Math.max(1, d.headline.split('\n').filter(x => x.trim()).length), lim = want > 1 ? want : side ? 4 : 3; let s = cap; h.style.fontSize = s + 'px'; while (s > 26 && (h.scrollWidth > h.clientWidth + 1 || Math.round(h.offsetHeight / (s * 1.03)) > lim)) { s -= 2; h.style.fontSize = s + 'px'; } return s; };
+      let hs = fitHead(maxH);
+      const inn = el.querySelector('.ad-in'), copy = el.querySelector('.ad-copy'), area = el.querySelector('.ad-viz');
+      // Not enough room: the supporting text shrinks, then steps aside, so nothing overlaps
+      const tight = () => (side || !viz) ? copy.offsetHeight > inn.clientHeight - pt - pb - (el.querySelector('.ad-brand')?.offsetHeight || 0) - (el.querySelector('.ad-foot')?.offsetHeight || 0) - 24 : area.clientHeight < H * ({ tall: 0.3, portrait: 0.33, square: 0.36 }[kind] || 0.3);
+      const sub = el.querySelector('.ad-sub');
+      if (tight() && sub) { sub.style.fontSize = `calc(var(--k)*var(--ts)*32px)`; if (tight() && d.autoHide) sub.style.display = 'none'; }
+      for (let i = 0; i < 8 && tight() && hs > 40; i++) hs = fitHead(hs * 0.92);
+      if (!viz) return { W, H, kind };
+
+      // The visual
+      const st = el.querySelector('.stage'), scr = [...st.children], aw = area.clientWidth, ah = area.clientHeight;
+      const sz = scr.map(x => { const c = x.querySelector('.tpx,.blk'); return { w: c.offsetWidth, h: c.offsetHeight }; });
+      const A = arrange(d.layout, sz, aw, ah, ids.length > 0 && ids.every(id => K.screen(id).phone));
+      A.at.forEach(([x, y, s], i) => { const c = scr[i].querySelector('.tpx,.blk'); scr[i].style.left = x + 'px'; scr[i].style.top = y + 'px'; scr[i].style.width = sz[i].w * s + 'px'; scr[i].style.height = sz[i].h * s + 'px'; c.style.transform = s === 1 ? '' : `scale(${s})`; });
+      let s = Math.min(aw / A.w, ah / A.h, d.layout === 'single' ? 2.6 : 2.2), x, y;
+      if (bleed === 'bottom') { s = Math.min(aw / A.w, 2.6); if (n && ids.length === 1 && K.screen(ids[0]).wide && kind !== 'square') s *= 1.42; if (A.h * s < ah) s = Math.min(ah * 1.06 / A.h, 2.6); }
+      if (bleed === 'side') s = Math.max(s, Math.min(aw * 1.3 / A.w, 2.6));
+      s *= d.vizScale / 100;
+      const vw = A.w * s, vh = A.h * s;
+      x = bleed === 'side' ? (place === 'right' ? aw - vw : 0) : bleed === 'bottom' && vw > aw + 2 && vw < aw * 1.5 && vw > aw * 1.3 ? 0 : (aw - vw) / 2;
+      y = bleed === 'bottom' || (bleed === 'side' && vh > ah) ? 0 : (ah - vh) / 2;
+      if (align === 'left' && !side && !n) x = 0;
+      st.style.width = A.w + 'px'; st.style.height = A.h + 'px';
+      st.style.transform = `translate(${x + d.vizX}px,${y + d.vizY}px) translate(${vw / 2}px,${vh / 2}px) rotate(${d.tilt}deg) translate(${-vw / 2}px,${-vh / 2}px) scale(${s})`;
+      return { W, H, kind };
+    }
+
+    /* ============================================================
+       3. PRESETS
+       A preset is a finished ad: layout, screens, copy and theme. Only what differs from
+       BASE is listed. Claims here were checked against the December 2026 product.
+       ============================================================ */
+    const NOTE = 'Example data for illustration.';
+    const theme = id => { const t = K.THEMES.find(x => x.id === id) || K.THEMES[0]; return { theme: t.id, bg: t.bg, bg2: t.bg2, accent: t.accent, style: t.style }; };
+    const BASE = {
+      preset: '', format: 'feed', cw: 1200, ch: 1200, safe: 'stories',
+      layout: 'single', screens: ['hero', '', '', ''], features: ['rules', 'checklist', 'playbook', 'simulator'], showPlan: true, image: '',
+      steps: '', stats: '', bullets: '',
+      place: 'auto', align: 'auto', split: 46, bleed: 'none', vizScale: 100, vizX: 0, vizY: 0, tilt: 0, alt: false, copyX: 0, copyY: 0, shadow: true, labels: false, appTheme: 'auto',
+      headScale: 100, textScale: 100, autoHide: true, strength: 70, artSide: 'auto', ...theme('graphite'),
+      badge: 'Trading journal', eyebrow: '', headline: K.SLOGAN, sub: '', cta: 'Start for free', url: 'tradeprint.ai', fine: '', note: NOTE,
+      regular: K.OFFER.regular, promo: K.OFFER.promo, code: K.OFFER.code, off: K.OFFER.off,
+      show: { brand: true, logo: false, badge: true, eyebrow: false, headline: true, sub: true, bullets: false, cta: true, url: true, fine: false, note: true },
+      data: {}
+    };
+    const P = (id, name, cat, v, tip = '') => ({ id, name, cat, v, tip });
+    const CATS = [['brand', 'Brand'], ['feature', 'Features'], ['prop', 'Prop firms'], ['academy', 'Academy'], ['learn', 'Education'], ['news', 'Announcements'], ['price', 'Free and Pro']];
+    const PRESETS = [
+      // ── Brand
+      P('slogan', 'Discover your trading fingerprint', 'brand', { layout: 'none', ...theme('print'), strength: 100, align: 'left', sub: 'The trading journal that shows you how you really trade.', headScale: 104 }),
+      P('fingerprint', 'Your fingerprint, on screen', 'brand', { layout: 'layered', screens: ['tpahero', 'standout'], ...theme('signal'), sub: 'A trading journal that turns every trade into a clear picture of your edge.' }),
+      P('whatis', 'What is Tradeprint?', 'brand', { layout: 'features', features: ['journal', 'rules', 'simulator', 'analytics', 'academy'], headline: 'What is\n[Tradeprint?]', sub: 'A trading journal that plans your session, checks your rules and shows where your edge comes from.', badge: 'Trading journal' }),
+      P('yourday', 'Your trading day with Tradeprint', 'brand', { layout: 'steps', headline: 'Your trading day\n[with Tradeprint.]', sub: '', steps: 'Before the open | Check the market | News, market hours and your rules on one screen\nBefore the entry | Confirm the setup | Your Execution Checklist, next to your chart\nAfter the trade | Log it once | Setup, grade, mistakes and P&L for every account\nEnd of the week | See what worked | Strengths, weaknesses and what to review next', ...theme('graphite') }),
+      P('edge', 'Discover your trading edge', 'brand', { layout: 'layered', screens: ['heatmap', 'best'], headline: 'Discover your\n[trading edge.]', sub: 'See which setups, days and hours pay you, and which ones cost you.', ...theme('steel') }),
+      P('discipline', 'Build your trading discipline', 'brand', { layout: 'layered', screens: ['checklist', 'rulestoday'], headline: 'Build your\n[trading discipline.]', sub: 'Set your rules, confirm your setup, and see how often you follow the plan.' }),
+      P('journalchecks', 'The journal that checks your rules', 'brand', { layout: 'single', screens: ['dashboard'], bleed: 'edge', headline: 'The trading journal\n[that checks your rules.]', sub: 'Daily loss, trade count and cutoff time, checked against every trade you log.', ...theme('signal') }),
+      P('question', 'Ask the question', 'brand', { layout: 'none', ...theme('indigo'), strength: 70, headline: 'Which setup\nactually makes\nyou money?', sub: 'Your trading journal should know.', badge: 'Trading journal', cta: 'Find out' }),
+      P('anyscreen', 'Your journal on your phone', 'brand', { layout: 'layered', screens: ['phone', 'phonecal'], bleed: 'edge', headline: 'Your trading journal,\n[on any screen.]', sub: 'Log it at your desk. Review it anywhere.', ...theme('violet') }),
+      P('everything', 'Everything in one journal', 'brand', { ...theme('signal'), layout: 'featuregrid', features: ['journal', 'rules', 'checklist', 'playbook', 'simulator', 'market', 'analytics', 'prop', 'academy'], headline: 'More than a\n[trading journal.]', sub: '', showPlan: false }),
+      P('paper', 'Clean and light', 'brand', { layout: 'single', screens: ['hero'], ...theme('paper'), headline: 'Know your numbers.\n[Trade your edge.]', sub: 'A trading journal for futures, stock and options traders.' }),
+
+      // ── Features
+      P('dashboardnew', 'Dashboard', 'feature', { layout: 'single', screens: ['dashboard'], bleed: 'edge', headline: 'Start every session\n[with a plan.]', sub: 'Market Overview, your checklist and Today\'s Rules on one screen.', badge: 'Free' }),
+      P('market', 'News and market hours', 'feature', { layout: 'layered', screens: ['econ', 'market'], headline: 'Know what moves\n[the market today.]', sub: 'Economic releases, holidays and early closes, next to your trades.', badge: 'Free', ...theme('steel') }),
+      P('checklist', 'Execution Checklist', 'feature', { layout: 'single', screens: ['checklist'], alt: true, headline: 'Is it your setup?\n[Check before you click.]', sub: 'Required, optional and disqualifying conditions, in their own window next to your chart.', badge: 'Free' }),
+      P('rules', 'Trading rules', 'feature', { ...theme('paper'), layout: 'single', screens: ['rules'], headline: 'Set your rules.\n[See if you follow them.]', sub: 'One set for every account, or limits of its own for each one.', badge: 'Free' }),
+      P('playbook', 'Playbook', 'feature', { ...theme('signal'), layout: 'single', screens: ['playbook'], headline: 'Write the setup down.\n[Trade it the same way.]', sub: 'Entries, invalidation, targets and risk for every strategy.', badge: 'Free' }),
+      P('simulator', 'Monte Carlo simulator', 'feature', { layout: 'single', screens: ['simulator'], headline: 'How bad can a\n[good system get?]', sub: 'Replay your own results up to 10,000 times and see the range.', badge: 'Free', ...theme('violet') }),
+      P('whatif', 'What-If', 'feature', { ...theme('steel'), layout: 'single', screens: ['whatif'], headline: 'What if you had\n[stopped at two trades?]', sub: 'Test a rule on your past trades before you live by it.', badge: 'Free' }),
+      P('multi', 'Multi-account logging', 'feature', { layout: 'layered', screens: ['logtrade', 'multiaccount'], headline: 'One trade.\n[Every account.]', sub: 'Log it once, with its own P&L for each account.', badge: 'Free' }),
+      P('accounts', 'Account types and balance', 'feature', { ...theme('lavender'), layout: 'single', screens: ['accounts'], headline: 'Live, prop and paper.\n[Kept apart.]', sub: 'Label every account. Track a balance only if you want to.', badge: 'Free' }),
+      P('calendar', 'P&L calendar', 'feature', { ...theme('signal'), layout: 'single', screens: ['calendar'], headline: 'Your month,\n[day by day.]', sub: 'Daily P&L, weekly totals and the news that was out.', badge: 'Free' }),
+      P('dayreview', 'Review a trading day', 'feature', { layout: 'single', screens: ['day'], headline: 'Review the day.\n[Not just the P&L.]', sub: 'Every trade with its setup, notes and rule breaks.', badge: 'Free' }),
+      P('analytics', 'Your Tradeprint', 'feature', { layout: 'layered', screens: ['identity', 'standout', 'best'], headline: 'This is your\n[Tradeprint.]', sub: 'Strengths, weaknesses and what to review next, from your own trades.', badge: 'Tradeprint Pro', ...theme('signal') }),
+      P('disciplinepays', 'Does discipline pay?', 'feature', { ...theme('signal'), layout: 'single', screens: ['discipline'], headline: 'Does your discipline\n[show up in your P&L?]', sub: 'Compare the trades where you followed your rules with the ones where you didn\'t.', badge: 'Tradeprint Pro' }),
+      P('mentorship', 'Mentorship', 'feature', { ...theme('violet'), layout: 'layered', screens: ['mentors', 'feedback'], headline: 'Your trading.\n[Their guidance.]', sub: 'Invite a mentor and choose exactly what they can see.', badge: 'Tradeprint Pro', show: { fine: true }, fine: 'Mentors join free.' }),
+      P('mentorview', 'For mentors', 'feature', { layout: 'single', screens: ['reviewqueue'], headline: 'Mentor traders\n[on the real trades.]', sub: 'Mentor View gives you their trades, journal and review requests. Free for mentors.', badge: 'Mentor View', cta: 'Start mentoring' }),
+      P('prints', 'Prints', 'feature', { ...theme('violet'), layout: 'single', screens: ['prints'], headline: 'Share the trade.\n[Show the setup.]', sub: 'A feed of logged trades from traders building their edge.', badge: 'Tradeprint Pro' }),
+      P('calculator', 'Futures calculator', 'feature', { ...theme('profit'), layout: 'single', screens: ['calculator'], headline: 'Know the risk\n[before the entry.]', sub: 'Dollar risk, profit and R:R for MNQ, NQ, MES, ES, MGC and GC.', badge: 'Tradeprint Pro' }),
+
+      // ── Prop firms
+      P('propcenter', 'Prop Firm Command Center', 'prop', { ...theme('steel'), layout: 'single', screens: ['propcenter'], headline: 'Every prop account.\n[One command center.]', sub: 'Targets, drawdown, consistency and payouts, measured against each account\'s own rules.', badge: 'Tradeprint Pro' }),
+      P('propfloor', 'How close is the floor?', 'prop', { layout: 'single', screens: ['propcard'], headline: 'Know how close\n[the floor is.]', sub: 'See your balance between the drawdown floor and the target.', badge: 'For prop firm traders', ...theme('signal') }),
+      P('propcost', 'The real cost of prop firms', 'prop', { layout: 'single', screens: ['propfinance'], headline: 'What did prop firms\n[really cost you?]', sub: 'Every evaluation, reset and payout, added up across every firm.', badge: 'Tradeprint Pro', ...theme('profit') }),
+      P('propjournal', 'Trading journal for prop traders', 'prop', { layout: 'layered', screens: ['propcenter', 'rulestoday'], headline: 'The trading journal\n[for prop traders.]', sub: 'Works with any firm. You set the rules.', badge: 'For prop firm traders' }),
+
+      // ── Academy
+      P('academy', 'Introducing Tradeprint Academy', 'academy', { layout: 'single', screens: ['academy'], bleed: 'edge', headline: 'Introducing\n[Tradeprint Academy.]', sub: '12 courses and 161 lessons. Completely free.', badge: 'Free', cta: 'Start learning', show: { note: false } }),
+      P('academynumbers', 'Academy in numbers', 'academy', { layout: 'stats', stats: '12 | courses\n161 | lessons\n$0 | with a free account', headline: 'Learn to trade.\n[For free.]', sub: '', badge: 'Tradeprint Academy', cta: 'Start learning', ...theme('violet') }),
+      P('courses', 'All 12 courses', 'academy', { ...theme('signal'), layout: 'courses', headline: '12 courses.\n[All of them free.]', sub: '', badge: 'Tradeprint Academy', cta: 'Pick a course' }),
+      P('fundamentals', 'New to trading?', 'academy', { layout: 'single', screens: ['academyduo'], headline: 'New to trading?\n[Start here.]', sub: 'Short lessons with a knowledge check in every one.', badge: 'Free', cta: 'Start the first lesson', ...theme('lavender'), show: { note: false } }),
+      P('quiz', 'Can you answer this?', 'academy', { ...theme('signal'), layout: 'single', screens: ['quiz'], headline: 'Can you answer\n[this one?]', sub: 'Every Academy lesson ends with a check that explains the answer.', badge: 'Tradeprint Academy', cta: 'Take the lesson', show: { note: false } }),
+
+      // ── Education
+      P('breakeven', 'Win rate you need', 'learn', { layout: 'single', screens: ['lesson'], headline: 'At 1:2, you only need\n[to win 1 in 3.]', sub: 'Break-even win rate is 1 divided by (1 + reward to risk), before costs.', badge: 'Trading basics', cta: 'Learn more free', show: { note: false } }),
+      P('threerules', 'Three rules to write down', 'learn', { ...theme('indigo'), layout: 'steps', headline: 'Three rules\n[worth writing down.]', sub: '', steps: 'Daily loss | Decide the number before the open | When it\'s hit, the day is over\nTrade count | Set a maximum | Later trades are often the weakest ones\nCutoff time | Pick an hour to stop | Your best hours are in your own data', badge: 'Trading discipline', cta: 'Set your rules' }),
+      P('routine', 'A pre-market routine', 'learn', { layout: 'steps', headline: 'Five minutes\n[before the open.]', sub: '', steps: '1 | Check the calendar | What is released today, and when?\n2 | Check market hours | Any holiday or early close?\n3 | Read your rules | Loss limit, trade count, cutoff\n4 | Load your checklist | One setup, clearly defined', badge: 'Trading routine', cta: 'Plan your session', ...theme('steel') }),
+      P('journalwhy', 'What to write in a journal', 'learn', { ...theme('paper'), layout: 'steps', headline: 'What to log\n[after every trade.]', sub: '', steps: 'Setup | Which strategy was it? | And which confluences were there\nGrade | How good was the setup? | Judge the entry, not the result\nMistakes | What would you undo? | FOMO, early entry, moved stop\nRules | Did you follow the plan? | Yes or no', badge: 'Trading journal', cta: 'Start your journal' }),
+
+      // ── Announcements
+      P('newfeature', 'New feature', 'news', { layout: 'single', screens: ['checklist'], badge: 'New', headline: 'New in Tradeprint:\n[Execution Checklist.]', sub: 'Define a valid setup once. Confirm it live before every trade.', cta: 'Try it now', ...theme('signal') }),
+      P('whatsnew', 'What\'s new', 'news', { layout: 'featuregrid', features: ['dashboard', 'analytics', 'playbook', 'checklist', 'multi', 'prop', 'market', 'academy'], showPlan: false, badge: 'What\'s new', ...theme('signal'), headline: 'Say hello to the\n[new Tradeprint.]', sub: '', cta: 'See what\'s new' }),
+      P('marketclosed', 'Early close or holiday', 'news', { layout: 'single', screens: ['hours'], badge: 'Market hours', headline: 'Heads up:\n[early close this week.]', sub: 'Check the hours before you plan the session.', cta: 'See market hours', ...theme('steel'), show: { note: false } }, 'Set the real date and hours under Sample data, Market hours notice.'),
+      P('update', 'Text announcement', 'news', { layout: 'none', badge: 'Announcement', headline: 'Write your\n[announcement here.]', sub: 'Say what changed and why it matters, in one or two lines.', cta: 'Read more', ...theme('signal'), strength: 100 }),
+
+      // ── Free and Pro
+      P('freepro', 'Free and Pro', 'price', { layout: 'plans', headline: 'Start free.\n[Go Pro when you\'re ready.]', sub: '', badge: 'Plans', show: { fine: true }, fine: 'Pro is billed monthly. Any applicable taxes are extra.' }),
+      P('offer', 'Pro with a code', 'price', { layout: 'offer', headline: 'The full picture of\n[how you trade.]', sub: 'Analytics, Prop Firm Command Center, Mentorship and more.', badge: 'Tradeprint Pro', cta: 'Get Tradeprint Pro', show: { fine: true }, fine: 'Pro monthly plan. Enter the code at checkout. Any applicable taxes are extra.', ...theme('signal') }),
+      P('freeplan', 'What you get for free', 'price', { ...theme('lavender'), layout: 'features', features: ['journal', 'rules', 'checklist', 'simulator', 'market', 'academy'], showPlan: false, headline: 'Free plan.\n[No card needed.]', sub: '', badge: 'Free', cta: 'Create a free account' }),
+      P('proplan', 'What Pro adds', 'price', { layout: 'features', features: ['analytics', 'prop', 'mentorship', 'prints', 'calculator'], showPlan: false, headline: 'Everything in Free.\n[Plus the why.]', sub: '', badge: 'Tradeprint Pro', cta: 'See Pro', ...theme('violet') })
+    ];
+    const clone = o => JSON.parse(JSON.stringify(o));
+    const fromPreset = (p, keep = {}) => { const d = Object.assign(clone(BASE), clone(p.v), { preset: p.id }, keep); d.show = { ...BASE.show, ...(p.v.show || {}) }; if (p.v.sub === '') d.show.sub = false; d.screens = [...d.screens, '', '', '', ''].slice(0, 4); return d; };
+
+
+    /* ============================================================
+       4. STATE, GALLERY AND CONTROLS (saved in this browser only)
+       ============================================================ */
+    const KEY = 'tp_marketing_studio_v3', IMG = 'tp_marketing_studio_v3_img', LOGO = 'tp_marketing_studio_logo';
+    let d = fromPreset(PRESETS[0]), logo = '', tab = 'content', cat = 'all', guides = false, mult = 1;
+    (() => {
+      const s = UI.store.get(KEY, null);
+      if (s && s.d) { d = Object.assign(clone(BASE), s.d); d.show = { ...BASE.show, ...(s.d.show || {}) }; d.image = ''; if (s.mult) mult = s.mult; guides = !!s.guides; }
+      try { d.image = localStorage.getItem(IMG) || ''; logo = localStorage.getItem(LOGO) || ''; } catch (e) {}
+    })();
+    const apply = v => { const image = v.image || d.image; d = Object.assign(clone(BASE), v); d.image = image; d.show = { ...BASE.show, ...(v.show || {}) }; all(); };
+    const snap = () => { const { image, ...rest } = d; return clone(rest); };
+    const hist = UI.history(snap, apply);
+    const save = () => { UI.store.set(KEY, { d: snap(), mult, guides }); hist.mark(); };
+
+    // Offscreen thumbnails are drawn as they scroll into view
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); queue.push(e.target); pump(); } }), { rootMargin: '300px' });
+    const queue = []; let pumping = false;
+    function pump() {
+      if (pumping) return; pumping = true;
+      const step = () => { const el = queue.shift(); if (!el) { pumping = false; return; } if (el.isConnected) { const p = PRESETS.find(x => x.id === el.dataset.p), box = document.createElement('div'); el.appendChild(box); const { W } = renderAd(box, fromPreset(p), FORMATS[1]); box.style.transform = `scale(${el.clientWidth / W})`; } setTimeout(step, 0); };
+      K.fonts.ready.then(step);
+    }
+    function gallery() {
+      $('#cats').innerHTML = [['all', 'All'], ...CATS].map(([i, n]) => `<button type="button" class="chip" data-cat="${i}" aria-pressed="${i === cat}">${n}</button>`).join('');
+      $('#gal').innerHTML = CATS.filter(([c]) => cat === 'all' || c === cat).map(([c, n]) => `${cat === 'all' ? `<h3>${n}</h3>` : ''}${PRESETS.filter(p => p.cat === c).map(p => `<button type="button" class="pre" data-pre="${p.id}" aria-pressed="${p.id === d.preset}"><i data-p="${p.id}"></i>${esc(p.name)}</button>`).join('')}`).join('');
+      $('#gal').querySelectorAll('.pre>i').forEach(x => io.observe(x)); $('#gal').scrollTop = 0;
+    }
+    $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; gallery(); } });
+    $('#gal').addEventListener('click', e => {
+      const b = e.target.closest('[data-pre]'); if (!b) return;
+      // A preset brings its own copy, layout and theme. Your size, sample data and offer stay.
+      d = fromPreset(PRESETS.find(p => p.id === b.dataset.pre), { format: d.format, cw: d.cw, ch: d.ch, safe: d.safe, data: d.data, image: d.image, regular: d.regular, promo: d.promo, code: d.code, off: d.off });
+      $('#left').classList.remove('open'); all();
+    });
+
+    const TABS = [['content', 'Content'], ['design', 'Design'], ['data', 'Sample data']];
+    function bar() {
+      const f = fmtOf(d);
+      $('#bar').innerHTML = `<button type="button" class="btn sm only-sm" id="openLeft">Presets</button><div class="f"><select data-k="format" aria-label="Size">${FORMATS.map(x => `<option value="${x.id}"${x.id === d.format ? ' selected' : ''}>${esc(x.name)}${x.id === 'custom' ? '' : `, ${x.w} × ${x.h}`}</option>`).join('')}</select></div>${d.format === 'custom' ? `<div class="cust"><input type="number" data-n="cw" value="${d.cw}" min="200" max="4000" aria-label="Width in pixels">×<input type="number" data-n="ch" value="${d.ch}" min="200" max="4000" aria-label="Height in pixels"></div>` : ''}${d.format === 'story' ? `<button type="button" class="btn quiet sm" id="guides" aria-pressed="${guides}" title="Where the app covers your ad. Never exported.">Safe zones</button>` : ''}<span class="zoom" id="zoom"></span>`;
+    }
+    $('#bar').addEventListener('change', e => { if (e.target.dataset.k === 'format') { d.format = e.target.value; bar(); controls(); draw(); save(); } if (e.target.dataset.n) { d[e.target.dataset.n] = K.clamp(Math.round(+e.target.value || 0), 200, 4000); e.target.value = d[e.target.dataset.n]; draw(); save(); } });
+    $('#bar').addEventListener('click', e => { if (e.target.closest('#guides')) { guides = !guides; bar(); draw(); save(); } if (e.target.closest('#openLeft')) $('#left').classList.toggle('open'); });
+
+    const get = k => k.startsWith('show.') ? d.show[k.slice(5)] : k.startsWith('data.') ? (d.data[k.slice(5)] ?? K.DATA_DEFAULTS[k.slice(5)]) : k.startsWith('screen.') ? d.screens[+k.slice(7)] : d[k];
+    const HEADS = () => { const out = [K.SLOGAN, 'Know your numbers.\n[Trade your edge.]', 'Trade with structure.\n[Review with proof.]', 'Your trades\n[tell the story.]', 'Stop guessing.\n[Start journaling.]']; const n = SCREEN_LAYOUTS[d.layout]; if (n && d.screens[0]) out.unshift(K.feature(K.screen(d.screens[0]).f).title); return [...new Set(out)]; };
+
+    function controls() {
+      $('#tabs').innerHTML = TABS.map(([i, n]) => `<button type="button" role="tab" aria-selected="${i === tab}" data-tab="${i}">${n}</button>`).join('');
+      const G = UI.group, F = l => UI.fields(l, get), wide = fmtOf(d).w / fmtOf(d).h > 1.12, n = SCREEN_LAYOUTS[d.layout] || 0;
+      const alt = d.screens.slice(0, n).map(K.screen).find(s => s && s.alt), tip = (PRESETS.find(p => p.id === d.preset) || {}).tip;
+      let h = '';
+      if (tab === 'content') {
+        h = G('copy', 'Text', F([
+          { key: 'headline', label: 'Headline', type: 'textarea', rows: 2, max: 80, hint: 'New line = line break. <b>[Brackets]</b> use the accent color.' },
+          `<div class="chips">${HEADS().map((x, i) => `<button type="button" class="chip" data-head="${i}">${esc(x.replace(/[\[\]]/g, '').replace(/\n/g, ' '))}</button>`).join('')}</div>`,
+          { key: 'sub', label: 'Subheading', type: 'textarea', rows: 2, max: 140 },
+          { key: 'cta', label: 'Button', half: true, max: 28 }, { key: 'url', label: 'Website', half: true, max: 32 },
+          { key: 'badge', label: 'Badge', half: true, max: 26 }, { key: 'eyebrow', label: 'Line above headline', half: true, max: 40 },
+          d.show.bullets && { key: 'bullets', label: 'Check marks', type: 'textarea', rows: 3, hint: 'One per line.' },
+          { key: 'fine', label: 'Fine print', max: 120 }
+        ]), { on: true });
+        if (tip) h = `<div class="note warn" style="margin:14px 0 4px">${esc(tip)}</div>` + h;
+        if (n) h += G('screens', n > 1 ? 'App screens' : 'App screen', F([...Array(n)].map((_, i) => ({ key: `screen.${i}`, label: n > 1 ? `Screen ${i + 1}` : 'Screen', type: 'select', groups: [...(i ? [['', [['', 'None']]]] : []), ...UI.screenOptions()] }))) + F([alt && { key: 'alt', label: alt.altName, type: 'toggle' }, n > 1 && { key: 'labels', label: 'Name each screen', type: 'toggle' }]), { on: true });
+        if (d.layout === 'features' || d.layout === 'featuregrid') h += G('feat', 'Features to show', `<div class="feat">${K.FEATURES.map(f => `<label><input type="checkbox" data-feat="${f.id}"${d.features.includes(f.id) ? ' checked' : ''}>${esc(f.name)}<em>${f.plan === 'pro' ? 'Pro' : 'Free'}</em></label>`).join('')}</div>` + F([d.layout === 'features' && { key: 'showPlan', label: 'Show Free or Pro next to each', type: 'toggle' }]), { on: true, meta: `${d.features.length} selected` });
+        if (d.layout === 'steps') h += G('steps', 'Steps', F([{ key: 'steps', label: 'One step per line', type: 'textarea', rows: 6, hint: 'Label | Title | Detail' }]), { on: true });
+        if (d.layout === 'stats') h += G('stats', 'Numbers', F([{ key: 'stats', label: 'One number per line', type: 'textarea', rows: 4, hint: 'Number | What it means' }]), { on: true });
+        if (d.layout === 'offer' || d.layout === 'plans') h += G('offer', 'Price', '<div class="note warn">Check prices and codes against checkout before you post.</div>' + F([{ key: 'regular', label: 'Regular price', half: true }, d.layout === 'offer' && { key: 'promo', label: 'Price with code', half: true }, d.layout === 'offer' && { key: 'code', label: 'Code', half: true }, d.layout === 'offer' && { key: 'off', label: 'Discount label', half: true }]), { on: true });
+        if (d.layout === 'upload') h += G('img', 'Your image', imgCtl(), { on: true });
+        h += G('show', 'Show or hide', F([['brand', 'Tradeprint name'], ['logo', 'Logo'], ['badge', 'Badge'], ['eyebrow', 'Line above headline'], ['headline', 'Headline'], ['sub', 'Subheading'], ['bullets', 'Check marks'], ['cta', 'Button'], ['url', 'Website'], ['fine', 'Fine print'], ['note', 'Example data note']].map(([k, l]) => ({ key: `show.${k}`, label: l, type: 'toggle', half: true }))) + (d.show.logo ? `<div class="chips"><label class="btn sm">${logo ? 'Replace logo image' : 'Use a logo image'}<input type="file" id="logoIn" accept="image/*" hidden></label>${logo ? '<button type="button" class="btn sm quiet" id="logoRm">Use the TP mark</button>' : ''}</div>` : ''));
+      }
+      if (tab === 'design') {
+        h = G('layout', 'Layout', `<div class="lay" role="group" aria-label="Layout">${LAYOUTS.map(([i, l, ic]) => `<button type="button" data-lay="${i}" aria-pressed="${i === d.layout}"><svg class="i" viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('')}</div>` + (d.layout === 'upload' ? imgCtl() : ''), { on: true });
+        h += G('theme', 'Colors and background', UI.themes(d.theme) + F([
+          { key: 'bg', label: 'Background', type: 'color', half: true }, { key: 'accent', label: 'Accent', type: 'color', half: true },
+          { key: 'style', label: 'Background style', type: 'select', options: K.STYLES, half: true },
+          (d.style === 'glow' || d.style === 'gradient') ? { key: 'bg2', label: 'Second color', type: 'color', half: true } : d.style === 'fingerprint' ? { key: 'artSide', label: 'Fingerprint', type: 'select', half: true, options: [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']] } : null,
+          d.style !== 'plain' && { key: 'strength', label: 'Background strength', type: 'range', min: 0, max: 200, unit: '%' },
+          { key: 'appTheme', label: 'App screens', type: 'seg', options: [['auto', 'Match'], ['dark', 'Dark'], ['light', 'Light']] }
+        ]), { on: true });
+        h += G('text', 'Text size and position', F([
+          { key: 'place', label: 'Text position', type: 'seg', options: wide ? [['auto', 'Auto'], ['left', 'Left'], ['right', 'Right']] : [['auto', 'Auto'], ['top', 'Top'], ['bottom', 'Bottom']] },
+          { key: 'align', label: 'Alignment', type: 'seg', options: [['auto', 'Auto'], ['left', 'Left'], ['center', 'Center']] },
+          { key: 'headScale', label: 'Headline size', type: 'range', min: 50, max: 150, unit: '%', hint: 'The headline still shrinks when it has to, so it never runs off the ad.' },
+          { key: 'textScale', label: 'Other text size', type: 'range', min: 60, max: 150, unit: '%' },
+          wide && d.layout !== 'none' && { key: 'split', label: 'Space for text', type: 'range', min: 28, max: 65, unit: '%' },
+          { key: 'copyX', label: 'Move left or right', type: 'range', min: -300, max: 300, unit: 'px' }, { key: 'copyY', label: 'Move up or down', type: 'range', min: -300, max: 300, unit: 'px' },
+          { key: 'autoHide', label: 'Hide the subheading when space is tight', type: 'toggle' }
+        ]));
+        if (d.layout !== 'none') h += G('viz', 'Screen size and position', F([
+          { key: 'bleed', label: 'Edge', type: 'seg', options: [['none', 'Fit inside'], ['edge', wide ? 'Run off the side' : 'Run off the bottom']] },
+          { key: 'vizScale', label: 'Size', type: 'range', min: 40, max: 180, unit: '%' }, { key: 'tilt', label: 'Tilt', type: 'range', min: -15, max: 15, step: 0.5, unit: '°' },
+          { key: 'vizX', label: 'Move left or right', type: 'range', min: -600, max: 600, unit: 'px' }, { key: 'vizY', label: 'Move up or down', type: 'range', min: -600, max: 600, unit: 'px' },
+          n && { key: 'shadow', label: 'Shadow', type: 'toggle' }
+        ]));
+        if (d.format === 'story') h += G('safe', 'Story safe area', F([{ key: 'safe', label: 'Keep clear of', type: 'seg', options: [['stories', 'Stories'], ['reels', 'Reels'], ['none', 'Nothing']] }]), { on: true });
+        h += '<div style="padding:16px 0"><button type="button" class="btn quiet" id="reset">Start this preset over</button></div>';
+      }
+      if (tab === 'data') {
+        h = `<div class="note" style="margin:14px 0 4px">These numbers fill every app screen. Change one and the trades behind it are rebuilt, so the screens always agree with each other.</div>` + K.DATA_FIELDS.map((g, i) => G('data' + i, g.group, F(g.fields.map(f => ({ ...f, key: 'data.' + f.key }))), { on: !i })).join('') + F([{ key: 'note', label: 'Note under the ad', max: 70 }]).replace('class="f"', 'class="f" style="padding-top:14px"') + '<div style="padding:16px 0"><button type="button" class="btn quiet" id="resetData">Restore sample data</button></div>';
+      }
+      const top = $('#ctl').scrollTop; $('#ctl').innerHTML = h; $('#ctl').scrollTop = top;
+    }
+    const imgCtl = () => `<div class="chips"><label class="btn sm">${d.image ? 'Replace image' : 'Upload image'}<input type="file" id="imgIn" accept="image/*" hidden></label>${d.image ? '<button type="button" class="btn sm quiet" id="imgRm">Remove</button>' : ''}</div><div class="hint">Check it for private emails, names and balances first. It stays in this browser.</div>`;
+
+    let raf = 0;
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
+    UI.bind($('#ctl'), (k, v, o) => {
+      if (k.startsWith('show.')) d.show[k.slice(5)] = v;
+      else if (k.startsWith('data.')) { if (String(v) === String(K.DATA_DEFAULTS[k.slice(5)])) delete d.data[k.slice(5)]; else d.data = { ...d.data, [k.slice(5)]: v }; }
+      else if (k.startsWith('screen.')) { d.screens[+k.slice(7)] = v; const s = K.screen(v); if (s && v && k === 'screen.0' && d.layout === 'single') d.bleed = s.wide && d.bleed !== 'none' ? d.bleed : s.wide ? d.bleed : 'none'; }
+      else d[k] = v;
+      if (['bg', 'bg2', 'accent', 'style'].includes(k)) { d.theme = ''; document.querySelectorAll('.theme').forEach(x => x.setAttribute('aria-pressed', 'false')); }
+      later(); save(); if (o.redraw) controls();
+    });
+    $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; $('#ctl').scrollTop = 0; controls(); } });
+    $('#ctl').addEventListener('click', e => {
+      const q = s => e.target.closest(s); let b;
+      if ((b = q('[data-theme]'))) Object.assign(d, theme(b.dataset.theme));
+      else if ((b = q('[data-lay]'))) { d.layout = b.dataset.lay; if (d.layout === 'steps' && !d.steps) d.steps = PRESETS.find(p => p.id === 'yourday').v.steps; if (d.layout === 'stats' && !d.stats) d.stats = '142 | trades reviewed\n56% | win rate\n2.1 | profit factor'; const n = SCREEN_LAYOUTS[d.layout] || 0; if (n > 1) ['hero', 'rulestoday', 'standout', 'propcard'].forEach((s, i) => { if (i < Math.min(n, d.layout === 'grid' ? 4 : 2) && !d.screens[i]) d.screens[i] = s; }); }
+      else if ((b = q('[data-head]'))) d.headline = HEADS()[+b.dataset.head];
+      else if (q('#reset')) { const p = PRESETS.find(x => x.id === d.preset) || PRESETS[0]; d = fromPreset(p, { format: d.format, cw: d.cw, ch: d.ch, safe: d.safe, data: d.data, image: d.image }); }
+      else if (q('#resetData')) { d.data = {}; d.note = NOTE; }
+      else if (q('#imgRm')) { d.image = ''; try { localStorage.removeItem(IMG); } catch (x) {} }
+      else if (q('#logoRm')) { logo = ''; try { localStorage.removeItem(LOGO); } catch (x) {} }
+      else return;
+      controls(); draw(); save();
+    });
+    $('#ctl').addEventListener('change', async e => {
+      if (e.target.dataset.feat) { const id = e.target.dataset.feat, on = new Set(d.features); on[e.target.checked ? 'add' : 'delete'](id); d.features = K.FEATURES.map(f => f.id).filter(x => on.has(x)); controls(); draw(); save(); }
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try {
+        if (e.target.id === 'imgIn') { d.image = await UI.readImage(f); try { localStorage.setItem(IMG, d.image); } catch (x) { UI.toast('Too large to keep after a reload. It works for now.'); } }
+        if (e.target.id === 'logoIn') { logo = await UI.readImage(f, 512, 'image/png'); try { localStorage.setItem(LOGO, logo); } catch (x) {} }
+        controls(); draw(); save();
+      } catch (err) { UI.toast(err.message); }
+    });
+
+    /* ============================================================
+       5. PREVIEW, SCREENSHOT MODE, EXPORT
+       ============================================================ */
+    const adEl = $('#ad'), ZONES = { stories: [[0, 0, 1080, 250, 'Profile and progress bar'], [0, 1670, 1080, 250, 'Reply bar']], reels: [[0, 0, 1080, 230, 'Reels header'], [0, 1440, 1080, 480, 'Caption, username, audio'], [940, 860, 140, 580, 'Buttons']] };
+    let size = { W: 1080, H: 1350 }, shot = null;
+    function draw() {
+      const f = fmtOf(d); size = renderAd(adEl, d, f, { logo });
+      $('#zones').innerHTML = guides && d.format === 'story' ? (ZONES[d.safe === 'reels' ? 'reels' : 'stories']).map(z => `<div class="zone" style="left:${z[0]}px;top:${z[1]}px;width:${z[2]}px;height:${z[3]}px"><span>${z[4]}</span></div>`).join('') : '';
+      place();
+    }
+    function place() {
+      const vp = $('#vp'), box = shot || $('#shell'), aw = shot ? innerWidth : vp.clientWidth - 48, ah = shot ? innerHeight : vp.clientHeight - 48;
+      const s = Math.max(0.05, Math.min(aw / size.W, ah / size.H)); $('#scale').style.transform = `scale(${s})`; box.style.width = Math.round(size.W * s) + 'px'; box.style.height = Math.round(size.H * s) + 'px';
+      const f = fmtOf(d), z = $('#zoom'); if (z) z.textContent = `${f.w} × ${f.h} · ${Math.round(s * size.W / f.w * 100)}%`;
+    }
+    new ResizeObserver(place).observe($('#vp'));
+    addEventListener('resize', place);
+
+    function shotMode() {
+      const el = document.createElement('div'); el.className = 'shot'; el.innerHTML = '<div class="shot-in"></div><div class="shot-ui">Controls hide in 2 seconds. Tap to show them.<button type="button" class="btn sm">Close</button></div>'; document.body.appendChild(el);
+      shot = el.querySelector('.shot-in'); shot.appendChild($('#scale')); $('#zones').innerHTML = ''; place();
+      const ui = el.querySelector('.shot-ui'); let t = setTimeout(() => ui.classList.add('off'), 2000);
+      const end = () => { $('#shell').appendChild($('#scale')); shot = null; el.remove(); document.removeEventListener('keydown', esck); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); draw(); }, esck = e => { if (e.key === 'Escape') end(); };
+      el.onclick = () => { ui.classList.remove('off'); clearTimeout(t); t = setTimeout(() => ui.classList.add('off'), 2000); }; ui.querySelector('button').onclick = e => { e.stopPropagation(); end(); }; document.addEventListener('keydown', esck);
+      if (!IS_TOUCH && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    }
+    $('#shotBtn').onclick = shotMode;
+
+    // Nearly every pixel the same color means the browser drew an empty image (Safari, now and then)
+    function blank(c) { const p = document.createElement('canvas'); p.width = 40; p.height = 40; const g = p.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 40, 40); const a = g.getImageData(0, 0, 40, 40).data; let n = 0; for (let i = 4; i < a.length; i += 4) if (Math.abs(a[i] - a[0]) + Math.abs(a[i + 1] - a[1]) + Math.abs(a[i + 2] - a[2]) > 24) n++; return n < 8; }
+
+    // Draws a design at its exact pixel size, off screen, with the fonts embedded
+    async function renderPng(design = d, f = fmtOf(design), k = mult) {
+      await K.fonts.ready; if (document.fonts.ready) await document.fonts.ready;
+      const lib = await K.loadDep('screenshot'), host = document.createElement('div'), el = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-12000px;top:0;pointer-events:none'; host.appendChild(el); document.body.appendChild(host);
+      try {
+        const { W, H } = renderAd(el, design, f, { logo });
+        await Promise.all([...el.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : null)); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const o = { width: W, height: H, scale: f.w * k / W, backgroundColor: design.bg, font: K.fonts.css ? { cssText: K.fonts.css } : false, timeout: 30000 };
+        if (IS_SAFARI) { try { await lib.domToCanvas(el, o); } catch (e) {} }
+        let c = await lib.domToCanvas(el, o); if (blank(c)) c = await lib.domToCanvas(el, o); if (blank(c)) throw new Error('The browser returned an empty image.');
+        if (c.width !== f.w * k || c.height !== f.h * k) { const x = document.createElement('canvas'); x.width = f.w * k; x.height = f.h * k; const g = x.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, x.width, x.height); c = x; }
+        return await new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('PNG encoding failed.')), 'image/png'));
+      } finally { host.remove(); }
+    }
+    const fileName = (f, k) => `tradeprint-${d.preset || 'ad'}-${f.id}-${f.w * k}x${f.h * k}.png`;
+
+    let busy = false;
+    function exportSheet() {
+      const f = fmtOf(d), s = UI.sheet('Export PNG', '');
+      const others = FORMATS.filter(x => x.id !== 'custom');
+      const start = () => {
+        s.title('Export PNG');
+        s.body.innerHTML = `${K.fonts.ok ? '' : '<div class="note warn">The Tradeprint fonts didn\'t load, so this would use a system font. Check your connection and reload.</div>'}<div class="f"><span class="lab">Resolution</span><div class="seg" data-seg="m"><button type="button" data-v="1" aria-pressed="${mult === 1}">Standard, ${f.w} × ${f.h}</button><button type="button" data-v="2" aria-pressed="${mult === 2}">Double, ${f.w * 2} × ${f.h * 2}</button></div></div><div class="sheet-act"><button type="button" class="btn primary" data-x="one">Download ${esc(f.name)}</button><button type="button" class="btn" data-x="copy">Copy image</button></div><div class="f"><span class="lab">Or export this design in several sizes</span><div class="feat">${others.map(x => `<label><input type="checkbox" value="${x.id}"${['story', 'feed', 'square', 'x'].includes(x.id) ? ' checked' : ''}>${esc(x.name)}<em>${x.w} × ${x.h}</em></label>`).join('')}</div></div><div class="sheet-act"><button type="button" class="btn" data-x="many">Download selected sizes</button></div>`;
+      };
+      const fail = err => { console.error('[Studio] export', err); s.body.innerHTML = `<div class="sheet-copy err">The export didn't work: ${esc(err.message || err)}</div><div class="sheet-copy">Try again, or use Screenshot. It shows only the ad, scaled to your screen.</div><div class="sheet-act"><button type="button" class="btn primary" data-x="back">Try again</button></div>`; };
+      const wait = t => { s.body.innerHTML = `<div class="spin"></div><div class="sheet-copy" style="text-align:center">${t}</div>`; };
+      start();
+      s.body.addEventListener('click', async e => {
+        const seg = e.target.closest('[data-seg] button'); if (seg) { mult = +seg.dataset.v; save(); start(); return; }
+        const x = e.target.closest('[data-x]'); if (!x || busy) return; const a = x.dataset.x;
+        if (a === 'back') return start(); if (a === 'close') return s.close();
+        busy = true;
+        try {
+          if (a === 'one') {
+            wait(`Drawing ${f.w * mult} × ${f.h * mult}`); const blob = await renderPng(), name = fileName(f, mult), url = URL.createObjectURL(blob), file = new File([blob], name, { type: 'image/png' }), share = IS_TOUCH && navigator.canShare && navigator.canShare({ files: [file] });
+            if (!share) UI.download(blob, name);
+            s.title(share ? 'Ready' : 'Downloaded'); s.body.innerHTML = `<div class="sheet-pre"><img src="${url}" alt="Exported ad"></div><div class="sheet-copy"><b>${esc(name)}</b><br>${f.w * mult} × ${f.h * mult} PNG, ${Math.round(blob.size / 1024).toLocaleString()} KB</div><div class="sheet-act"><button type="button" class="btn primary" id="again">${share ? 'Save or share' : 'Download again'}</button><button type="button" class="btn" data-x="back">Other options</button></div>`;
+            s.body.querySelector('#again').onclick = () => share ? navigator.share({ files: [file] }).catch(() => {}) : UI.download(blob, name);
+          }
+          if (a === 'copy') { const p = renderPng(); await navigator.clipboard.write([new ClipboardItem({ 'image/png': p })]); UI.toast('Image copied. Paste it into Discord, X or a message.'); }
+          if (a === 'many') {
+            const ids = [...s.body.querySelectorAll('input:checked')].map(i => i.value); if (!ids.length) { UI.toast('Choose at least one size.'); return; }
+            for (let i = 0; i < ids.length; i++) { const g = FORMATS.find(z => z.id === ids[i]); wait(`${esc(g.name)}, ${i + 1} of ${ids.length}`); UI.download(await renderPng({ ...d, format: g.id }, g, mult), fileName(g, mult)); await new Promise(r => setTimeout(r, 350)); }
+            s.body.innerHTML = `<div class="sheet-copy">Downloaded <b>${ids.length} ${ids.length === 1 ? 'image' : 'images'}</b>. If only one arrived, allow this site to download several files.</div><div class="sheet-act"><button type="button" class="btn primary" data-x="close">Done</button></div>`;
+          }
+        } catch (err) { fail(err); } finally { busy = false; }
+      });
+    }
+    $('#export').onclick = exportSheet;
+
+    $('#undo').innerHTML = UI.ic('reset'); $('#shotBtn').insertAdjacentHTML('afterbegin', '<svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>');
+    $('#undo').onclick = () => { if (!hist.undo()) UI.toast('Nothing to undo.'); };
+    document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z' || /INPUT|TEXTAREA/.test(e.target.tagName) || $('#adsView').hidden) return; e.preventDefault(); if (!(e.shiftKey ? hist.redo() : hist.undo())) UI.toast(e.shiftKey ? 'Nothing to redo.' : 'Nothing to undo.'); });
+    $('#saved').onclick = UI.library('tp_marketing_saved_v3', 'design', snap, apply, () => `${fmtOf(d).name}, ${(PRESETS.find(p => p.id === d.preset) || {}).name || 'custom'}`);
+
+    function all() { bar(); controls(); draw(); document.querySelectorAll('.pre').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pre === d.preset))); save(); }
+    gallery(); all(); K.fonts.ready.then(() => draw());
+
+    // For checks in the browser console
+    window.__studio = { get design() { return d; }, set(v) { Object.assign(d, v); all(); }, preset(id, keep = {}) { d = fromPreset(PRESETS.find(p => p.id === id), { format: d.format, data: d.data, ...keep }); all(); }, presets: PRESETS, fromPreset, formats: FORMATS, layouts: LAYOUTS, renderPng, renderAd, fmtOf, ready: K.fonts.ready, kit: K };
+  }
+
+  /* ============================================================
+     6. BRAND ASSETS (/marketing#brand)
+     Profile pictures, logos, lockups and banners, drawn on a canvas from a vector trace of the
+     TP mark, so exports are sharp at any size and transparent areas are really transparent.
+     ============================================================ */
+  function startBrand(K) {
+    'use strict';
+    const { esc, clamp, UI } = K, $ = (s, r = document) => r.querySelector(s);
+    const IS_TOUCH = matchMedia('(hover: none)').matches, fontReady = K.fonts.ready;
+    const EQUITY_SHAPE = [310, -220, 610, 340, 610, 180, -300, -150, 260, -300, 340, 520, 220, -150, 340, -180, 390, 260, 180, 260, 260, 390, 180, 260, -340, -200, -150, -220, 560, -220, 220, 450, -220, 610, 180, -300, 260, 220, 610, -340, -340, 560, 420, 610, 480, 750, 310, 390, 560, 690, 560, 310, -180, 610, 520, 340, 610, 480, 180, 450, 220, -260, 260];
+    const canvasToBlob = c => new Promise((r, j) => c.toBlob(b => b ? r(b) : j(new Error('PNG encoding failed.')), 'image/png'));
+    const triggerDownload = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    const openSheet = html => UI.sheet('Download PNG', html);
+    const BRAND_KEY = 'tp_brand_studio_v1';
+
+    // Official TP mark, traced from the supplied 1254px logo (background removed).
+    // Coordinates are in a 649 x 705 box.
+    const MARK = K.MARK;
+    const markPath = new Path2D(MARK.d);
+
+    const BR_FONT = "'TP Plex', 'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif";
+
+    const BR_SWATCHES = [
+      ['#6366F1', 'Indigo'], ['#4F46E5', 'Deep indigo'], ['#A3A6FB', 'Soft indigo'],
+      ['#FFFFFF', 'White'], ['#E9EBF2', 'Mist'], ['#979DB1', 'Slate'],
+      ['#0C0E14', 'Graphite'], ['#171A24', 'Surface'], ['#000000', 'Black']
+    ];
+
+    const BR_TYPES = [
+      { id: 'profile', name: 'Profile picture', short: 'Profile', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.4a6.5 6.5 0 0 1 10.8 0"/>' },
+      { id: 'logo', name: 'Logo', short: 'Logo', icon: '<path d="M4.5 9.5 13 4.8a4 4 0 0 1 4.6 6.5l-3 1.8"/><path d="M10 9.2V20"/><path d="M6.4 11.8v5.4"/>' },
+      { id: 'lockup', name: 'Lockup', short: 'Lockup', icon: '<rect x="2.5" y="7" width="7" height="10" rx="2"/><path d="M12.5 10h9"/><path d="M12.5 14h6"/>' },
+      { id: 'banner', name: 'Banner', short: 'Banner', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 15h7"/><path d="M6 11.5h4"/>' }
+    ];
+
+    const BR_BANNERS = {
+      x: { name: 'X / Twitter header', short: 'X header', w: 1500, h: 500 },
+      linkedin: { name: 'LinkedIn cover', short: 'LinkedIn', w: 1584, h: 396 },
+      og: { name: 'Link preview', short: 'Link preview', w: 1200, h: 630 },
+      youtube: { name: 'YouTube banner', short: 'YouTube', w: 2560, h: 1440, safe: { w: 1546, h: 423 } }
+    };
+
+    const BR_SIZES = {
+      profile: [[400, '400'], [512, '512'], [800, '800'], [1024, '1024'], [2048, '2048']],
+      icons: [[16, '16'], [32, '32'], [48, '48'], [180, '180', 'Apple'], [192, '192'], [512, '512', 'PWA']],
+      logo: [[256, '256'], [512, '512'], [1024, '1024'], [2048, '2048'], [4096, '4096']],
+      lockup: [[128, '128'], [256, '256'], [512, '512'], [1024, '1024']]
+    };
+    const ICON_SET = [16, 32, 48, 180, 192, 512, 1024];
+
+    const BR_DEFAULTS = {
+      profile: {
+        shape: 'circle', radius: 23, fill: true, bgColor: '#6366F1', bgStyle: 'solid', bgIntensity: 50,
+        outsideTransparent: true, outsideColor: '#0C0E14',
+        logoColor: '#FFFFFF', logoSize: 52, offsetX: 0, offsetY: 0,
+        ringWidth: 0, ringColor: '#FFFFFF', size: 1024
+      },
+      logo: { frame: 'square', padding: 10, transparent: true, bgColor: '#0C0E14', logoColor: '#6366F1', size: 1024 },
+      lockup: {
+        layout: 'horizontal', showMark: true, markColor: '#6366F1', tradeColor: '#FFFFFF', printColor: '#6366F1',
+        weight: 700, markScale: 100, gap: 100, transparent: true, bgColor: '#0C0E14', bgShape: 'rounded', padding: 30, height: 512
+      },
+      banner: {
+        format: 'x', layout: 'left', bgColor: '#0C0E14', bgStyle: 'grid', bgIntensity: 55,
+        showMark: true, showWordmark: true, markColor: '#6366F1', tradeColor: '#FFFFFF', printColor: '#6366F1',
+        showTagline: true, tagline: 'Discover your trading fingerprint.', taglineColor: '#E9EBF2',
+        showSub: true, sub: 'tradeprint.ai', subColor: '#979DB1',
+        showCta: false, cta: 'Start journaling', ctaColor: '#6366F1', ctaTextColor: '#FFFFFF',
+        textSize: 'm', scale: 1
+      }
+    };
+
+    const BRAND_COLORS = { markColor: '#6366F1', tradeColor: '#FFFFFF', printColor: '#6366F1' };
+    const BR_PRESETS = {
+      profile: [
+        { name: 'Indigo square', v: { shape: 'square', bgColor: '#6366F1', logoColor: '#FFFFFF' } },
+        { name: 'Indigo circle', v: { shape: 'circle', bgColor: '#6366F1', logoColor: '#FFFFFF' } },
+        { name: 'Indigo rounded', v: { shape: 'rounded', bgColor: '#6366F1', logoColor: '#FFFFFF' } },
+        { name: 'Clear, indigo mark', v: { shape: 'none', fill: false, logoColor: '#6366F1', logoSize: 70 } },
+        { name: 'Clear, white mark', v: { shape: 'none', fill: false, logoColor: '#FFFFFF', logoSize: 70 } },
+        { name: 'Graphite circle', v: { shape: 'circle', bgColor: '#0C0E14', logoColor: '#6366F1' } },
+        { name: 'Graphite app icon', v: { shape: 'rounded', bgColor: '#0C0E14', bgStyle: 'spotlight', bgIntensity: 55, logoColor: '#6366F1' } },
+        { name: 'White circle', v: { shape: 'circle', bgColor: '#FFFFFF', logoColor: '#6366F1' } },
+        { name: 'Graphite grid', v: { shape: 'square', bgColor: '#0C0E14', bgStyle: 'grid', bgIntensity: 65, logoColor: '#6366F1' } },
+        { name: 'Indigo spotlight', v: { shape: 'circle', bgColor: '#6366F1', bgStyle: 'spotlight', bgIntensity: 70, logoColor: '#FFFFFF' } },
+        { name: 'Indigo ring', v: { shape: 'circle', bgColor: '#0C0E14', logoColor: '#FFFFFF', ringWidth: 3.5, ringColor: '#6366F1' } },
+        { name: 'Black circle', v: { shape: 'circle', bgColor: '#000000', logoColor: '#FFFFFF' } }
+      ],
+      logo: [
+        { name: 'Indigo', v: { logoColor: '#6366F1' } },
+        { name: 'White', v: { logoColor: '#FFFFFF' } },
+        { name: 'Graphite', v: { logoColor: '#0C0E14' } },
+        { name: 'Black', v: { logoColor: '#000000' } },
+        { name: 'Soft indigo', v: { logoColor: '#A3A6FB' } },
+        { name: 'Tight crop', v: { frame: 'tight', padding: 0, logoColor: '#6366F1' } },
+        { name: 'Indigo on graphite', v: { transparent: false, bgColor: '#0C0E14', logoColor: '#6366F1', padding: 20 } },
+        { name: 'White on indigo', v: { transparent: false, bgColor: '#6366F1', logoColor: '#FFFFFF', padding: 20 } },
+        { name: 'Indigo on white', v: { transparent: false, bgColor: '#FFFFFF', logoColor: '#6366F1', padding: 20 } }
+      ],
+      lockup: [
+        { name: 'Dark mode', v: { ...BRAND_COLORS } },
+        { name: 'Light mode', v: { ...BRAND_COLORS, tradeColor: '#0C0E14' } },
+        { name: 'All white', v: { markColor: '#FFFFFF', tradeColor: '#FFFFFF', printColor: '#FFFFFF' } },
+        { name: 'All graphite', v: { markColor: '#0C0E14', tradeColor: '#0C0E14', printColor: '#0C0E14' } },
+        { name: 'Graphite pill', v: { ...BRAND_COLORS, transparent: false, bgColor: '#0C0E14', bgShape: 'pill', padding: 34 } },
+        { name: 'Indigo card', v: { markColor: '#FFFFFF', tradeColor: '#FFFFFF', printColor: '#FFFFFF', transparent: false, bgColor: '#6366F1', bgShape: 'rounded', padding: 40 } },
+        { name: 'Stacked', v: { ...BRAND_COLORS, layout: 'stacked' } },
+        { name: 'Stacked card', v: { ...BRAND_COLORS, layout: 'stacked', transparent: false, bgColor: '#0C0E14', bgShape: 'rounded', padding: 24 } },
+        { name: 'Wordmark only', v: { ...BRAND_COLORS, layout: 'wordmark' } }
+      ],
+      banner: [
+        { name: 'Graphite grid', v: {} },
+        { name: 'Indigo, centered', v: { layout: 'center', bgColor: '#6366F1', bgStyle: 'spotlight', bgIntensity: 60, markColor: '#FFFFFF', tradeColor: '#FFFFFF', printColor: '#FFFFFF', taglineColor: '#FFFFFF', subColor: '#E0E1FD', ctaColor: '#FFFFFF', ctaTextColor: '#4F46E5' } },
+        { name: 'Equity line', v: { layout: 'right', bgColor: '#10121A', bgStyle: 'equity', bgIntensity: 60 } },
+        { name: 'Mark hero', v: { layout: 'hero', bgColor: '#0C0E14', bgStyle: 'solid', showCta: true } },
+        { name: 'Split', v: { layout: 'split', bgColor: '#0C0E14', bgStyle: 'dots', bgIntensity: 55, showCta: true } },
+        { name: 'Light', v: { bgColor: '#FFFFFF', bgStyle: 'grid', bgIntensity: 50, tradeColor: '#0C0E14', taglineColor: '#171A24', subColor: '#6D7388' } }
+      ]
+    };
+
+    // What a preset leaves alone: export size and banner wording stay as they are.
+    const BR_KEEP = {
+      profile: ['size'], logo: ['size'], lockup: ['height'],
+      banner: ['format', 'scale', 'tagline', 'sub', 'cta', 'textSize']
+    };
+
+    const brand = {
+      type: 'profile', backdrop: 'checker', guides: true,
+      profile: { ...BR_DEFAULTS.profile }, logo: { ...BR_DEFAULTS.logo },
+      lockup: { ...BR_DEFAULTS.lockup }, banner: { ...BR_DEFAULTS.banner },
+      preset: {}
+    };
+    const brOpen = new Set(['Presets', 'Shape', 'Background', 'Logo', 'Layout', 'Text', 'Colors', 'Export', 'Format']);
+
+    /* ---------- state ---------- */
+    function loadBrand() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BRAND_KEY) || 'null');
+        if (!saved || typeof saved !== 'object') return;
+        if (BR_TYPES.some(t => t.id === saved.type)) brand.type = saved.type;
+        if (['checker', 'dark', 'light'].includes(saved.backdrop)) brand.backdrop = saved.backdrop;
+        if (typeof saved.guides === 'boolean') brand.guides = saved.guides;
+        for (const t of Object.keys(BR_DEFAULTS)) {
+          const src = saved[t] || {};
+          for (const [k, def] of Object.entries(BR_DEFAULTS[t])) {
+            if (src[k] !== undefined && typeof src[k] === typeof def) brand[t][k] = src[k];
+          }
+        }
+        if (!BR_BANNERS[brand.banner.format]) brand.banner.format = 'x';
+      } catch (err) {}
+    }
+
+    function saveBrand() {
+      try {
+        const { preset, ...rest } = brand;
+        localStorage.setItem(BRAND_KEY, JSON.stringify(rest));
+      } catch (err) {}
+    }
+
+    /* ---------- color helpers ---------- */
+    function normHex(value, fallback) {
+      const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(value || '').trim());
+      if (!m) return fallback;
+      let h = m[1];
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      return '#' + h.toUpperCase();
+    }
+
+    function hexRgb(hex) {
+      const n = parseInt(normHex(hex, '#000000').slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function luminance(hex) {
+      const [r, g, b] = hexRgb(hex).map(c => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    const isDarkColor = hex => luminance(hex) < 0.3;
+    const rgbaOf = (hex, a) => { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a))})`; };
+    const inkFor = bg => isDarkColor(bg) ? '#FFFFFF' : '#0C0E14';
+    const isIndigoish = hex => { const [r, g, b] = hexRgb(hex); return b > 170 && b - r > 55 && b - g > 50; };
+
+    /* ---------- drawing primitives ---------- */
+    function roundRectPath(ctx, x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function shapePath(ctx, shape, x, y, w, h, r) {
+      ctx.beginPath();
+      if (shape === 'circle') ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+      else if (shape === 'rounded') roundRectPath(ctx, x, y, w, h, r);
+      else if (shape === 'pill') roundRectPath(ctx, x, y, w, h, Math.min(w, h) / 2);
+      else ctx.rect(x, y, w, h);
+    }
+
+    function drawMark(ctx, cx, cy, h, color, alpha = 1) {
+      const s = h / MARK.h;
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      ctx.translate(cx - (MARK.w * s) / 2, cy - h / 2);
+      ctx.scale(s, s);
+      ctx.fillStyle = color;
+      ctx.fill(markPath);
+      ctx.restore();
+    }
+
+    function equityValues() {
+      let acc = 0;
+      return [0, ...EQUITY_SHAPE.map(v => (acc += v))];
+    }
+
+    function drawEquityLine(ctx, x, y, w, h, bg, k, unit) {
+      const vals = equityValues();
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const top = y + h * 0.3, bottom = y + h * 0.86;
+      const pts = vals.map((v, i) => [x - w * 0.02 + (w * 1.04 * i) / (vals.length - 1), bottom - ((v - min) / (max - min)) * (bottom - top)]);
+      const col = isIndigoish(bg) ? '#FFFFFF' : '#6366F1';
+      const line = new Path2D();
+      line.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        line.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+      }
+      line.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      const area = new Path2D(line);
+      area.lineTo(x + w * 1.02, y + h);
+      area.lineTo(x - w * 0.02, y + h);
+      area.closePath();
+      const g = ctx.createLinearGradient(0, top, 0, y + h);
+      g.addColorStop(0, rgbaOf(col, 0.18 * k));
+      g.addColorStop(1, rgbaOf(col, 0));
+      ctx.fillStyle = g;
+      ctx.fill(area);
+      ctx.strokeStyle = rgbaOf(col, 0.22 + 0.55 * k);
+      ctx.lineWidth = Math.max(1, unit * 0.0065);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke(line);
+    }
+
+    // Solid color plus an optional texture. unit = the length textures scale with.
+    function paintBackground(ctx, x, y, w, h, bg, style, intensity, unit) {
+      const k = clamp(Number(intensity) || 0, 0, 100) / 100;
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+      if (style === 'solid' || k === 0) return;
+      const ink = inkFor(bg);
+      const dark = isDarkColor(bg);
+
+      if (style === 'spotlight') {
+        const cx = x + w * 0.5, cy = y - h * 0.18, r = Math.hypot(w, h) * 0.9;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, rgbaOf(ink, (dark ? 0.22 : 0.09) * k));
+        g.addColorStop(1, rgbaOf(ink, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+
+      if (style === 'grid' || style === 'dots') {
+        const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h));
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const o = off.getContext('2d');
+        const step = unit / (style === 'grid' ? 7 : 11);
+        const base = style === 'grid' ? (dark ? 0.075 : 0.07) : (dark ? 0.17 : 0.15);
+        o.fillStyle = rgbaOf(ink, base * (0.3 + 1.4 * k));
+        if (style === 'grid') {
+          const lw = Math.max(1, unit * 0.0022);
+          for (let gx = (W / 2) % step; gx < W; gx += step) o.fillRect(gx - lw / 2, 0, lw, H);
+          for (let gy = (H / 2) % step; gy < H; gy += step) o.fillRect(0, gy - lw / 2, W, lw);
+        } else {
+          const r = Math.max(0.7, unit * 0.0048);
+          for (let gx = (W / 2) % step; gx < W + r; gx += step) {
+            for (let gy = (H / 2) % step; gy < H + r; gy += step) { o.beginPath(); o.arc(gx, gy, r, 0, Math.PI * 2); o.fill(); }
+          }
+        }
+        o.globalCompositeOperation = 'destination-in';
+        const g = o.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, Math.hypot(W, H) * 0.56);
+        g.addColorStop(0, 'rgba(0,0,0,1)');
+        g.addColorStop(1, 'rgba(0,0,0,0.14)');
+        o.fillStyle = g;
+        o.fillRect(0, 0, W, H);
+        ctx.drawImage(off, x, y, w, h);
+        return;
+      }
+
+      if (style === 'equity') drawEquityLine(ctx, x, y, w, h, bg, k, unit);
+    }
+
+    /* ---------- type ---------- */
+    const setFont = (ctx, weight, size) => { ctx.font = `${weight} ${size}px ${BR_FONT}`; };
+
+    // Letter positions with the wordmark's -0.03em tracking (kerning kept).
+    function spacedRun(ctx, text, tracking) {
+      const xs = [];
+      for (let i = 0; i < text.length; i++) xs.push(ctx.measureText(text.slice(0, i)).width + i * tracking);
+      return { text, xs, width: ctx.measureText(text).width + Math.max(0, text.length - 1) * tracking };
+    }
+
+    // Geometry of the mark + "tradeprint" lockup at font size F.
+    function lockupGeom(ctx, F, o) {
+      const weight = o.weight || 700;
+      setFont(ctx, weight, F);
+      const showWord = o.layout !== 'markonly' && o.showWord !== false;
+      const showMark = o.showMark !== false && o.layout !== 'wordmark';
+      const run = showWord ? spacedRun(ctx, 'tradeprint', -0.03 * F) : { text: '', xs: [], width: 0 };
+      const asc = ctx.measureText('d').actualBoundingBoxAscent || F * 0.72;
+      const desc = ctx.measureText('p').actualBoundingBoxDescent || F * 0.21;
+      const ms = (o.markScale || 100) / 100, gs = (o.gap || 100) / 100;
+
+      if (o.layout === 'stacked') {
+        const mh = showMark ? F * 1.7 * ms : 0, mw = mh * MARK.w / MARK.h;
+        const gap = showMark && showWord ? F * 0.42 * gs : 0;
+        const w = Math.max(mw, run.width);
+        const baseline = mh + gap + (showWord ? asc : 0);
+        return { w, h: showWord ? baseline + desc : mh, baseline, markX: (w - mw) / 2, markY: 0, mh, mw, textX: (w - run.width) / 2, run, F, weight };
+      }
+
+      const mh = showMark ? F * 1.08 * ms : 0, mw = mh * MARK.w / MARK.h;
+      const gap = showMark && showWord ? F * 0.42 * gs : 0;
+      const markCy = -0.36 * F;
+      const top = Math.min(showWord ? -asc : Infinity, showMark ? markCy - mh / 2 : Infinity);
+      const bottom = Math.max(showWord ? desc : -Infinity, showMark ? markCy + mh / 2 : -Infinity);
+      return { w: mw + gap + run.width, h: bottom - top, baseline: -top, markX: 0, markY: markCy - mh / 2 - top, mh, mw, textX: mw + gap, run, F, weight };
+    }
+
+    function drawLockup(ctx, x, y, g, colors) {
+      if (g.mh) drawMark(ctx, x + g.markX + g.mw / 2, y + g.markY + g.mh / 2, g.mh, colors.mark);
+      if (!g.run.width) return;
+      setFont(ctx, g.weight, g.F);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      for (let i = 0; i < g.run.text.length; i++) {
+        ctx.fillStyle = i < 5 ? colors.trade : colors.print;
+        ctx.fillText(g.run.text[i], x + g.textX + g.run.xs[i], y + g.baseline);
+      }
+    }
+
+    function wrapLines(ctx, text, maxW) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const word of words) {
+        const test = line ? line + ' ' + word : word;
+        if (ctx.measureText(test).width <= maxW || !line) line = test;
+        else { lines.push(line); line = word; }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    const measureCtx = document.createElement('canvas').getContext('2d');
+
+    /* ---------- asset renderers ---------- */
+    function renderProfile(ctx, W, H, s) {
+      const S = Math.min(W, H);
+      ctx.clearRect(0, 0, W, H);
+      const hasShape = s.shape !== 'none';
+      const r = (s.radius / 100) * S;
+      if (hasShape && s.shape !== 'square' && !s.outsideTransparent) {
+        ctx.fillStyle = s.outsideColor;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.save();
+      if (hasShape) {
+        shapePath(ctx, s.shape, 0, 0, S, S, r);
+        ctx.clip();
+        if (s.fill) paintBackground(ctx, 0, 0, S, S, s.bgColor, s.bgStyle, s.bgIntensity, S);
+      }
+      drawMark(ctx, S / 2 + (s.offsetX / 100) * S, S / 2 + (s.offsetY / 100) * S, (S * s.logoSize) / 100, s.logoColor);
+      ctx.restore();
+      if (hasShape && s.ringWidth > 0) {
+        const lw = (S * s.ringWidth) / 100;
+        ctx.save();
+        shapePath(ctx, s.shape, lw / 2, lw / 2, S - lw, S - lw, Math.max(0, r - lw / 2));
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = s.ringColor;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function logoDims(s, size = s.size) {
+      if (s.frame === 'tight') {
+        const p = s.padding / 100;
+        const mh = size / (1 + 2 * p);
+        return { w: Math.max(1, Math.round(mh * MARK.w / MARK.h + 2 * p * mh)), h: size };
+      }
+      return { w: size, h: size };
+    }
+
+    function renderLogo(ctx, W, H, s) {
+      ctx.clearRect(0, 0, W, H);
+      if (!s.transparent) { ctx.fillStyle = s.bgColor; ctx.fillRect(0, 0, W, H); }
+      const p = s.padding / 100;
+      const mh = s.frame === 'tight' ? H / (1 + 2 * p) : Math.min(H, W * MARK.h / MARK.w) * (1 - 2 * p);
+      drawMark(ctx, W / 2, H / 2, mh, s.logoColor);
+    }
+
+    function lockupDims(s, height = s.height) {
+      const g = lockupGeom(measureCtx, 100, s);
+      const p = s.padding / 100;
+      const k = height / (g.h * (1 + 2 * p));
+      const extra = !s.transparent && s.bgShape === 'pill' ? g.h * 0.35 : 0;
+      return { w: Math.max(1, Math.round((g.w + 2 * p * g.h + 2 * extra) * k)), h: height, F: 100 * k };
+    }
+
+    function renderLockup(ctx, W, H, s) {
+      ctx.clearRect(0, 0, W, H);
+      const g = lockupGeom(ctx, lockupDims(s, H).F, s);
+      if (!s.transparent) {
+        shapePath(ctx, s.bgShape, 0, 0, W, H, H * 0.22);
+        ctx.fillStyle = s.bgColor;
+        ctx.fill();
+      }
+      drawLockup(ctx, (W - g.w) / 2, (H - g.h) / 2, g, { mark: s.markColor, trade: s.tradeColor, print: s.printColor });
+    }
+
+    function bannerBox(s, W, H) {
+      const f = BR_BANNERS[s.format] || BR_BANNERS.x;
+      // On X the profile photo covers the bottom left, so left-side layouts sit higher.
+      if (s.format === 'x' && ['left', 'hero', 'split'].includes(s.layout)) return { x: 0, y: 0, w: W, h: H * 0.7 };
+      if (!f.safe) return { x: 0, y: 0, w: W, h: H };
+      const k = W / f.w;
+      return { x: (W - f.safe.w * k) / 2, y: (H - f.safe.h * k) / 2, w: f.safe.w * k, h: f.safe.h * k };
+    }
+
+    function renderBanner(ctx, W, H, s) {
+      const f = BR_BANNERS[s.format] || BR_BANNERS.x;
+      const box = bannerBox(s, W, H);
+      // Type scales with the visible area (the safe area on YouTube), not the layout box
+      const k = W / f.w;
+      const safe = f.safe ? { x: (W - f.safe.w * k) / 2, y: (H - f.safe.h * k) / 2, w: f.safe.w * k, h: f.safe.h * k } : { x: 0, y: 0, w: W, h: H };
+      const unit = f.safe ? safe.h * 1.6 : H;
+      ctx.clearRect(0, 0, W, H);
+      paintBackground(ctx, 0, 0, W, H, s.bgColor, s.bgStyle, s.bgIntensity, unit);
+
+      const F0 = safe.h * (f.safe ? 1.25 : 1) * ({ s: 0.13, m: 0.16, l: 0.195 }[s.textSize] || 0.16);
+      const padX = box.w * 0.07;
+      const colors = { mark: s.markColor, trade: s.tradeColor, print: s.printColor };
+      const lockOpts = { layout: 'horizontal', showMark: s.showMark, showWord: s.showWordmark, weight: 700 };
+      const lockOn = s.showMark || s.showWordmark;
+      const tagOn = s.showTagline && String(s.tagline).trim();
+      const subOn = s.showSub && String(s.sub).trim();
+      const ctaOn = s.showCta && String(s.cta).trim();
+
+      if (s.layout === 'hero') {
+        const mh = safe.h * 1.3;
+        drawMark(ctx, safe.x + safe.w - mh * MARK.w / MARK.h * 0.22, safe.y + safe.h * 0.56, mh, s.markColor, isDarkColor(s.bgColor) ? 0.16 : 0.14);
+      }
+
+      // Stack of blocks: lockup, tagline, then website + CTA on one row.
+      function stack(F, maxW, opts) {
+        const blocks = [];
+        if (opts.lockup && lockOn) {
+          let g = lockupGeom(ctx, F, lockOpts);
+          if (g.w > maxW) g = lockupGeom(ctx, F * maxW / g.w, lockOpts);
+          blocks.push({ h: g.h, gap: F * 0.42, draw: (ax, y) => drawLockup(ctx, ax(g.w), y, g, colors) });
+        }
+        if (opts.text && tagOn) {
+          let ts = F * 0.4;
+          setFont(ctx, 500, ts);
+          let lines = wrapLines(ctx, s.tagline, maxW);
+          while (lines.length > 2 && ts > F * 0.24) { ts *= 0.92; setFont(ctx, 500, ts); lines = wrapLines(ctx, s.tagline, maxW); }
+          const lh = ts * 1.28;
+          const size = ts;
+          blocks.push({
+            h: lh * lines.length, gap: F * 0.36,
+            draw: (ax, y) => {
+              setFont(ctx, 500, size);
+              ctx.fillStyle = s.taglineColor;
+              ctx.textBaseline = 'alphabetic';
+              ctx.textAlign = 'left';
+              lines.forEach((ln, i) => ctx.fillText(ln, ax(ctx.measureText(ln).width), y + i * lh + size * 1.02));
+            }
+          });
+        }
+        if (opts.text && (subOn || ctaOn)) {
+          const ss = F * 0.27, cs = F * 0.26;
+          const pillH = ctaOn ? cs * 2.35 : 0, pillPad = cs * 1.15;
+          setFont(ctx, 500, ss);
+          const subW = subOn ? ctx.measureText(s.sub).width : 0;
+          setFont(ctx, 600, cs);
+          const ctaW = ctaOn ? ctx.measureText(s.cta).width + pillPad * 2 : 0;
+          const gapX = subOn && ctaOn ? F * 0.4 : 0;
+          const rowW = subW + gapX + ctaW, rowH = Math.max(subOn ? ss * 1.35 : 0, pillH);
+          blocks.push({
+            h: rowH, gap: 0,
+            draw: (ax, y) => {
+              let x = ax(rowW);
+              if (ctaOn && opts.ctaFirst) {
+                drawCta(x, y); x += ctaW + gapX;
+                drawSub(x, y);
+              } else {
+                drawSub(x, y); x += subW + gapX;
+                if (ctaOn) drawCta(x, y);
+              }
+              function drawSub(px, py) {
+                if (!subOn) return;
+                setFont(ctx, 500, ss);
+                ctx.fillStyle = s.subColor;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(s.sub, px, py + rowH / 2 + ss * 0.04);
+              }
+              function drawCta(px, py) {
+                const top = py + (rowH - pillH) / 2;
+                shapePath(ctx, 'pill', px, top, ctaW, pillH);
+                ctx.fillStyle = s.ctaColor;
+                ctx.fill();
+                setFont(ctx, 600, cs);
+                ctx.fillStyle = s.ctaTextColor;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(s.cta, px + pillPad, top + pillH / 2 + cs * 0.04);
+              }
+            }
+          });
+        }
+        const total = blocks.reduce((sum, b, i) => sum + b.h + (i < blocks.length - 1 ? b.gap : 0), 0);
+        return { blocks, total };
+      }
+
+      function place(st, anchor, align, top) {
+        const ax = align === 'center' ? (w) => anchor - w / 2 : align === 'right' ? (w) => anchor - w : () => anchor;
+        let y = top;
+        st.blocks.forEach((b, i) => { b.draw(ax, y); y += b.h + (i < st.blocks.length - 1 ? b.gap : 0); });
+      }
+
+      if (s.layout === 'split') {
+        const divX = box.x + box.w * 0.5;
+        const left = stack(F0, divX - box.x - padX - F0 * 0.6, { lockup: true });
+        const rightX = divX + F0 * 0.6;
+        const right = stack(F0, box.x + box.w - padX - rightX, { text: true });
+        if (left.blocks.length) place(left, box.x + padX, 'left', box.y + (box.h - left.total) / 2);
+        if (right.blocks.length) {
+          place(right, rightX, 'left', box.y + (box.h - right.total) / 2);
+          if (left.blocks.length) {
+            ctx.fillStyle = rgbaOf(inkFor(s.bgColor), 0.16);
+            const dh = Math.max(left.total, right.total) * 1.15;
+            ctx.fillRect(divX - Math.max(1, F0 * 0.012) / 2, box.y + (box.h - dh) / 2, Math.max(1, F0 * 0.012), dh);
+          }
+        }
+        return;
+      }
+
+      const align = s.layout === 'center' ? 'center' : s.layout === 'right' ? 'right' : 'left';
+      const maxW = align === 'center' ? box.w * 0.82 : box.w * (s.layout === 'hero' ? 0.56 : 0.62);
+      const st = stack(F0, maxW, { lockup: true, text: true });
+      const anchor = align === 'center' ? box.x + box.w / 2 : align === 'right' ? box.x + box.w - padX : box.x + padX;
+      place(st, anchor, align, box.y + (box.h - st.total) / 2);
+    }
+
+    const BR_RENDER = { profile: renderProfile, logo: renderLogo, lockup: renderLockup, banner: renderBanner };
+
+    function assetDims(type, s = brand[type], sizeOverride) {
+      if (type === 'profile') { const n = sizeOverride || s.size; return { w: n, h: n }; }
+      if (type === 'logo') return logoDims(s, sizeOverride || s.size);
+      if (type === 'lockup') { const d = lockupDims(s, sizeOverride || s.height); return { w: d.w, h: d.h }; }
+      const f = BR_BANNERS[s.format] || BR_BANNERS.x;
+      return { w: f.w * s.scale, h: f.h * s.scale };
+    }
+
+    function drawAsset(canvas, type, s, w, h) {
+      canvas.width = Math.max(1, Math.round(w));
+      canvas.height = Math.max(1, Math.round(h));
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      BR_RENDER[type](ctx, canvas.width, canvas.height, s);
+      return canvas;
+    }
+
+    // Does the exported PNG have transparent pixels?
+    function hasTransparency(type, s) {
+      if (type === 'profile') return s.shape === 'none' || !s.fill || (s.shape !== 'square' && s.outsideTransparent);
+      if (type === 'logo' || type === 'lockup') return s.transparent || (type === 'lockup' && s.bgShape !== 'square');
+      return false;
+    }
+
+    /* ---------- fonts ---------- */
+    let brandFontOk = true;
+    const brandFontsReady = fontReady
+      .then(() => Promise.all([500, 600, 700].map(w => document.fonts.load(`${w} 64px 'TP Plex'`))))
+      .catch(() => {})
+      .then(() => {
+        try { brandFontOk = document.fonts.check("700 64px 'TP Plex'") || document.fonts.check("700 64px 'IBM Plex Sans'"); } catch (err) {}
+      });
+
+    /* ---------- controls ---------- */
+    const brControls = $('#brandControls');
+    const brCanvas = $('#brandCanvas');
+    const brGuides = $('#brandGuides');
+    const brStage = $('#brandStage');
+    const brViewport = $('#brandViewport');
+
+    const bGroup = (title, body, small = '') =>
+      `<details class="ctl-group" data-group="${esc(title)}" ${brOpen.has(title) ? 'open' : ''}><summary>${esc(title)}${small ? `<small>${small}</small>` : ''}</summary><div class="ctl-body">${body}</div></details>`;
+
+    const bSeg = (key, options, value) =>
+      `<div class="seg" role="group" data-bseg="${key}">${options.map(([v, label]) =>
+        `<button type="button" data-value="${esc(v)}" aria-pressed="${String(v) === String(value)}">${esc(label)}</button>`).join('')}</div>`;
+
+    const bField = (label, inner, hint = '') =>
+      `<div class="field">${label ? `<span class="field-label">${label}</span>` : ''}${inner}${hint ? `<div class="field-hint">${hint}</div>` : ''}</div>`;
+
+    const bRange = (key, label, value, min, max, step = 1, unit = '%') =>
+      bField(label, `<div class="range-row"><input type="range" data-brange="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${esc(label)}"><output data-bout="${key}">${value}${unit}</output></div>`);
+
+    const bSwitch = (key, label, checked, hint = '') =>
+      `<label class="toggle-row"><span>${label}${hint ? `<small>${hint}</small>` : ''}</span><span class="switch"><input type="checkbox" data-bcheck="${key}" ${checked ? 'checked' : ''} aria-label="${esc(label)}"><span></span></span></label>`;
+
+    function bColor(key, label, value) {
+      const hex = normHex(value, '#6366F1');
+      return `<div class="field color-ctl" data-colorfield="${key}">
+        <span class="field-label">${label}<span class="field-count" data-bhexlabel="${key}">${hex}</span></span>
+        <div class="swatches">${BR_SWATCHES.map(([c, name]) =>
+          `<button type="button" class="swatch" data-bswatch="${key}" data-value="${c}" style="background:${c}" title="${name} ${c}" aria-label="${name}" aria-pressed="${c === hex}"></button>`).join('')}</div>
+        <div class="color-input-row"><input type="color" data-bcolor="${key}" value="${hex.toLowerCase()}" aria-label="${esc(label)} picker"><input type="text" data-bhex="${key}" value="${hex}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="${esc(label)} hex code"></div>
+      </div>`;
+    }
+
+    const bText = (key, label, value, max) =>
+      `<div class="field"><label for="b-${key}">${label}<span class="field-count" data-bcount="${key}">${String(value).length}/${max}</span></label><input type="text" id="b-${key}" data-btext="${key}" value="${esc(value)}" maxlength="${max}" autocomplete="off"></div>`;
+
+    function presetGroup(type) {
+      const wide = type === 'banner' || type === 'lockup';
+      const tiles = BR_PRESETS[type].map((p, i) =>
+        `<button type="button" class="preset-tile" data-bpreset="${i}" aria-pressed="${brand.preset[type] === i}" title="${esc(p.name)}"><span class="preset-thumb" data-thumb="${i}"></span><span class="preset-name">${esc(p.name)}</span></button>`).join('');
+      return bGroup('Presets', `<div class="preset-grid${wide ? ' wide' : ''}">${tiles}</div>`, 'Click to apply');
+    }
+
+    function sizeChips(key, list, value, title) {
+      return `<div class="field"><span class="field-label">${title}</span><div class="size-chips" role="group">${list.map(([v, label, note]) =>
+        `<button type="button" data-bsize="${key}" data-value="${v}" aria-pressed="${Number(v) === Number(value)}">${label}${note ? `<small>${note}</small>` : ''}</button>`).join('')}</div></div>`;
+    }
+
+    function exportGroup(type) {
+      const s = brand[type];
+      const d = assetDims(type);
+      const transparent = hasTransparency(type, s);
+      let sizes = '';
+      if (type === 'profile') sizes = sizeChips('size', BR_SIZES.profile, s.size, 'Size (px)') + sizeChips('size', BR_SIZES.icons, s.size, 'Icon and favicon sizes');
+      if (type === 'logo') sizes = sizeChips('size', BR_SIZES.logo, s.size, s.frame === 'tight' ? 'Height (px)' : 'Size (px)');
+      if (type === 'lockup') sizes = sizeChips('height', BR_SIZES.lockup, s.height, 'Height (px)');
+      if (type === 'banner') sizes = bField('Resolution', bSeg('scale', [[1, '1×'], [2, '2×']], s.scale));
+      return bGroup('Export', `
+        ${sizes}
+        <div class="br-export-info"><b>${d.w} × ${d.h}</b> PNG · ${transparent ? 'transparent background' : 'solid background'}<br><span class="field-hint">${esc(brandFileName(type))}</span></div>
+        <div class="br-actions">
+          <button class="btn primary" type="button" id="brDownload"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download PNG</button>
+          <button class="btn" type="button" id="brCopy" title="Copy the PNG to the clipboard">Copy</button>
+          ${type === 'profile' && !IS_TOUCH ? `<button class="btn btn-wide" type="button" id="brIconSet" title="${ICON_SET.join(', ')} px">Download icon set (${ICON_SET.length} sizes)</button>` : ''}
+        </div>
+        <div class="br-status" id="brStatus" role="status" aria-live="polite"></div>
+      `);
+    }
+
+    const BG_STYLES = [['solid', 'Solid'], ['spotlight', 'Spotlight'], ['grid', 'Grid'], ['dots', 'Dots'], ['equity', 'Equity line']];
+
+    function renderBrandControls() {
+      const type = brand.type;
+      const s = brand[type];
+      let html = presetGroup(type);
+
+      if (type === 'profile') {
+        html += bGroup('Shape', `
+          ${bField('Frame', bSeg('shape', [['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle'], ['none', 'None']], s.shape),
+            s.shape === 'none' ? 'Just the mark on a transparent square.' : s.shape === 'square' ? 'A full square. X and Instagram crop it to a circle.' : 'Outside the shape is transparent in the PNG unless you turn that off below.')}
+          ${s.shape === 'rounded' ? bRange('radius', 'Corner radius', s.radius, 4, 50) : ''}
+          ${s.shape !== 'none' ? bRange('ringWidth', 'Ring width', s.ringWidth, 0, 12, 0.5) : ''}
+          ${s.shape !== 'none' && s.ringWidth > 0 ? bColor('ringColor', 'Ring color', s.ringColor) : ''}
+          ${s.shape === 'circle' || s.shape === 'rounded' ? bSwitch('outsideTransparent', 'Transparent outside the shape', s.outsideTransparent, 'Off fills the corners with a color') : ''}
+          ${(s.shape === 'circle' || s.shape === 'rounded') && !s.outsideTransparent ? bColor('outsideColor', 'Corner color', s.outsideColor) : ''}
+        `);
+        if (s.shape !== 'none') {
+          html += bGroup('Background', `
+            ${bSwitch('fill', 'Fill the shape', s.fill, s.fill ? 'Solid color inside the shape' : 'Transparent inside the shape')}
+            ${s.fill ? bColor('bgColor', 'Background color', s.bgColor) : ''}
+            ${s.fill ? bField('Style', bSeg('bgStyle', BG_STYLES.slice(0, 4), s.bgStyle)) : ''}
+            ${s.fill && s.bgStyle !== 'solid' ? bRange('bgIntensity', 'Texture strength', s.bgIntensity, 0, 100) : ''}
+          `);
+        }
+        html += bGroup('Logo', `
+          ${bColor('logoColor', 'Logo color', s.logoColor)}
+          ${bRange('logoSize', 'Logo size', s.logoSize, 20, 90)}
+          <div class="field-row">${bRange('offsetX', 'Move left / right', s.offsetX, -20, 20, 0.5)}${bRange('offsetY', 'Move up / down', s.offsetY, -20, 20, 0.5)}</div>
+        `);
+      }
+
+      if (type === 'logo') {
+        html += bGroup('Shape', `
+          ${bField('Canvas', bSeg('frame', [['square', 'Square'], ['tight', 'Tight crop']], s.frame), s.frame === 'tight' ? 'The canvas hugs the mark. Good for websites and documents.' : 'A square canvas with the mark centered.')}
+          ${bRange('padding', 'Padding', s.padding, 0, 30)}
+        `);
+        html += bGroup('Background', `
+          ${bSwitch('transparent', 'Transparent background', s.transparent)}
+          ${!s.transparent ? bColor('bgColor', 'Background color', s.bgColor) : ''}
+        `);
+        html += bGroup('Logo', bColor('logoColor', 'Logo color', s.logoColor));
+      }
+
+      if (type === 'lockup') {
+        html += bGroup('Layout', `
+          ${bField('Arrangement', bSeg('layout', [['horizontal', 'Horizontal'], ['stacked', 'Stacked'], ['wordmark', 'Wordmark']], s.layout))}
+          ${bField('Weight', bSeg('weight', [[700, 'Bold'], [600, 'Semibold']], s.weight))}
+          ${s.layout !== 'wordmark' ? bRange('markScale', 'Mark size', s.markScale, 60, 160) : ''}
+          ${s.layout !== 'wordmark' ? bRange('gap', 'Space between', s.gap, 40, 200) : ''}
+          ${bRange('padding', 'Padding', s.padding, 0, 80)}
+        `);
+        html += bGroup('Colors', `
+          ${s.layout !== 'wordmark' ? bColor('markColor', 'Mark', s.markColor) : ''}
+          ${bColor('tradeColor', '"trade"', s.tradeColor)}
+          ${bColor('printColor', '"print"', s.printColor)}
+        `);
+        html += bGroup('Background', `
+          ${bSwitch('transparent', 'Transparent background', s.transparent)}
+          ${!s.transparent ? bField('Shape', bSeg('bgShape', [['square', 'Rectangle'], ['rounded', 'Rounded'], ['pill', 'Pill']], s.bgShape)) : ''}
+          ${!s.transparent ? bColor('bgColor', 'Background color', s.bgColor) : ''}
+        `);
+      }
+
+      if (type === 'banner') {
+        const f = BR_BANNERS[s.format];
+        html += bGroup('Format', `
+          <div class="tpl-grid">${Object.entries(BR_BANNERS).map(([id, b]) =>
+            `<button type="button" class="tpl-tile" data-bformat="${id}" aria-pressed="${id === s.format}"><span class="tpl-tile-name">${esc(b.short)}<br><small style="color:var(--text3);font-weight:500">${b.w} × ${b.h}</small></span></button>`).join('')}</div>
+          ${f.safe ? '<div class="field-hint">YouTube crops the banner on phones and desktop. The text stays inside the safe area that shows everywhere.</div>' : ''}
+          ${s.format === 'x' ? '<div class="field-hint">Your X profile photo covers part of the bottom left, so left-side layouts sit higher. Guides show roughly where the photo goes, using your current Profile design.</div>' : ''}
+          ${s.format === 'linkedin' ? '<div class="field-hint">LinkedIn also puts your profile photo over the bottom left. Centered or right layouts keep clear of it.</div>' : ''}
+        `);
+        html += bGroup('Layout', `
+          ${bField('Composition', bSeg('layout', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], s.layout))}
+          ${bField('', bSeg('layout', [['split', 'Split'], ['hero', 'Mark hero']], s.layout))}
+          ${bField('Text size', bSeg('textSize', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], s.textSize))}
+        `);
+        html += bGroup('Text', `
+          <div class="toggle-list">
+            ${bSwitch('showMark', 'Logo mark', s.showMark)}
+            ${bSwitch('showWordmark', '"tradeprint" wordmark', s.showWordmark)}
+            ${bSwitch('showTagline', 'Tagline', s.showTagline)}
+            ${bSwitch('showSub', 'Website / subline', s.showSub)}
+            ${bSwitch('showCta', 'Button', s.showCta)}
+          </div>
+          ${s.showTagline ? bText('tagline', 'Tagline', s.tagline, 70) : ''}
+          ${s.showSub ? bText('sub', 'Website / subline', s.sub, 40) : ''}
+          ${s.showCta ? bText('cta', 'Button text', s.cta, 26) : ''}
+        `);
+        html += bGroup('Background', `
+          ${bColor('bgColor', 'Background color', s.bgColor)}
+          ${bField('Style', bSeg('bgStyle', BG_STYLES.slice(0, 3), s.bgStyle))}
+          ${bField('', bSeg('bgStyle', BG_STYLES.slice(3), s.bgStyle))}
+          ${s.bgStyle !== 'solid' ? bRange('bgIntensity', 'Texture strength', s.bgIntensity, 0, 100) : ''}
+        `);
+        html += bGroup('Colors', `
+          ${s.showMark ? bColor('markColor', 'Logo mark', s.markColor) : ''}
+          ${s.showWordmark ? bColor('tradeColor', '"trade"', s.tradeColor) + bColor('printColor', '"print"', s.printColor) : ''}
+          ${s.showTagline ? bColor('taglineColor', 'Tagline', s.taglineColor) : ''}
+          ${s.showSub ? bColor('subColor', 'Website / subline', s.subColor) : ''}
+          ${s.showCta ? bColor('ctaColor', 'Button', s.ctaColor) + bColor('ctaTextColor', 'Button text', s.ctaTextColor) : ''}
+        `);
+      }
+
+      html += exportGroup(type);
+      if (!brandFontOk && (type === 'lockup' || type === 'banner')) {
+        html += `<div class="br-font-warn">IBM Plex Sans could not load, so text uses a fallback font. Check your connection and reload.</div>`;
+      }
+      html += `<div class="ctl-footer"><button class="btn" type="button" id="brReset">Restore ${esc(BR_TYPES.find(t => t.id === type).short)} defaults</button></div>`;
+      brControls.innerHTML = html;
+      drawPresetThumbs();
+    }
+
+    function presetState(type, i) {
+      const keep = {};
+      BR_KEEP[type].forEach(k => { keep[k] = brand[type][k]; });
+      return { ...BR_DEFAULTS[type], ...BR_PRESETS[type][i].v, ...keep };
+    }
+
+    function drawPresetThumbs() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      brControls.querySelectorAll('[data-thumb]').forEach(el => {
+        const i = Number(el.dataset.thumb);
+        const type = brand.type;
+        const s = presetState(type, i);
+        const d = assetDims(type, s, type === 'profile' || type === 'logo' ? 96 : type === 'lockup' ? 60 : undefined);
+        const cssW = el.clientWidth || 100;
+        let cssH = cssW * d.h / d.w;
+        if (type === 'lockup') cssH = Math.min(cssH, cssW * 0.5);
+        el.style.height = Math.round(cssH) + 'px';
+        const c = document.createElement('canvas');
+        if (type === 'lockup') {
+          // fit the lockup inside a fixed 2:1 tile
+          c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+          const inner = drawAsset(document.createElement('canvas'), type, s, d.w * (cssH * dpr * 0.7 / d.h), cssH * dpr * 0.7);
+          const scale = Math.min(1, (c.width * 0.88) / inner.width);
+          const ctx = c.getContext('2d');
+          ctx.drawImage(inner, (c.width - inner.width * scale) / 2, (c.height - inner.height * scale) / 2, inner.width * scale, inner.height * scale);
+        } else {
+          drawAsset(c, type, s, cssW * dpr, cssH * dpr);
+        }
+        el.innerHTML = '';
+        el.appendChild(c);
+      });
+    }
+
+    function brandFileName(type = brand.type, sizeOverride) {
+      const s = brand[type];
+      const hex = (v) => normHex(v, '#000000').slice(1).toLowerCase();
+      const d = assetDims(type, s, sizeOverride);
+      if (type === 'profile') {
+        const shape = s.shape === 'none' ? 'mark' : s.shape;
+        const bg = s.shape === 'none' || !s.fill ? 'transparent' : hex(s.bgColor);
+        return `tradeprint-profile-${shape}-${bg}-${hex(s.logoColor)}-${d.w}.png`;
+      }
+      if (type === 'logo') return `tradeprint-logo-${hex(s.logoColor)}-${s.transparent ? 'transparent' : 'on-' + hex(s.bgColor)}-${d.w}x${d.h}.png`;
+      if (type === 'lockup') return `tradeprint-lockup-${s.layout}-${s.transparent ? 'transparent' : hex(s.bgColor)}-${d.w}x${d.h}.png`;
+      return `tradeprint-banner-${s.format}-${s.layout}-${d.w}x${d.h}.png`;
+    }
+
+    /* ---------- preview ---------- */
+    let brRaf = 0;
+    function queueBrand() {
+      cancelAnimationFrame(brRaf);
+      brRaf = requestAnimationFrame(() => { layoutBrand(); renderBrandContext(); });
+    }
+
+    function layoutBrand() {
+      if ($('#brandView').hidden) return;
+      const type = brand.type;
+      const s = brand[type];
+      const d = assetDims(type);
+      const cs = getComputedStyle(brViewport);
+      const narrow = window.matchMedia('(max-width: 900px)').matches;
+      const availW = brViewport.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      let availH = brViewport.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (narrow) availH = Math.min(window.innerHeight * 0.55, availW * d.h / d.w);
+      const cap = type === 'banner' ? Infinity : type === 'lockup' ? 900 : 560;
+      const sc = Math.min(availW / d.w, availH / d.h, cap / Math.max(d.w, d.h));
+      const cssW = Math.max(1, Math.round(d.w * sc)), cssH = Math.max(1, Math.round(d.h * sc));
+      brStage.style.width = cssW + 'px';
+      brStage.style.height = cssH + 'px';
+      brStage.className = `br-stage bd-${brand.backdrop}`;
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      drawAsset(brCanvas, type, s, cssW * dpr, cssH * dpr);
+      drawBrandGuides(cssW * dpr, cssH * dpr, dpr);
+      const f = type === 'banner' ? BR_BANNERS[s.format] : null;
+      $('#brandSize').textContent = `${f ? f.short + ' · ' : ''}${d.w} × ${d.h} PNG${hasTransparency(type, s) ? ' · transparent' : ''}`;
+    }
+
+    function guideLabel(ctx, text, x, y, dpr, align = 'center') {
+      ctx.save();
+      ctx.font = `600 ${11 * dpr}px ${BR_FONT}`;
+      const w = ctx.measureText(text).width + 12 * dpr, h = 20 * dpr;
+      const left = align === 'center' ? x - w / 2 : x;
+      ctx.fillStyle = 'rgba(12,14,20,0.85)';
+      shapePath(ctx, 'pill', left, y - h / 2, w, h);
+      ctx.fill();
+      ctx.fillStyle = '#fca5a5';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, left + 6 * dpr, y + 0.5 * dpr);
+      ctx.restore();
+    }
+
+    function drawBrandGuides(W, H, dpr) {
+      brGuides.width = Math.round(W);
+      brGuides.height = Math.round(H);
+      const ctx = brGuides.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+      $('#brandGuidesBtn').setAttribute('aria-pressed', String(brand.guides));
+      if (!brand.guides) return;
+      const type = brand.type;
+      const s = brand[type];
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.lineWidth = 1.5 * dpr;
+      ctx.setLineDash([6 * dpr, 5 * dpr]);
+
+      if (type === 'profile' && (s.shape === 'square' || s.shape === 'rounded')) {
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, W / 2 - ctx.lineWidth, 0, Math.PI * 2);
+        ctx.stroke();
+        guideLabel(ctx, 'Circle crop', W / 2, 16 * dpr, dpr);
+      }
+
+      if (type === 'banner') {
+        const f = BR_BANNERS[s.format];
+        if (f.safe) {
+          const b = bannerBox(s, W, H);
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          guideLabel(ctx, 'Safe area (shows on every device)', b.x + b.w / 2, b.y - 14 * dpr, dpr);
+        }
+        if (s.format === 'x') {
+          // X shows the profile photo over the bottom left (approximate position).
+          const r = H * 0.334, cx = W * 0.138, cy = H;
+          ctx.save();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + r * 0.05, 0, Math.PI * 2);
+          ctx.fillStyle = '#000000';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.clip();
+          const av = drawAsset(document.createElement('canvas'), 'profile', { ...brand.profile, shape: 'circle', outsideTransparent: true }, r * 2, r * 2);
+          ctx.drawImage(av, cx - r, cy - r, r * 2, r * 2);
+          ctx.restore();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r + r * 0.05, Math.PI, Math.PI * 2);
+          ctx.stroke();
+          guideLabel(ctx, 'Profile photo (approx.)', cx + r * 1.15, H - 16 * dpr, dpr, 'left');
+        }
+      }
+    }
+
+    function renderBrandContext() {
+      const box = $('#brandContext');
+      const type = brand.type;
+      const s = brand[type];
+      if (type === 'banner') { box.hidden = true; return; }
+      box.hidden = false;
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const chips = type === 'profile'
+        ? [['on-dark', [96, 48, 28]], ['on-light', [96, 48, 28]]]
+        : type === 'logo'
+          ? [['on-dark', [64, 32, 16]], ['on-light', [64, 32, 16]], ...(isIndigoish(s.logoColor) ? [] : [['on-indigo', [64, 32, 16]]])]
+          : [['on-dark', [44, 26]], ['on-light', [44, 26]]];
+      box.innerHTML = `<span class="br-context-label">Size check</span>` + chips.map(([cls, sizes]) =>
+        `<div class="br-ctx ${cls}">${sizes.map(n => `<canvas data-ctx="${n}"></canvas>`).join('')}<small>${type === 'lockup' ? sizes.join(' / ') + 'px tall' : sizes.join(' / ') + 'px'}</small></div>`).join('');
+      box.querySelectorAll('canvas[data-ctx]').forEach(c => {
+        const n = Number(c.dataset.ctx);
+        let d = type === 'lockup' ? assetDims('lockup', s, n) : type === 'logo' ? logoDims(s, n) : { w: n, h: n };
+        c.style.width = d.w + 'px';
+        c.style.height = d.h + 'px';
+        drawAsset(c, type, s, d.w * dpr, d.h * dpr);
+      });
+    }
+
+    function renderBrandTypes() {
+      $('#brandTypes').innerHTML = BR_TYPES.map(t =>
+        `<button type="button" data-btype="${t.id}" aria-pressed="${t.id === brand.type}" title="${esc(t.name)}" aria-label="${esc(t.name)}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${esc(t.short)}</span></button>`).join('');
+      $('#brandBackdrop').innerHTML = [['checker', 'Transparency grid'], ['dark', 'Dark background'], ['light', 'Light background']].map(([id, label]) =>
+        `<button type="button" data-bbackdrop="${id}" aria-pressed="${id === brand.backdrop}" title="Preview on: ${label}" aria-label="Preview on ${label}"><i class="bd-${id}"></i></button>`).join('');
+    }
+
+    function renderBrandAll() {
+      renderBrandTypes();
+      renderBrandControls();
+      layoutBrand();
+      renderBrandContext();
+    }
+
+    /* ---------- control events ---------- */
+    function brandChanged({ controls = false } = {}) {
+      brand.preset[brand.type] = undefined;
+      saveBrand();
+      if (controls) renderBrandControls();
+      else refreshExportInfo();
+      queueBrand();
+    }
+
+    function refreshExportInfo() {
+      const info = brControls.querySelector('.br-export-info');
+      if (!info) return;
+      const type = brand.type, s = brand[type], d = assetDims(type);
+      info.innerHTML = `<b>${d.w} × ${d.h}</b> PNG · ${hasTransparency(type, s) ? 'transparent background' : 'solid background'}<br><span class="field-hint">${esc(brandFileName(type))}</span>`;
+    }
+
+    function setBrandColor(key, value, from) {
+      const s = brand[brand.type];
+      const hex = normHex(value, null);
+      if (!hex) return false;
+      s[key] = hex;
+      const field = brControls.querySelector(`[data-colorfield="${key}"]`);
+      if (field) {
+        field.querySelectorAll('[data-bswatch]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.value === hex)));
+        const label = field.querySelector('[data-bhexlabel]');
+        if (label) label.textContent = hex;
+        if (from !== 'picker') { const pick = field.querySelector('[data-bcolor]'); if (pick) pick.value = hex.toLowerCase(); }
+        if (from !== 'hex') { const txt = field.querySelector('[data-bhex]'); if (txt) txt.value = hex; }
+      }
+      return true;
+    }
+
+    brControls.addEventListener('click', (e) => {
+      const s = brand[brand.type];
+      const segBtn = e.target.closest('[data-bseg] button');
+      if (segBtn) {
+        const key = segBtn.parentElement.dataset.bseg;
+        const raw = segBtn.dataset.value;
+        const prev = s[key];
+        s[key] = typeof BR_DEFAULTS[brand.type][key] === 'number' ? Number(raw) : raw;
+        // Leaving "None" brings the fill back; choosing it turns the fill off
+        if (key === 'shape' && raw === 'none') s.fill = false;
+        else if (key === 'shape' && prev === 'none') s.fill = true;
+        return brandChanged({ controls: true });
+      }
+      const sw = e.target.closest('[data-bswatch]');
+      if (sw) { setBrandColor(sw.dataset.bswatch, sw.dataset.value); return brandChanged(); }
+      const size = e.target.closest('[data-bsize]');
+      if (size) { s[size.dataset.bsize] = Number(size.dataset.value); return brandChanged({ controls: true }); }
+      const fmt = e.target.closest('[data-bformat]');
+      if (fmt) { s.format = fmt.dataset.bformat; return brandChanged({ controls: true }); }
+      const preset = e.target.closest('[data-bpreset]');
+      if (preset) {
+        const i = Number(preset.dataset.bpreset);
+        brand[brand.type] = presetState(brand.type, i);
+        saveBrand();
+        brand.preset[brand.type] = i;
+        renderBrandControls();
+        queueBrand();
+        return;
+      }
+      if (e.target.closest('#brDownload')) return brandDownload();
+      if (e.target.closest('#brCopy')) return brandCopy();
+      if (e.target.closest('#brIconSet')) return brandIconSet();
+      if (e.target.closest('#brReset')) {
+        brand[brand.type] = { ...BR_DEFAULTS[brand.type] };
+        brand.preset[brand.type] = undefined;
+        saveBrand();
+        renderBrandControls();
+        queueBrand();
+      }
+    });
+
+    brControls.addEventListener('input', (e) => {
+      const s = brand[brand.type];
+      const t = e.target;
+      if (t.dataset.brange) {
+        s[t.dataset.brange] = Number(t.value);
+        const out = brControls.querySelector(`[data-bout="${t.dataset.brange}"]`);
+        if (out) out.textContent = t.value + '%';
+        // The ring color field appears once the ring has a width
+        const needsControls = t.dataset.brange === 'ringWidth' && (Number(t.value) > 0) !== !!brControls.querySelector('[data-colorfield="ringColor"]');
+        return brandChanged({ controls: needsControls });
+      }
+      if (t.dataset.bcolor) { setBrandColor(t.dataset.bcolor, t.value, 'picker'); return brandChanged(); }
+      if (t.dataset.bhex) { if (setBrandColor(t.dataset.bhex, t.value, 'hex')) brandChanged(); return; }
+      if (t.dataset.btext) {
+        s[t.dataset.btext] = t.value;
+        const count = brControls.querySelector(`[data-bcount="${t.dataset.btext}"]`);
+        if (count) count.textContent = `${t.value.length}/${t.maxLength}`;
+        return brandChanged();
+      }
+    });
+
+    brControls.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.bcheck) {
+        brand[brand.type][t.dataset.bcheck] = t.checked;
+        return brandChanged({ controls: true });
+      }
+      if (t.dataset.bhex) {
+        const s = brand[brand.type];
+        t.value = s[t.dataset.bhex];
+      }
+    });
+
+    brControls.addEventListener('toggle', (e) => {
+      const g = e.target.closest && e.target.closest('details[data-group]');
+      if (!g) return;
+      if (g.open) brOpen.add(g.dataset.group); else brOpen.delete(g.dataset.group);
+      if (g.open && g.dataset.group === 'Presets') drawPresetThumbs();
+    }, true);
+
+    $('#brandTypes').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-btype]');
+      if (!b || b.dataset.btype === brand.type) return;
+      brand.type = b.dataset.btype;
+      saveBrand();
+      renderBrandAll();
+    });
+
+    $('#brandBackdrop').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-bbackdrop]');
+      if (!b) return;
+      brand.backdrop = b.dataset.bbackdrop;
+      saveBrand();
+      renderBrandTypes();
+      layoutBrand();
+    });
+
+    $('#brandGuidesBtn').addEventListener('click', () => {
+      brand.guides = !brand.guides;
+      saveBrand();
+      layoutBrand();
+    });
+
+    /* ---------- export ---------- */
+    let brandUrl = '';
+
+    async function brandBlob(type = brand.type, sizeOverride) {
+      await brandFontsReady;
+      const s = brand[type];
+      const d = assetDims(type, s, sizeOverride);
+      const canvas = drawAsset(document.createElement('canvas'), type, s, d.w, d.h);
+      const blob = await canvasToBlob(canvas);
+      return { blob, d, name: brandFileName(type, sizeOverride) };
+    }
+
+    function brandStatus(text, cls = '') {
+      const el = $('#brStatus');
+      if (el) { el.textContent = text; el.className = 'br-status' + (cls ? ' ' + cls : ''); }
+    }
+
+    async function brandDownload() {
+      try {
+        const { blob, d, name } = await brandBlob();
+        if (brandUrl) URL.revokeObjectURL(brandUrl);
+        brandUrl = URL.createObjectURL(blob);
+        const file = new File([blob], name, { type: 'image/png' });
+        const canShare = IS_TOUCH && navigator.canShare && navigator.canShare({ files: [file] });
+        const kb = Math.max(1, Math.round(blob.size / 1024));
+        const transparent = hasTransparency(brand.type, brand[brand.type]);
+        openSheet(`
+          <div class="sheet-pre" style="${transparent ? 'background:repeating-conic-gradient(#2b3043 0% 25%, #1e2232 0% 50%) 50% / 16px 16px' : ''}"><img src="${brandUrl}" alt="Exported asset" /></div>
+          <div class="sheet-copy">${esc(name)}<br>${d.w} × ${d.h} PNG · ${kb.toLocaleString()} KB${transparent ? ' · transparent' : ''}${IS_TOUCH ? '<br>On iPhone you can also press and hold the image and choose Save to Photos.' : ''}</div>
+          <div class="sheet-act">
+            ${canShare ? '<button class="btn primary" type="button" id="brShareBtn">Save or share</button>' : ''}
+            <button class="btn ${canShare ? '' : 'primary'}" type="button" id="brSheetDl">Download PNG</button>
+          </div>`);
+        $('#brSheetDl').addEventListener('click', () => triggerDownload(brandUrl, name));
+        const share = $('#brShareBtn');
+        if (share) share.addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {}));
+        if (!IS_TOUCH) triggerDownload(brandUrl, name);
+        brandStatus(`Saved ${name}`, 'ok');
+      } catch (err) {
+        console.error('[Brand] Export failed:', err);
+        brandStatus('Export failed: ' + (err.message || err), 'err');
+      }
+    }
+
+    async function brandCopy() {
+      try {
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error('This browser cannot copy images.');
+        const item = new ClipboardItem({ 'image/png': brandBlob().then(r => r.blob) });
+        await navigator.clipboard.write([item]);
+        brandStatus('Copied to the clipboard.', 'ok');
+      } catch (err) {
+        brandStatus(err.message || 'Copy failed.', 'err');
+      }
+    }
+
+    async function brandIconSet() {
+      brandStatus('Preparing icons...');
+      try {
+        for (const n of ICON_SET) {
+          const { blob } = await brandBlob('profile', n);
+          const url = URL.createObjectURL(blob);
+          triggerDownload(url, `tradeprint-icon-${n}.png`);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          await new Promise(r => setTimeout(r, 350));
+        }
+        brandStatus(`Downloaded ${ICON_SET.length} icon sizes.`, 'ok');
+      } catch (err) {
+        brandStatus('Icon export failed: ' + (err.message || err), 'err');
+      }
+    }
+
+    $('#brandTopDl').onclick = brandDownload;
+
+    /* ---------- switching between Images and Brand assets ---------- */
+    let studioView = 'ads', brandStarted = false;
+    function setView(next, push = true) {
+      studioView = next === 'brand' ? 'brand' : 'ads'; const on = studioView === 'brand';
+      $('#adsView').hidden = on; $('#brandView').hidden = !on; $('#adActions').hidden = on; $('#brandActions').hidden = !on;
+      $('#navAds').toggleAttribute('aria-current', !on); $('#navBrand').toggleAttribute('aria-current', on);
+      (on ? $('#navBrand') : $('#navAds')).setAttribute('aria-current', 'page');
+      document.title = on ? 'Tradeprint | Brand Assets' : 'Tradeprint | Marketing Studio';
+      if (push) { try { history.pushState({ view: studioView }, '', on ? '#brand' : location.pathname + location.search); } catch (err) {} }
+      if (!on) return;
+      if (!brandStarted) { brandStarted = true; new ResizeObserver(() => { if (studioView === 'brand') queueBrand(); }).observe(brViewport); }
+      renderBrandAll();
+    }
+    $('#navBrand').onclick = () => setView('brand'); $('#navAds').onclick = () => setView('ads');
+    const fromHash = () => { const want = location.hash === '#brand' ? 'brand' : 'ads'; if (want !== studioView) setView(want, false); };
+    window.addEventListener('popstate', fromHash); window.addEventListener('hashchange', fromHash);
+    window.addEventListener('resize', () => { if (studioView === 'brand') queueBrand(); });
+    loadBrand(); fromHash();
+    brandFontsReady.then(() => { if (studioView === 'brand') renderBrandAll(); });
+    // For checks in the browser console
+    window.__brand = { state: brand, setView, setType(t) { brand.type = t; saveBrand(); renderBrandAll(); }, blob: brandBlob, dims: assetDims };
+  }
+
+  </script>
+</body>
+</html>
