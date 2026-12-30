@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0c0e14" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2"/>
+  <title>Tradeprint | Video Studio</title>
+
+  <!--
+    Tradeprint Video Studio 2.0
+    Internal tool for short marketing videos. Static page: no Supabase, no tokens, no user data.
+    Everything is saved only in this browser. Videos are made on your computer, nothing is uploaded.
+
+    Needs marketing/assets/tp-kit.js (shared with the Marketing Studio): app screens, sample data,
+    feature facts, themes and fonts. Edit it and both studios change.
+    MP4 export uses mediabunny and its AAC encoder, and modern-screenshot, from this folder.
+
+    Where things are in this file
+      1. The studio's own layout (CSS)      6. Timeline: build(), renderFrame(), fitTo()
+      2. Formats, scenes, transitions       7. Sound
+      3. Pictures of the app screens        8. Presets
+      4. Drawing                            9. State, controls, player, timeline
+      5. Scenes                            10. MP4 export and checks
+  -->
+  <style>
+    .mk{display:grid;grid-template-columns:232px minmax(0,1fr) 356px;grid-template-rows:minmax(0,1fr) auto;height:calc(100dvh - var(--top))}
+    .pane{min-height:0;background:var(--surface);display:flex;flex-direction:column}
+    .pane-l{border-right:1px solid var(--line-soft);grid-row:1}.pane-r{border-left:1px solid var(--line-soft);grid-column:3;grid-row:1/3}
+    .scroll{overflow-y:auto;min-height:0;flex:1;padding:4px 16px 40px}
+    .gal{overflow-y:auto;flex:1;padding:12px 12px 30px;display:grid;gap:3px;align-content:start}
+    .gal h3{font-size:12.5px;font-weight:600;color:var(--text2);margin:12px 6px 4px}.gal h3:first-child{margin-top:0}
+    .pre{border:0;background:none;text-align:left;border-radius:9px;padding:7px 8px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;font-size:13px;font-weight:500;line-height:1.25;color:var(--text2)}
+    .pre i{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--ac);background:var(--b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.pre small{display:block;font-size:11.5px;color:var(--text3);font-weight:400}
+    .pre:hover{background:rgba(255,255,255,.035);color:var(--text)}.pre[aria-pressed="true"]{background:var(--accent-soft);color:var(--text)}
+    .mid{min-width:0;min-height:0;display:flex;flex-direction:column;grid-column:2;grid-row:1}
+    .bar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line-soft);flex:none;flex-wrap:wrap}.bar .seg button{padding:0 11px;gap:8px}.bar .seg i{display:block;border:1.6px solid currentColor;border-radius:2px}
+    .bar .f{width:128px;margin-left:auto}.bar .f select{min-height:32px;padding-top:4px;padding-bottom:4px;font-size:12.5px}
+    .vp{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(var(--line-soft) 1px,transparent 1px);background-size:16px 16px}
+    .shell{position:relative;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(2,3,7,.6)}.shell canvas{display:block;width:100%;height:100%;cursor:pointer}
+    .zone{position:absolute;background:repeating-linear-gradient(135deg,rgba(239,68,68,.16) 0 7px,rgba(239,68,68,.06) 7px 14px);border:1px dashed rgba(239,68,68,.75);display:flex;align-items:center;justify-content:center;pointer-events:none}.zone span{font:600 10.5px/1.2 var(--font);color:#fca5a5;background:rgba(12,14,20,.88);padding:3px 7px;border-radius:5px;text-align:center}
+    .load{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--overlay);border:1px solid var(--line-strong);border-radius:9px;padding:6px 13px;font-size:12.5px;color:var(--text2);max-width:90%}
+    .tl{grid-column:1/3;grid-row:2;background:var(--nav);border-top:1px solid var(--line-soft);min-width:0;padding-bottom:12px}
+    .tl-bar{display:flex;align-items:center;gap:6px;padding:9px 14px;flex-wrap:wrap}.tl-bar .time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--text2);margin:0 8px 0 4px;min-width:104px}.tl-bar .time b{color:var(--text);font-weight:600}
+    .tl-bar .len{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2)}.tl-bar .len .seg button{min-height:26px;padding:0 9px}
+    .tl-scroll{overflow-x:auto;padding:0 14px 2px}.tl-in{position:relative;min-width:100%}
+    .ruler{height:18px;position:relative;cursor:ew-resize;touch-action:none;font-size:10.5px;color:var(--text3);font-variant-numeric:tabular-nums}.ruler span{position:absolute;top:0;padding-left:4px;border-left:1px solid var(--line-strong);height:18px;line-height:12px;pointer-events:none}
+    .track{position:relative;height:70px}
+    .blk-s{position:absolute;top:0;height:70px;border-radius:9px;background:var(--raised);border:1px solid var(--line);overflow:hidden;cursor:grab;touch-action:pan-x;text-align:left;padding:0;display:block;user-select:none}
+    .blk-s canvas{position:absolute;left:0;top:0;height:100%;opacity:.9;pointer-events:none}.blk-s:hover{border-color:var(--line-strong)}.blk-s.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+    .blk-s .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(6,7,11,.88));pointer-events:none}.blk-s .du{position:absolute;right:6px;top:5px;font-size:11px;font-weight:600;color:#fff;background:rgba(6,7,11,.74);border-radius:5px;padding:0 5px;font-variant-numeric:tabular-nums;pointer-events:none}
+    .blk-s .grip{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:ew-resize;touch-action:none;z-index:2}.blk-s .grip::after{content:'';position:absolute;right:3px;top:26px;height:18px;width:3px;border-radius:2px;background:rgba(255,255,255,.55)}
+    .blk-s.off{background:repeating-linear-gradient(135deg,var(--inset) 0 6px,var(--surface) 6px 12px);border-style:dashed}.blk-s.off .nm{writing-mode:vertical-rl;top:0;padding:6px 7px;background:none;color:var(--text3);font-weight:500}.blk-s.drag{opacity:.55;cursor:grabbing}
+    .drop{position:absolute;top:-3px;width:3px;height:76px;background:var(--accent-text);border-radius:2px;pointer-events:none;z-index:4}
+    .head-l{position:absolute;top:0;bottom:0;width:0;border-left:2px solid #fff;pointer-events:none;z-index:5}.head-l::before{content:'';position:absolute;left:-6px;top:0;border:5px solid transparent;border-top:7px solid #fff}
+    .addb{position:absolute;top:0;width:52px;height:70px;border-radius:9px;border:1px dashed var(--line-strong);background:none;color:var(--text2);display:grid;place-items:center;font-size:11px;font-weight:600;align-content:center;gap:3px}.addb:hover{color:var(--text);border-color:var(--accent-line)}
+    .kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kinds h3{grid-column:1/-1;font-size:12.5px;font-weight:600;color:var(--text2);margin-top:6px}.kinds button{border:1px solid var(--line-soft);background:var(--inset);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:20px 1fr;gap:10px;text-align:left;font-size:13px;font-weight:600;line-height:1.3}.kinds button small{display:block;font-weight:400;font-size:12px;color:var(--text3)}.kinds button:hover{border-color:var(--accent-line)}.kinds svg.i{color:var(--accent-text);margin-top:1px}
+    .sc-h{padding:14px 0 2px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.sc-h small{font-size:12px;font-weight:400;color:var(--text3);margin-left:auto}
+    .feat{grid-column:1/-1;display:grid;gap:1px}.feat label{display:flex;align-items:center;gap:9px;padding:4px 6px;border-radius:7px;font-size:13.5px;cursor:pointer}.feat label:hover{background:rgba(255,255,255,.03)}.feat input{accent-color:var(--accent);width:15px;height:15px}.feat em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--text3)}
+    .prog{height:6px;border-radius:9px;background:var(--inset);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--accent)}.xrow{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text2);font-variant-numeric:tabular-nums}
+    .chk{list-style:none;display:grid;gap:5px;font-size:13px;color:var(--text2)}.chk li::before{content:'✓';color:#4ade80;margin-right:8px;font-weight:700}.chk li.warn::before{content:'!';color:#fbbf24}.chk li.fail::before{content:'×';color:#f87171}.chk b{color:var(--text);font-weight:600}
+    .only-sm{display:none}.toast{bottom:206px}
+    @media (max-width:1240px){.mk{grid-template-columns:minmax(0,1fr) 336px}.pane-l{position:fixed;left:0;top:var(--top);bottom:0;width:270px;z-index:40;transform:translateX(-102%);transition:transform .2s;box-shadow:0 18px 44px rgba(2,3,7,.55)}.pane-l.open{transform:none}.only-sm{display:inline-flex}.mid{grid-column:1}.pane-r{grid-column:2}.tl{grid-column:1/2}}
+    @media (max-width:820px){body.st{overflow:auto}.mk{display:block;height:auto}.vp{flex:none;height:56vh}.pane-r{border:0;border-top:1px solid var(--line-soft)}.scroll{overflow:visible}.st-nav a,.st-nav button{padding:0 9px}.tl-bar .len{margin-left:0;flex-wrap:wrap}}
+    @media (max-width:520px){.st-logo{display:none}.st-top{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px}.st-nav{margin:0;width:100%}.st-right{width:100%}.st-right .primary{margin-left:auto}.pane-l{top:0}.bar .seg i{display:none}.bar .f{margin-left:0}}
+  </style>
+</head>
+<body class="st">
+  <noscript style="padding:30px;display:block">Video Studio needs JavaScript.</noscript>
+  <header class="st-top">
+    <a class="st-logo" href="/dashboard" title="Back to Tradeprint">trade<span>print</span></a>
+    <nav class="st-nav" aria-label="Studios"><a href="/marketing" id="navAds">Images</a><a href="/marketing/video" aria-current="page">Video</a><a href="/marketing#brand" id="navBrand">Brand assets</a></nav>
+    <div class="st-right">
+      <button class="btn quiet icon" id="undo" type="button" title="Undo (Ctrl or Cmd + Z)" aria-label="Undo"></button>
+      <button class="btn quiet" id="saved" type="button">Saved</button>
+      <button class="btn primary" id="export" type="button">Export MP4</button>
+    </div>
+  </header>
+  <main class="mk">
+    <aside class="pane pane-l" id="left" aria-label="Video presets"><div class="gal" id="gal"></div></aside>
+    <section class="mid" aria-label="Preview">
+      <div class="bar" id="bar"></div>
+      <div class="vp" id="vp"><div class="shell" id="shell"><canvas id="cv" aria-label="Video preview"></canvas><div id="zones"></div></div><div class="load" id="load" role="status">Loading</div></div>
+    </section>
+    <section class="tl" aria-label="Timeline">
+      <div class="tl-bar" id="tlbar"></div>
+      <div class="tl-scroll" id="tls"><div class="tl-in" id="tlin"><div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Time in the video" aria-valuemin="0"></div><div class="track" id="track"></div><div class="head-l" id="head"></div></div></div>
+    </section>
+    <aside class="pane pane-r" aria-label="Settings"><div class="tabs" role="tablist" id="tabs"></div><div class="scroll" id="ctl"></div></aside>
+  </main>
+
+  <script>
+  // Loads the shared kit from /marketing/assets, then starts the studio
+  (() => {
+    const p = location.pathname, dir = p.endsWith('/') ? p : /\.html?$/i.test(p) ? p.replace(/[^/]*$/, '') : p + '/';
+    const s = document.createElement('script'); s.src = dir.replace(/video\/$/, '') + 'assets/tp-kit.js?v=3.0'; s.onload = () => start(window.TPKit);
+    s.onerror = () => { document.querySelector('#vp').innerHTML = '<div style="max-width:420px;background:#1d2130;color:#fcd34d;padding:18px;border-radius:10px;font:14px/1.5 system-ui">A file is missing. Upload <b>marketing/assets/tp-kit.js</b> to GitHub, then reload this page.</div>'; };
+    document.head.appendChild(s);
+  })();
+
+  function start(K) {
+    'use strict';
+    const { esc, UI } = K, $ = (q, r = document) => r.querySelector(q);
+    const css = document.createElement('style'); css.textContent = UI.css + K.screenCss + K.BLOCK_CSS; document.head.prepend(css);
+    const IS_SAFARI = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|FxiOS/.test(navigator.userAgent), IS_TOUCH = matchMedia('(hover: none)').matches;
+    $('#navAds').href = K.ROOT.replace(/\/$/, '') || '/marketing'; $('#navBrand').href = (K.ROOT.replace(/\/$/, '') || '/marketing') + '#brand';
+    /* ============================================================
+       2. FORMATS, SCENES AND THE COMPOSITION
+       build() turns the settings into a list of timed scenes. renderFrame() draws any moment of
+       it and depends on nothing but the time, so the preview, the timeline pictures and the MP4
+       are the same drawing.
+       ============================================================ */
+    const FORMATS = [
+      { id: 'story', name: 'Vertical', sub: 'Reels, Stories, TikTok, Shorts', w: 1080, h: 1920 },
+      { id: 'feed', name: 'Portrait', sub: 'Instagram feed, 4:5', w: 1080, h: 1350 },
+      { id: 'square', name: 'Square', sub: 'Any feed, 1:1', w: 1080, h: 1080 },
+      { id: 'wide', name: 'Landscape', sub: 'X, YouTube, Discord, 16:9', w: 1920, h: 1080 }
+    ];
+    const KINDS = {
+      logo: { name: 'Logo intro', icon: 'tradeprint', nat: 2, desc: 'The fingerprint draws itself, then the name', group: 'Text' },
+      title: { name: 'Title', icon: 'text', nat: 2.5, desc: 'A headline and a supporting line', group: 'Text' },
+      statement: { name: 'One line at a time', icon: 'list', nat: 4, desc: 'Short lines that replace each other', group: 'Text' },
+      outro: { name: 'Outro', icon: 'link', nat: 3, desc: 'Name, slogan, button and website', group: 'Text' },
+      screen: { name: 'App screen', icon: 'dashboard', nat: 3.5, desc: 'One or two Tradeprint screens', group: 'Show Tradeprint', viz: 1 },
+      features: { name: 'Feature list', icon: 'checklist', nat: 4, desc: 'The features you pick, one by one', group: 'Show Tradeprint', viz: 1 },
+      courses: { name: 'Academy courses', icon: 'academy', nat: 4, desc: 'All 12 course names', group: 'Show Tradeprint', viz: 1 },
+      plans: { name: 'Free and Pro', icon: 'layers', nat: 4.5, desc: 'What is in each plan', group: 'Show Tradeprint', viz: 1 },
+      offer: { name: 'Price and code', icon: 'dollar', nat: 4, desc: 'Pro price with a discount code', group: 'Show Tradeprint', viz: 1 },
+      stats: { name: 'Big numbers', icon: 'chart', nat: 3, desc: 'Numbers that count up', group: 'Your own', viz: 1 },
+      steps: { name: 'Steps', icon: 'trades', nat: 4.5, desc: 'Steps, tips or a timeline', group: 'Your own', viz: 1 },
+      image: { name: 'My image', icon: 'image', nat: 3.5, desc: 'A screenshot or picture you upload', group: 'Your own', viz: 1 }
+    };
+    const MOTIONS = [['build', 'Build up piece by piece'], ['rise', 'Slide up'], ['tilt', 'Tilt into view'], ['zoom', 'Zoom in on the detail'], ['pan', 'Move across the screen'], ['still', 'No movement']];
+    const SCENE = { on: true, cut: false, name: '', label: '', headline: '', sub: '', screen: 'hero', screen2: '', state: 'a', motion: 'build', place: 'auto', size: 100, viz: 100, features: ['rules', 'checklist', 'simulator', 'academy'], lines: '', cta: 'Start for free', url: 'tradeprint.ai', art: false, img: '', trans: 'rise', tdur: 0.5, speed: 1, dur: 3 };
+    const isOn = s => s.on && !s.cut;
+
+    /* ---------- timing helpers ---------- */
+    const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v, lerp = (a, b, k) => a + (b - a) * k;
+    const prog = (t, a, b) => b <= a ? (t >= b ? 1 : 0) : clamp01((t - a) / (b - a));
+    const Ease = {
+      inQuad: p => p * p, outQuad: p => 1 - (1 - p) * (1 - p), inCubic: p => p * p * p, outCubic: p => 1 - Math.pow(1 - p, 3),
+      inOutCubic: p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, outQuart: p => 1 - Math.pow(1 - p, 4), outExpo: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
+      inOutSine: p => -(Math.cos(Math.PI * p) - 1) / 2, outBack: p => { const c = 1.25; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+    };
+
+    /* ---------- transitions: how one scene leaves and the next arrives (p goes 0 to 1) ---------- */
+    const TRANS = {
+      cut: { name: 'Cut', sfx: '' },
+      fade: { name: 'Fade', sfx: 'swell', out: p => ({ a: 1 - Ease.inOutSine(clamp01(p * 1.7)) }), in: p => ({ a: Ease.inOutSine(clamp01(p * 1.7 - 0.7)) }) },
+      rise: { name: 'Rise', sfx: 'rise', out: (p, W, H) => ({ dy: -H * 0.125 * Ease.inCubic(p), a: 1 - Ease.outQuad(clamp01(p * 1.5)) }), in: (p, W, H) => ({ dy: H * 0.4 * (1 - Ease.outCubic(p)), a: clamp01(p * 2.2 - 0.4) }) },
+      slide: { name: 'Slide', sfx: 'whoosh', out: (p, W) => ({ dx: -W * 1.02 * Ease.inOutSine(p) }), in: (p, W) => ({ dx: W * 1.02 * (1 - Ease.inOutSine(p)) }) },
+      whip: { name: 'Whip', sfx: 'whip', out: (p, W) => ({ dx: -W * 1.04 * Ease.inOutCubic(p) }), in: (p, W) => ({ dx: W * 1.04 * (1 - Ease.inOutCubic(p)) }) },
+      whipUp: { name: 'Whip up', sfx: 'whip', out: (p, W, H) => ({ dy: -H * 1.02 * Ease.inOutCubic(p) }), in: (p, W, H) => ({ dy: H * 1.02 * (1 - Ease.inOutCubic(p)) }) },
+      push: { name: 'Push over', sfx: 'whoosh', out: p => ({ s: 1 - 0.07 * Ease.inOutCubic(p), a: 1 - Ease.outQuad(p) }), in: (p, W, H) => ({ dy: H * 0.9 * (1 - Ease.outQuart(p)), a: clamp01(p * 4) }) },
+      zoom: { name: 'Zoom through', sfx: 'swell', first: 1, out: p => ({ s: 1 + 0.32 * Ease.inCubic(p), a: 1 - Ease.outCubic(clamp01(p * 1.3)) }), in: p => ({ s: 0.84 + 0.16 * Ease.outCubic(p), a: Ease.outQuad(clamp01(p * 1.4 - 0.4)) }) },
+      wipe: { name: 'Wipe', sfx: 'whoosh', wipe: 1, out: p => ({ x1: 1 - Ease.inOutCubic(p) }), in: p => ({ x0: 1 - Ease.inOutCubic(p) }) },
+      flash: { name: 'Flash', sfx: 'impact', flash: 1, out: p => ({ a: 1 - Ease.outQuad(clamp01(p * 1.8)), s: 1 + 0.08 * p }), in: p => ({ a: Ease.outQuad(prog(p, 0.42, 1)), s: 1.07 - 0.07 * Ease.outCubic(p) }) }
+    };
+
+    /* ============================================================
+       3. PICTURES OF THE APP SCREENS
+       Each screen is real markup, drawn once to a bitmap: complete, and again with its moving
+       parts missing. A frame then only copies bitmaps, so playback is smooth.
+       ============================================================ */
+    const layers = new Map(), images = new Map(), measure = document.createElement('canvas').getContext('2d');
+    const layerHost = document.createElement('div'); layerHost.style.cssText = 'position:fixed;left:-14000px;top:0;pointer-events:none'; document.body.appendChild(layerHost);
+    let warm = false;
+    const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    function textInfo(el, root) {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect(), size = parseFloat(cs.fontSize), font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`; measure.font = font;
+      const m = measure.measureText('Hg0'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent, lh = cs.lineHeight === 'normal' ? asc + desc : parseFloat(cs.lineHeight);
+      return { font, color: cs.color, ls: cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing) || 0, x: r.left - root.left, y: r.top - root.top + (lh - asc - desc) / 2 + asc, text: el.textContent };
+    }
+    function mips(c) { const out = [c]; while (out[out.length - 1].width > 420) { const a = out[out.length - 1], b = document.createElement('canvas'); b.width = Math.max(1, a.width >> 1); b.height = Math.max(1, a.height >> 1); const g = b.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, b.width, b.height); out.push(b); } return out; }
+    const empty = c => { const p = document.createElement('canvas'); p.width = p.height = 32; const g = p.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 32, 32); const a = g.getImageData(0, 0, 32, 32).data; let n = 0; for (let i = 3; i < a.length; i += 4) if (a[i] > 40) n++; return n < 12; };
+
+    async function rasterize({ html, vars, scale }) {
+      const lib = await K.loadDep('screenshot'), root = document.createElement('div');
+      root.style.cssText = `display:inline-block;${vars || ''}`; root.innerHTML = html; layerHost.appendChild(root);
+      try {
+        await K.fonts.ready; if (document.fonts.ready) await document.fonts.ready; await settle();
+        const box = root.firstElementChild, R = box.getBoundingClientRect(), w = Math.round(R.width), h = Math.round(R.height), rel = r => ({ x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height });
+        // Moving parts. A part inside another part moves with it.
+        const all = new Set([...box.querySelectorAll('[data-fx]')]); box.querySelectorAll('[data-line]').forEach(l => all.add(l.closest('svg')));
+        const parts = [...all].filter(e => { for (let p = e.parentElement; p && p !== box; p = p.parentElement) if (all.has(p)) return false; return true; }).map(e => {
+          const r = rel(e.getBoundingClientRect()), line = e.querySelector && e.querySelector('[data-line]'), fx = line ? 'line' : e.dataset.fx, P = { el: e, fx, ...r };
+          if (fx === 'count') { const m = e.textContent.match(/^([^\d]*)([\d,]*\.?\d+)(.*)$/s); if (m && !e.children.length) { P.txt = textInfo(e, R); P.pre = m[1]; P.val = parseFloat(m[2].replace(/,/g, '')); P.dec = (m[2].split('.')[1] || '').length; P.sep = m[2].includes(','); P.post = m[3]; } else P.fx = 'pop'; }
+          if (line) { const sv = line.closest('svg'), r = rel(sv.getBoundingClientRect()), vb = sv.viewBox.baseVal, n = line.getAttribute('d').match(/-?\d+(\.\d+)?/g).map(Number); P.pts = []; for (let i = 0; i + 1 < n.length; i += 2) P.pts.push([r.x + n[i] / vb.width * r.w, r.y + n[i + 1] / vb.height * r.h]); P.color = getComputedStyle(line).stroke; }
+          return P;
+        }).filter(p => p.w > 1 && p.h > 1).sort((a, b) => (a.y - b.y) || (a.x - b.x));
+        const k = Math.min(scale, Math.sqrt(9e6 / (w * h)), 4096 / Math.max(w, h)), o = { width: w, height: h, scale: k, backgroundColor: null, font: K.fonts.css ? { cssText: K.fonts.css } : false, timeout: 30000 };
+        if (IS_SAFARI && !warm) { warm = true; try { await lib.domToCanvas(box, o); } catch (e) {} }
+        const shoot = async () => { let c = await lib.domToCanvas(box, o); if (empty(c)) c = await lib.domToCanvas(box, o); return c; };
+        const full = await shoot(); if (empty(full)) throw new Error('The browser returned an empty picture of a screen.');
+        let base = null; if (parts.length) { parts.forEach(p => { p.el.style.setProperty('visibility', 'hidden', 'important'); p.el.querySelectorAll('*').forEach(c => c.style.setProperty('visibility', 'hidden', 'important')); }); base = await shoot(); }
+        parts.forEach(p => { delete p.el; });
+        const card = box.classList.contains('tpx');
+        return { w, h, k: full.width / w, full: mips(full), base: base && mips(base), parts, radius: card ? (w === 390 ? 42 : 16) : 0, card, focus: (parts.find(p => p.fx === 'line' || p.fx === 'wipe' || p.fx === 'count') || parts[0] || { x: w * 0.3, w: w * 0.4 }) };
+      } finally { root.remove(); }
+    }
+    function getLayer(desc) {
+      const key = JSON.stringify([desc.html.length < 4000 ? desc.html : hash(desc.html), desc.vars, desc.scale]);
+      if (!layers.has(key)) { if (layers.size > 90) layers.delete(layers.keys().next().value); const p = desc.img ? imageLayer(desc.img) : rasterize(desc); layers.set(key, p); p.catch(() => layers.delete(key)); }
+      return layers.get(key);
+    }
+    const hash = s => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return `${s.length}:${a >>> 0}:${b >>> 0}`; };
+    async function imageLayer(src) {
+      const im = new Image(); im.src = src; await im.decode(); const w = 800, h = Math.round(800 * im.naturalHeight / im.naturalWidth), k = Math.min(2.4, Math.max(1, im.naturalWidth / w)), c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+      const g = c.getContext('2d'); g.scale(k, k); rr(g, 0, 0, w, h, 16); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h); return { w, h, k, full: mips(c), base: null, parts: [], radius: 16, card: true, focus: { x: w / 2, w: 0 } };
+    }
+
+    /* ============================================================
+       4. DRAWING
+       ============================================================ */
+    function rr(g, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    const TRACK = 'letterSpacing' in CanvasRenderingContext2D.prototype;
+    const setFont = (g, wt, size, fam = K.FONT_UI, ls = 0) => { g.font = `${wt} ${size}px ${fam}`; if (TRACK) g.letterSpacing = `${ls}px`; };
+
+    const shadows = new Map();
+    function shadow(g, x, y, w, h, r, a) {
+      const b = 90, key = `${Math.round(w / 8)}x${Math.round(h / 8)}`; let s = shadows.get(key);
+      if (!s) { const k = 0.2, pad = b * 1.7; s = document.createElement('canvas'); s.width = (w + pad * 2) * k; s.height = (h + pad * 2) * k; const c = s.getContext('2d'); c.scale(k, k); c.shadowColor = '#020307'; c.shadowBlur = b * k; c.shadowOffsetX = 9000 * k; rr(c, pad - 9000, pad, w, h, r); c.fill(); if (shadows.size > 60) shadows.clear(); shadows.set(key, s); }
+      const pad = b * 1.7; g.save(); g.globalAlpha *= a; g.imageSmoothingQuality = 'low'; g.drawImage(s, x - pad, y - pad + 38, w + pad * 2, h + pad * 2); g.restore();
+    }
+    // The smallest copy that is still sharp at this size
+    function pick(g, list, px) { const m = g.getTransform(), need = px * Math.hypot(m.a, m.b); let c = list[0]; for (const x of list) if (x.width >= need * 0.98) c = x; g.imageSmoothingQuality = c.width / need > 1.12 ? 'high' : 'medium'; return c; }
+
+    // One screen. t = seconds since it appeared, q = its motion settings
+    function drawLayer(g, L, x, y, s, t, q) {
+      const w = L.w * s, h = L.h * s; if (q.a <= 0.002) return;
+      g.save(); g.globalAlpha *= q.a; if (L.card) shadow(g, x, y, w, h, L.radius * s, q.dark ? 0.62 : 0.2);
+      const n = L.parts.length, done = !n || q.still || t >= q.t0 + q.stag * (n - 1) + q.pd, img = pick(g, L.full, w);
+      if (q.tilt > 0.01) { tilt(g, img, x + w / 2, y + h / 2, w, h, q.tilt); g.restore(); return; }
+      if (done) g.drawImage(img, x, y, w, h);
+      else {
+        g.drawImage(pick(g, L.base, w), x, y, w, h); const k = img.width / L.w;
+        L.parts.forEach((p, i) => {
+          const u = prog(t, q.t0 + q.stag * i, q.t0 + q.stag * i + (p.fx === 'line' ? q.pd * 1.9 : q.pd)); if (u <= 0) return;
+          const X = x + p.x * s, Y = y + p.y * s, PW = p.w * s, PH = p.h * s, crop = (dy = 0) => g.drawImage(img, Math.max(0, p.x * k), Math.max(0, p.y * k), Math.min(img.width, p.w * k), Math.min(img.height, p.h * k), X, Y + dy, PW, PH);
+          g.save();
+          if (p.fx === 'count' && u < 1) { const e = Ease.outCubic(u), v = (p.val * e).toFixed(p.dec), T = p.txt; g.globalAlpha *= clamp01(u * 4); g.translate(x, y); g.scale(s, s); g.font = T.font; if (TRACK) g.letterSpacing = `${T.ls}px`; g.fillStyle = T.color; g.textBaseline = 'alphabetic'; g.fillText(p.pre + (p.sep ? v.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : v) + p.post, T.x, T.y); }
+          else if (p.fx === 'wipe' || p.fx === 'line') {
+            const e = p.fx === 'line' ? Ease.inOutSine(u) : Ease.outCubic(u); g.beginPath(); g.rect(X, Y - 2, PW * e, PH + 4); g.clip(); crop(); g.restore(); g.save();
+            if (p.pts && u < 1) { const xx = p.x + p.w * e; let a = p.pts[0]; for (const b of p.pts) { if (b[0] > xx) break; a = b; } if (xx >= p.pts[0][0] && xx <= p.pts[p.pts.length - 1][0] + 2) { g.globalAlpha *= clamp01((1 - u) * 5); g.fillStyle = p.color; g.beginPath(); g.arc(x + a[0] * s, y + a[1] * s, 5 * s, 0, 7); g.fill(); g.globalAlpha *= 0.25; g.beginPath(); g.arc(x + a[0] * s, y + a[1] * s, 13 * s, 0, 7); g.fill(); } }
+          }
+          else if (p.fx === 'pop') { const e = Ease.outBack(u); g.globalAlpha *= clamp01(u * 2.4); g.translate(X + PW / 2, Y + PH / 2); g.scale(0.82 + 0.18 * e, 0.82 + 0.18 * e); g.translate(-X - PW / 2, -Y - PH / 2); crop(); }
+          else { g.globalAlpha *= clamp01(u * 1.8); crop((1 - Ease.outQuart(u)) * 22 * s); }
+          g.restore();
+        });
+      }
+      g.restore();
+    }
+    // Tilts back around its horizontal middle, drawn as thin strips
+    function tilt(g, img, cx, cy, w, h, deg) {
+      const th = deg * Math.PI / 180, n = Math.max(16, Math.round(deg * 2.4) + 26), D = 2200, cos = Math.cos(th), sin = Math.sin(th), pr = v => { const p = D / (D - v * h * sin); return [cy + v * h * cos * p, p]; }; let a = pr(-0.5);
+      for (let i = 0; i < n; i++) { const b = pr(-0.5 + (i + 1) / n), ww = w * (a[1] + b[1]) / 2, sh = img.height / n; g.drawImage(img, 0, i * sh, img.width, sh + (i < n - 1 ? 1 : 0), cx - ww / 2, a[0], ww, b[0] - a[0] + 0.7); a = b; }
+    }
+
+    /* ---------- text. New line = line break, [words] = accent color ---------- */
+    function layRich(text, { size, weight = 600, tracking = 0, maxW, lineH = 1.06 }) {
+      const g = measure; setFont(g, weight, size, K.FONT_UI, tracking); const space = g.measureText(' ').width, lines = []; let accent = false;
+      String(text || '').split('\n').forEach(raw => {
+        const words = []; raw.split(/\s+/).filter(Boolean).forEach(tok => { let out = '', segs = []; for (const ch of tok) { if (ch === '[' || ch === ']') { if (out) segs.push({ t: out, accent }); out = ''; accent = ch === '['; } else out += ch; } if (out) segs.push({ t: out, accent }); if (segs.length) { segs.forEach(s => { s.w = g.measureText(s.t).width; }); words.push({ segs, w: segs.reduce((a, s) => a + s.w, 0) }); } });
+        let ln = [], lw = 0; words.forEach(wd => { const add = (ln.length ? space : 0) + wd.w; if (ln.length && lw + add > maxW) { lines.push({ words: ln, w: lw }); ln = []; lw = 0; } lw += (ln.length ? space : 0) + wd.w; ln.push(wd); }); if (ln.length) lines.push({ words: ln, w: lw });
+      });
+      const m = g.measureText('Hg'); return { lines, size, weight, tracking, space, lh: size * lineH, asc: m.fontBoundingBoxAscent, desc: m.fontBoundingBoxDescent, w: Math.max(0, ...lines.map(l => l.w)), h: lines.length * size * lineH, maxW };
+    }
+    // As large as allowed, without more lines than you wrote (3 at most when it wraps by itself)
+    function fitRich(text, size, maxW, { min = 30, max = 0, maxH = 1e9, ...o } = {}) { const want = String(text).split('\n').filter(x => x.trim()).length, lim = max || (want > 1 ? want : 3); let L; for (let s = size; ; s = Math.max(min, s * 0.955)) { L = layRich(text, { ...o, size: s, tracking: (o.track == null ? -0.036 : o.track) * s, maxW }); if ((L.lines.length <= lim && L.w <= maxW + 1 && L.h <= maxH) || s <= min) return L; } }
+    function drawRich(g, L, x, y, t, { align = 'left', color, accent, start = 0, stag = 0.05, dur = 0.5, out = null, a = 1 }) {
+      if (t < start - 0.01) return; setFont(g, L.weight, L.size, K.FONT_UI, L.tracking); g.textBaseline = 'alphabetic'; const ga = g.globalAlpha; let k = 0;
+      L.lines.forEach((ln, i) => {
+        const top = y + i * L.lh, base = top + (L.lh - L.asc - L.desc) / 2 + L.asc; let cx = align === 'center' ? x - ln.w / 2 : x; const moving = t < start + (k + ln.words.length) * stag + dur || (out != null && t > out);
+        g.save(); if (moving) { g.beginPath(); g.rect(cx - L.size, top - L.size * 0.2, ln.w + L.size * 2, L.lh + L.size * 0.42); g.clip(); }
+        ln.words.forEach(wd => { const p = Ease.outQuart(prog(t, start + k * stag, start + k * stag + dur)); let dy = (1 - p) * L.size * 0.92, al = a * Math.min(1, p * 1.6); if (out != null) { const q = Ease.inCubic(prog(t, out + k * 0.02, out + k * 0.02 + 0.24)); dy -= q * L.size * 0.9; al *= 1 - q; } if (al > 0.003) { let wx = cx; g.globalAlpha = ga * al; wd.segs.forEach(s => { g.fillStyle = s.accent ? accent : color; g.fillText(s.t, wx, base + dy); wx += s.w; }); } cx += wd.w + L.space; k++; });
+        g.restore();
+      }); g.globalAlpha = ga;
+    }
+    function pill(g, text, x, y, size, a, C, { align = 'left' } = {}) {
+      if (a <= 0.003 || !text) return; setFont(g, 600, size, K.FONT_UI, 0); const tw = g.measureText(text).width, h = size * 2.1, w = tw + size * 2.55, x0 = align === 'center' ? x - w / 2 : x;
+      g.save(); g.globalAlpha *= a; rr(g, x0, y, w, h, h / 2); g.fillStyle = C.fill; g.fill(); g.lineWidth = 2; g.strokeStyle = K.rgba(C.acInk, 0.55); g.stroke(); g.beginPath(); g.arc(x0 + size * 1.05, y + h / 2, size * 0.2, 0, 7); g.fillStyle = C.accent; g.fill(); g.fillStyle = C.text; g.textBaseline = 'middle'; g.fillText(text, x0 + size * 1.55, y + h / 2 + size * 0.05); g.restore();
+    }
+    const markPath = new Path2D(K.MARK.d);
+    function mark(g, cx, cy, h, fill, a = 1) { const s = h / K.MARK.h; g.save(); g.globalAlpha *= a; g.translate(cx - K.MARK.w * s / 2, cy - h / 2); g.scale(s, s); g.fillStyle = fill; g.fill(markPath); g.restore(); }
+    function wordmark(g, x, y, size, C, { align = 'left', a = 1, p = 1 } = {}) {
+      if (a <= 0.003) return; setFont(g, 700, size, K.FONT_UI, -0.035 * size); const w1 = g.measureText('trade').width, w2 = g.measureText('print').width, x0 = align === 'center' ? x - (w1 + w2) / 2 : x; g.save(); g.globalAlpha *= a; g.textBaseline = 'alphabetic';
+      if (p < 1) { g.beginPath(); g.rect(x0 - size, y - size * 1.05, w1 + w2 + size * 2, size * 1.4); g.clip(); } const e = k => (1 - Ease.outQuart(clamp01(p * 1.35 - k))) * size;
+      g.fillStyle = C.text; g.fillText('trade', x0, y + e(0)); g.fillStyle = C.accent === C.bg ? C.text : C.acInk; g.fillText('print', x0 + w1, y + e(0.35)); g.restore(); return w1 + w2;
+    }
+    const ridges = K.FINGERPRINT.paths.map(r => ({ p: new Path2D(r.d), len: r.len, d: r.dist })), RMAX = Math.max(...ridges.map(r => r.d));
+    // Ridges grow outwards from the core as p goes 0 to 1
+    function print(g, cx, cy, h, color, a, p = 1) {
+      if (a <= 0.003 || p <= 0) return; const s = h / K.FINGERPRINT.h; g.save(); g.globalAlpha *= a; g.translate(cx - K.FINGERPRINT.w * s / 2, cy - h / 2); g.scale(s, s); g.strokeStyle = color; g.lineWidth = 10; g.lineCap = 'round';
+      ridges.forEach(r => { const u = p >= 1 ? 1 : Ease.outCubic(clamp01(p * 1.9 - (r.d / RMAX) * 0.9)); if (u <= 0) return; if (u < 1) { g.setLineDash([r.len * u, r.len * 1.2]); } else g.setLineDash([]); g.stroke(r.p); }); g.restore();
+    }
+
+    /* ---------- background ---------- */
+    const glows = new Map();
+    function glow(g, x, y, r, hex, a) { let c = glows.get(hex); if (!c) { c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'), gr = q.createRadialGradient(128, 128, 0, 128, 128, 128); for (let i = 0; i <= 16; i++) { const p = i / 16; gr.addColorStop(p, K.rgba(hex, +(Math.pow(1 - p, 1.9) * (0.55 + 0.45 * Math.cos(p * Math.PI / 2))).toFixed(4))); } q.fillStyle = gr; q.fillRect(0, 0, 256, 256); glows.set(hex, c); } const pa = g.globalAlpha; g.globalAlpha = pa * clamp01(a); g.imageSmoothingQuality = 'low'; g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = pa; }
+    const tiles = new Map();
+    function tile(P) { const { W, H, v, C } = P, key = [W, H, v.style, v.bg, v.accent].join(); if (tiles.has(key)) return tiles.get(key); const c = document.createElement('canvas'); c.width = W; c.height = H + 96; const g = c.getContext('2d');
+      if (v.style === 'grid') { g.strokeStyle = C.dark ? 'rgba(255,255,255,.055)' : 'rgba(40,44,90,.085)'; g.lineWidth = 2; g.beginPath(); for (let x = (W % 96) / 2; x <= W; x += 96) { g.moveTo(x, 0); g.lineTo(x, H + 96); } for (let y = 0; y <= H + 96; y += 96) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); g.globalCompositeOperation = 'destination-in'; const f = g.createRadialGradient(W / 2, H * 0.25, 80, W / 2, H * 0.33, Math.max(W, H) * 0.72); f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.fillRect(0, 0, W, H + 96); }
+      if (v.style === 'dots') { g.fillStyle = C.dark ? 'rgba(255,255,255,.13)' : 'rgba(40,44,90,.17)'; for (let y = 16; y < H + 96; y += 32) for (let x = 16; x < W; x += 32) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); } }
+      if (tiles.size > 12) tiles.clear(); tiles.set(key, c); return c; }
+    // Faint grain. Without it, dark gradients turn into visible bands once the video is compressed
+    const grain = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256), R = K.rng(9); for (let i = 0; i < d.data.length; i += 4) { const n = R() < 0.5 ? 0 : 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = n; d.data[i + 3] = R() * 9; } g.putImageData(d, 0, 0); return c; })();
+    function backdrop(g, t, P) {
+      const { W, H, v, C } = P, st = v.strength / 100, M = Math.max(W, H); g.fillStyle = v.bg; g.fillRect(0, 0, W, H);
+      if (v.style === 'gradient') { const gr = g.createLinearGradient(W * 0.2, 0, W * 0.8, H); gr.addColorStop(clamp01(0.42 - st * 0.3 + 0.04 * Math.sin(t * 0.5)), v.bg); gr.addColorStop(1, K.mix(v.bg, v.bg2, clamp01(st * 0.95))); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+      if (v.style === 'glow') { glow(g, W * (0.7 + 0.1 * Math.sin(t * 0.33)), H * (0.34 + 0.05 * Math.cos(t * 0.27)), M * 0.58, v.bg2, 0.95 * st); glow(g, W * (0.08 + 0.06 * Math.cos(t * 0.25)), H * (0.95 + 0.04 * Math.sin(t * 0.3)), M * 0.46, v.bg2, 0.7 * st); }
+      if (v.style === 'grid' || v.style === 'dots') { if (C.dark && v.style === 'grid') glow(g, W / 2 + W * 0.2 * Math.sin(t * 0.33), H * 0.3, M * 0.5, v.accent, 0.11 * st); g.save(); g.globalAlpha *= Math.min(1, st * 1.4); g.drawImage(tile(P), 0, -((t * 14) % (v.style === 'grid' ? 96 : 32))); g.restore(); }
+      if (v.style === 'fingerprint') print(g, W * (W > H ? 0.8 : 0.56), H * 0.5, M * 1.02 * (1 + 0.012 * Math.sin(t * 0.4)), K.lum(v.accent) > 0.9 ? '#ffffff' : v.accent, 0.17 * st);
+      if (v.style === 'glow' || v.style === 'gradient') { g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(0, 0, W, H); }
+    }
+
+    /* ============================================================
+       5. SCENES
+       ============================================================ */
+    // Where text and the visual go, for this scene in this format
+    function layout(S, P) {
+      const { W, H, v, C } = P, d = S.d, wide = W > H * 1.1, tall = H > W * 1.5, viz = !!KINDS[d.kind].viz, sideBy = wide && viz && (d.label || d.headline || d.sub) && d.place !== 'top' && d.place !== 'bottom', cap = d.size / 100;
+      const m = tall ? { x: 72, t: 226, b: 330 } : wide ? { x: 100, t: 72, b: 72 } : H > W ? { x: 72, t: 70, b: 70 } : { x: 60, t: 56, b: 56 };
+      const noted = v.note && d.kind === 'screen', head = v.brand || (noted && !wide) ? 46 + (tall ? 50 : 34) : 0, colW = sideBy ? (W - m.x * 2) * 0.4 : W - m.x * 2, center = !viz && d.kind !== 'title' ? true : false;
+      const base = (tall ? 112 : wide ? (viz ? 88 : 150) : H > W ? 98 : 86) * (viz || wide ? 1 : 1.16) * cap, T = { items: [], h: 0 };
+      if (d.label) { const s = tall ? 28 : 25; T.items.push({ k: 'label', y: 0, s }); T.h += s * 2.1 + (tall ? 30 : 24); }
+      if (d.headline) { const L = fitRich(d.headline, base, colW, { maxH: viz && !sideBy ? H * 0.24 : H * 0.6 }); T.items.push({ k: 'head', y: T.h, L }); T.h += L.h; }
+      if (d.sub) { const L = fitRich(d.sub, (tall ? 40 : wide && !viz ? 42 : 34) * cap, Math.min(colW, 860), { weight: 400, track: -0.01, lineH: 1.36, max: 3, min: 22 }); T.h += d.headline ? 22 : 0; T.items.push({ k: 'sub', y: T.h, L }); T.h += L.h; }
+      const top = m.t + head, bot = H - m.b, note = noted && wide && !sideBy ? 40 : 0, R = { x: m.x, y: top, w: W - m.x * 2, h: bot - top - note };
+      if (!viz) { T.y = d.place === 'top' ? top + 30 : d.place === 'bottom' ? bot - T.h - 30 : (H - T.h) / 2 + (tall ? -40 : head * 0.25); T.x = m.x; }
+      else if (sideBy) { T.y = (H - T.h) / 2 + head * 0.25; T.x = d.place === 'swap' ? W - m.x - colW : m.x; R.w = (W - m.x * 2) * 0.55; R.x = d.place === 'swap' ? m.x : W - m.x - R.w; R.y = m.t; R.h = H - m.t - m.b; }
+      else { const gap = T.h ? (tall ? 58 : 38) : 0, low = d.place === 'bottom' || d.place === 'swap'; T.x = m.x; T.y = low ? bot - T.h : top; R.h -= T.h + gap; if (!low) R.y += T.h + gap; }
+      return { T, R, m, wide, tall, sideBy, noted, center, kind: tall ? 'tall' : wide ? 'wide' : H > W ? 'portrait' : 'square' };
+    }
+    const KEEP_TEXT = { wide: 'wide', tall: 'tall', portrait: 'portrait', square: 'square' };
+
+    const htmls = new Map();
+    // What has to be drawn as a bitmap for a scene
+    function needs(S, P) {
+      const { v } = P, d = S.d, light = v.appTheme === 'light' || (v.appTheme === 'auto' && !P.C.dark), vars = Object.entries(P.C.vars).map(([a, b]) => `${a}:${b}`).join(';'), scr = (id, alt) => { const k = [id, light, alt, JSON.stringify(v.data)].join('|'); if (!htmls.has(k)) { if (htmls.size > 160) htmls.clear(); htmls.set(k, K.screenHtml(id, v.data, { light, alt })); } return { html: htmls.get(k), w: K.screen(id).w }; };
+      if (d.kind === 'screen') { const s = K.screen(d.screen), out = []; out.push({ slot: 'a', ...scr(d.screen, d.state === 'b') }); if (d.state === 'switch' && s.alt) out.push({ slot: 'alt', ...scr(d.screen, true) }); if (d.screen2) out.push({ slot: 'b', ...scr(d.screen2) }); return out; }
+      if (d.kind === 'image') return d.img && images.get(d.img) ? [{ slot: 'a', img: images.get(d.img), html: d.img + images.get(d.img).length }] : [];
+      if (KINDS[d.kind].viz) return [{ slot: 'a', vars, html: K.block({ layout: d.kind, features: d.features, showPlan: false, steps: d.lines, stats: d.lines, regular: v.regular, promo: v.promo, code: v.code, off: v.off }, KEEP_TEXT[S.lay.kind]) }];
+      return [];
+    }
+    // Size and place of each screen inside the scene's region
+    function place(S, P) {
+      const { a, b } = S.L, R = S.lay.R, z = S.d.viz / 100; if (!a) return;
+      if (S.d.kind === 'screen' && S.d.motion === 'pan' && !b) { const sw = R.w / a.w, sh = R.h / a.h; S.pan = 1; S.s = Math.min(Math.max(sw, sh), Math.min(sw, sh) * 2.1) * z; if (Math.abs(sw - sh) / sw < 0.12) S.s *= 1.25; S.px = Math.max(0, a.w * S.s - R.w); S.py = Math.max(0, a.h * S.s - R.h); S.x = R.x + Math.max(0, (R.w - a.w * S.s) / 2); S.y = R.y + Math.max(0, (R.h - a.h * S.s) / 2); return; }
+      if (!b) { const s = Math.min(R.w / a.w, R.h / a.h, a.card ? 2.7 : 2) * z; S.s = s; S.x = a.card || S.lay.wide ? R.x + (R.w - a.w * s) / 2 : R.x; S.y = R.y + (R.h - a.h * s) / (S.lay.tall ? 2.6 : 2); return; }
+      // Two screens: keep whichever arrangement shows them largest
+      let best = null; const tryIt = (bx, by, k) => { const x0 = Math.min(0, bx), y0 = Math.min(0, by), w = Math.max(a.w, bx + b.w * k) - x0, h = Math.max(a.h, by + b.h * k) - y0, s = Math.min(R.w / w, R.h / h, 2.4), ox = Math.max(0, Math.min(a.w, bx + b.w * k) - Math.max(0, bx)), oy = Math.max(0, Math.min(a.h, by + b.h * k) - Math.max(0, by)), sc = s * (1 + k) * (1 - 1.35 * ox * oy / (a.w * a.h)); if (!best || sc > best.sc) best = { sc, s, w, h, x0, y0, bx, by, k }; };
+      for (const k of [0.7, 0.85, 1, 1.15, 1.35]) { tryIt(a.w - b.w * k + 40, a.h - Math.min(120, a.h * 0.25), k); tryIt(a.w - Math.min(140, a.w * 0.2), a.h - b.h * k + 40, k); tryIt(a.w - Math.min(140, a.w * 0.2), 50, k); } { const k = K.clamp(a.w / b.w, 0.6, 1.4); tryIt((a.w - b.w * k) / 2, a.h + 24, k); } for (const k of [0.8, 1]) tryIt(a.w + 24, (a.h - b.h * k) / 2, k);
+      const s = best.s * z; S.s = s; S.x = R.x + (R.w - best.w * s) / 2 - best.x0 * s; S.y = R.y + (R.h - best.h * s) / 2 - best.y0 * s; S.bx = S.x + best.bx * s; S.by = S.y + best.by * s; S.bs = s * best.k;
+    }
+
+    // Entrance pace: speed setting, but always finished well before the scene ends
+    function pace(S) { const sp = S.d.speed * S.P.v.speed, L = S.L.a, n = L ? L.parts.length : 0, room = Math.max(0.35, Math.min(2.2, S.dur * 0.42) / sp); return { t0: 0.34 / sp * Math.min(1, S.dur / 2.4), stag: n > 1 ? Math.min(0.1 / sp, room / n) : 0, pd: Math.max(0.22, Math.min(0.62 / sp, S.dur * 0.24)), sp }; }
+
+    function drawText(g, S, P, t) {
+      const { T, center } = S.lay, C = P.C, sp = S.pc.sp, d = S.d, k = Math.min(1, S.dur / 2) / sp, x = T.x;
+      T.items.forEach(it => { const y = T.y + it.y;
+        if (it.k === 'label') pill(g, d.label, x, y, it.s, Ease.outCubic(prog(t, -0.05, 0.3 * k)), C);
+        else if (it.k === 'head') drawRich(g, it.L, x, y, t, { color: C.text, accent: C.acInk, start: 0.04 * k, stag: 0.05 * k, dur: 0.5 * k });
+        else drawRich(g, it.L, x, y, t, { color: C.muted, accent: C.acInk, start: (d.headline ? 0.26 : 0.04) * k, stag: 0.014 * k, dur: 0.45 * k }); });
+    }
+    function drawViz(g, S, P, t) {
+      const { a, b, alt } = S.L; if (!a) { if (S.d.kind === 'image') { const R = S.lay.R; g.save(); g.setLineDash([16, 14]); g.lineWidth = 3; g.strokeStyle = P.C.line; rr(g, R.x, R.y, R.w, R.h, 24); g.stroke(); setFont(g, 500, 30); g.fillStyle = P.C.muted; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Upload an image for this scene', R.x + R.w / 2, R.y + R.h / 2); g.restore(); } return; }
+      const q = S.pc, m = S.d.motion, dark = P.C.dark, still = m === 'still', block = !a.card, e = still ? 1 : Ease.outQuart(prog(t, 0.1 / q.sp, 0.1 / q.sp + 0.7 * Math.min(1, S.dur / 2.4) / q.sp)), drift = still ? 1 : 1 + 0.018 * clamp01(t / S.dur);
+      let x = S.x, y = S.y, s = S.s, opt = { a: still ? 1 : clamp01(e * 1.7), dark, still: m !== 'build' && !block || still, t0: q.t0, stag: q.stag, pd: q.pd, tilt: 0 };
+      g.save();
+      if (S.pan) { const u = Ease.inOutSine(prog(t, S.dur * 0.16, S.dur * 0.92)); x -= S.px * u; y -= S.py * u; if (S.py > 1) { g.beginPath(); g.rect(-50, S.lay.R.y - 1, P.W + 100, S.lay.R.h + (S.lay.tall ? 400 : 200)); g.clip(); } y += (1 - e) * 70; drawLayer(g, a, x, y, s, t, opt); g.restore(); return; }
+      if (block) { drawLayer(g, a, x, y, s, t, { ...opt, a: 1 }); g.restore(); return; }
+      const w = a.w * s, h = a.h * s, cx = x + w / 2, cy = y + h / 2;
+      if (m === 'tilt') { opt.tilt = 34 * (1 - Ease.outCubic(prog(t, 0, 1.15 * Math.min(1, S.dur / 3) / q.sp))); y += (1 - e) * 130; }
+      else if (!still) y += (1 - e) * (m === 'rise' ? P.H * 0.3 : 64);
+      let z = drift; const fx = S.x + (a.focus.x + a.focus.w / 2) * s; if (m === 'zoom') z *= 1 + 0.27 * Ease.inOutCubic(prog(t, S.dur * 0.34, S.dur * 0.72));
+      const ox = m !== 'zoom' ? cx : S.lay.sideBy ? (S.d.place === 'swap' ? x + w : x) : K.clamp(fx, x + w * 0.3, x + w * 0.7), oy = m === 'zoom' ? S.y : cy; g.translate(ox, oy); g.scale(z, z); g.translate(-ox, -oy);
+      drawLayer(g, a, x, y, s, t, opt);
+      if (alt) { const u = prog(t, S.sw, S.sw + 0.28); if (u > 0) { const p = Math.sin(Math.PI * prog(t, S.sw, S.sw + 0.45)) * 0.012, w2 = alt.w * s; g.save(); g.translate(cx, cy); g.scale(1 + p, 1 + p); g.translate(-cx, -cy); drawLayer(g, alt, cx - w2 / 2, S.y, s, 99, { ...opt, still: true, a: Ease.outQuad(u) }); g.restore(); } }
+      if (b) { const u = prog(t, S.tb, S.tb + 0.6 / q.sp), k = Ease.outBack(u); if (u > 0) { const bw = b.w * S.bs, bh = b.h * S.bs, bx = S.bx + bw / 2, by = S.by + bh / 2 + (1 - Ease.outQuart(u)) * 60; g.translate(bx, by); g.scale(0.93 + 0.07 * k, 0.93 + 0.07 * k); drawLayer(g, b, -bw / 2, -bh / 2, S.bs, still ? 99 : t - S.tb, { ...opt, tilt: 0, a: clamp01(u * 1.8) }); } }
+      g.restore();
+    }
+
+    const DRAW = {
+      title(g, S, P, t) { if (S.d.art) { const W = P.W, H = P.H; g.save(); print(g, W * (S.lay.wide ? 0.78 : 0.62), H * (S.lay.wide ? 0.5 : 0.46), Math.max(W, H) * (S.lay.wide ? 0.62 : 0.86), P.C.acInk, 0.26, prog(t, 0, Math.min(1.8, S.dur * 0.7))); g.restore(); } drawText(g, S, P, t); },
+      logo(g, S, P, t) {
+        const { W, H, C } = P, u = prog(t, 0, Math.max(0.7, S.dur * 0.62)), m = Math.min(W, H), sz = m * (W > H ? 0.15 : 0.145), up = prog(t, S.dur * 0.24, S.dur * 0.24 + Math.min(0.7, S.dur * 0.3)), back = Ease.inOutSine(prog(t, S.dur * 0.2, S.dur * 0.5));
+        print(g, W / 2, H / 2, Math.min(H * 0.86, m * 1.12) * (0.96 + 0.05 * clamp01(t / S.dur)), C.acInk, lerp(0.95, 0.24, back), u); wordmark(g, W / 2, H / 2 + sz * (S.d.headline ? 0.02 : 0.3), sz, C, { align: 'center', p: up, a: up > 0 ? 1 : 0 });
+        if (S.d.headline) { const L = S.head || (S.head = fitRich(S.d.headline.replace(/\n/g, ' '), m * 0.05, W * 0.8, { weight: 500, track: -0.015, max: 2, lineH: 1.25 })); drawRich(g, L, W / 2, H / 2 + sz * 0.42, t, { align: 'center', color: C.text, accent: C.acInk, start: S.dur * 0.36, stag: 0.03, dur: 0.4 }); }
+      },
+      statement(g, S, P, t) {
+        const { W, H, C } = P, ls = S.ls || (S.ls = K.lines(S.d.lines || S.d.headline).map(l => fitRich(l.replace(/\s*\|\s*/g, '\n'), (S.lay.tall ? 132 : S.lay.wide ? 170 : 116) * S.d.size / 100, W - S.lay.m.x * 2, { maxH: H * 0.6 }))), each = S.dur / Math.max(1, ls.length), sp = S.pc.sp, k = Math.min(1, each / 1.2) / sp;
+        ls.forEach((L, i) => { const a = i * each, last = i === ls.length - 1; if (t < a - 0.05 || (!last && t > a + each + 0.12)) return; const c = S.d.place === 'center'; drawRich(g, L, c ? W / 2 : S.lay.m.x, (H - L.h) / 2, t, { align: c ? 'center' : 'left', color: C.text, accent: C.acInk, start: a, stag: 0.045 * k, dur: 0.42 * k, out: last ? null : a + each - 0.2 }); });
+      },
+      outro(g, S, P, t) {
+        const { W, H, C } = P, d = S.d, m = Math.min(W, H), k = Math.min(1, S.dur / 2.4) / S.pc.sp, wide = W > H * 1.1, sz = m * (wide ? 0.1 : 0.115), mk = sz * 1.35; if (d.art) print(g, W / 2, H / 2, Math.max(W, H) * (wide ? 0.74 : 0.8), C.acInk, 0.2, prog(t, 0, Math.min(2, S.dur * 0.7)));
+        const L = d.headline ? S.head || (S.head = fitRich(d.headline, m * (wide ? 0.095 : 0.098) * d.size / 100, W * 0.86, {})) : null, hb = m * 0.088, gap = m * 0.052, total = mk + gap * 0.55 + sz + (L ? gap + L.h : 0) + (d.sub ? gap * 0.7 + m * 0.045 : 0) + (d.cta ? gap * 1.25 + hb : 0) + (d.url ? gap * 0.8 + m * 0.045 : 0); let y = (H - total) / 2;
+        const p0 = prog(t, 0, 0.5 * k); mark(g, W / 2, y + mk / 2 + (1 - Ease.outQuart(p0)) * 40, mk * (0.9 + 0.1 * Ease.outBack(p0)), C.acInk, clamp01(p0 * 2)); y += mk + gap * 0.55; wordmark(g, W / 2, y + sz * 0.8, sz, C, { align: 'center', p: prog(t, 0.1 * k, 0.75 * k), a: t > 0.08 * k ? 1 : 0 }); y += sz;
+        if (L) { y += gap; drawRich(g, L, W / 2, y, t, { align: 'center', color: C.text, accent: C.acInk, start: 0.34 * k, stag: 0.05 * k, dur: 0.5 * k }); y += L.h; }
+        if (d.sub) { y += gap * 0.7; const Q = S.subL || (S.subL = fitRich(d.sub.replace(/\n/g, ' '), m * 0.036, W * 0.84, { weight: 400, track: -0.01, max: 1, min: 18, lineH: 1.25 })); drawRich(g, Q, W / 2, y, t, { align: 'center', color: C.muted, accent: C.acInk, start: 0.55 * k, stag: 0.012, dur: 0.4 * k }); y += m * 0.045; }
+        if (d.cta) { y += gap * 1.25; const u = prog(t, 0.72 * k, 1.2 * k), fs = m * 0.036; setFont(g, 600, fs, K.FONT_UI, -0.012 * fs); const tw = g.measureText(d.cta).width, bw = tw + fs * 3.7, pulse = 1 + 0.018 * Math.sin(Math.max(0, t - 1.4 * k) * 4.2); g.save(); g.globalAlpha *= clamp01(u * 2); g.translate(W / 2, y + hb / 2); g.scale((0.86 + 0.14 * Ease.outBack(u)) * pulse, (0.86 + 0.14 * Ease.outBack(u)) * pulse); rr(g, -bw / 2, -hb / 2, bw, hb, hb * 0.2); g.fillStyle = C.accent; g.fill(); g.fillStyle = C.onAccent; g.textBaseline = 'middle'; g.fillText(d.cta, -bw / 2 + fs * 1.2, fs * 0.05); const ax = bw / 2 - fs * 1.65; g.strokeStyle = C.onAccent; g.lineWidth = fs * 0.1; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(ax, 0); g.lineTo(ax + fs * 0.62, 0); g.moveTo(ax + fs * 0.34, -fs * 0.28); g.lineTo(ax + fs * 0.62, 0); g.lineTo(ax + fs * 0.34, fs * 0.28); g.stroke(); g.restore(); y += hb; }
+        if (d.url) { y += gap * 0.8; const fs = m * 0.038, u = prog(t, 0.95 * k, 1.35 * k); setFont(g, 600, fs, K.FONT_UI, -0.012 * fs); g.save(); g.globalAlpha *= Ease.outQuad(u); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = C.text; g.fillText(d.url, W / 2, y + fs * 0.9 + (1 - Ease.outCubic(u)) * 16); g.restore(); }
+      }
+    };
+    const drawScene = (g, S, P, t) => DRAW[S.d.kind] ? DRAW[S.d.kind](g, S, P, t) : (drawViz(g, S, P, t), drawText(g, S, P, t));
+
+    /* ============================================================
+       6. TIMELINE
+       ============================================================ */
+    const priced = v => v.scenes.some(s => isOn(s) && (s.kind === 'offer' || s.kind === 'plans')), priceSig = v => [v.regular, v.promo, v.code, v.off].join('|'), pricesOk = v => v.verified === priceSig(v);
+    function build(v) {
+      const f = FORMATS.find(x => x.id === v.format) || FORMATS[0], C = { ...K.adInks({ bg: v.bg, bg2: v.bg2, accent: v.accent, style: v.style }), accent: v.accent, bg: v.bg };
+      const P = { v, f, W: f.w, H: f.h, C, fps: v.fps, scenes: [], cues: [], draft: priced(v) && !pricesOk(v) }; let t = 0;
+      v.scenes.filter(isOn).forEach((d0, i) => { const d = { ...SCENE, ...d0 }, S = { d, P, i, id: d.id, start: t, dur: d.dur, end: t + d.dur, L: {} }; S.lay = layout(S, P); t += d.dur; P.scenes.push(S); });
+      P.scenes.forEach((S, i) => { const prev = P.scenes[i - 1]; if (!prev) return; const T = TRANS[S.d.trans] || TRANS.rise, tw = S.d.trans === 'cut' ? 0 : Math.min(S.d.tdur, prev.dur * 0.8, S.dur * 0.8); S.tin = { T, tw }; prev.tout = S.tin; });
+      P.dur = t; P.frames = Math.max(1, Math.round(t * P.fps)); return P;
+    }
+    async function prepare(P, tick = () => {}) {
+      const jobs = []; P.scenes.forEach(S => needs(S, P).forEach(n => jobs.push([S, n]))); let done = 0;
+      for (const [S, n] of jobs) {
+        const s = K.screen(S.d.screen), R = S.lay.R, pan = S.d.motion === 'pan', guess = n.img ? 1 : S.d.kind === 'screen' ? Math.min(3, Math.max(1, (R.w / (n.w || 700)) * (pan ? 2.1 : 1) * (S.d.motion === 'zoom' ? 1.4 : 1) * S.d.viz / 100 * 1.04)) : 1.9;
+        S.L[n.slot] = await getLayer({ ...n, scale: Math.ceil(guess * 4) / 4 }); tick(++done, jobs.length);
+      }
+      P.scenes.forEach(S => { S.pc = pace(S); place(S, P); const L = S.L, n = L.a ? L.a.parts.length : 0, end = S.pc.t0 + S.pc.stag * n + S.pc.pd; S.tb = Math.min(S.dur * 0.42, 0.62 / S.pc.sp); S.sw = Math.max(Math.min(end + 0.25, S.dur * 0.62), S.dur * 0.5); });
+      P.cues = []; const cue = (S, at, k) => k && P.cues.push({ t: Math.max(0.16, S.start + at), k });
+      P.scenes.forEach(S => { const k = S.d.kind; if (S.tin) cue(S, -Math.min(0.22, S.tin.tw * 0.45), S.tin.T.sfx); if (k === 'logo' || k === 'outro') cue(S, 0.1, 'logo'); if (k === 'outro' && S.d.cta) cue(S, 0.8 * Math.min(1, S.dur / 2.4), 'pop'); if (S.L.b) cue(S, S.tb, 'pop'); if (S.L.alt) cue(S, S.sw, 'ping'); if (k === 'offer') cue(S, S.pc.t0 + 0.2, 'price'); if (k === 'statement') K.lines(S.d.lines).forEach((l, i, a) => i && cue(S, i * S.dur / a.length, 'tap')); if (['features', 'steps', 'stats', 'courses', 'plans'].includes(k) && S.L.a && S.L.a.parts.length < 9) S.L.a.parts.forEach((p, i) => cue(S, S.pc.t0 + S.pc.stag * i, 'tick')); });
+      P.cues.sort((a, b) => a.t - b.t); P.ready = true; return P;
+    }
+    // Scenes on screen at time t (two of them during a transition)
+    function active(P, t) { const out = P.scenes.filter((S, i) => t >= S.start - (S.tin ? S.tin.tw / 2 : 1e9) && (t < S.end + (S.tout ? S.tout.tw / 2 : 1e9))); if (out.length === 2 && out[1].tin.T.first) out.reverse(); return out; }
+    function camera(S, t, P) { const c = { dx: 0, dy: 0, s: 1, a: 1, x0: 0, x1: 1 }, add = o => { c.dx += o.dx || 0; c.dy += o.dy || 0; c.s *= o.s == null ? 1 : o.s; c.a *= o.a == null ? 1 : o.a; if (o.x0 != null) c.x0 = o.x0; if (o.x1 != null) c.x1 = o.x1; }, i = S.tin, o = S.tout; if (i && i.tw) { const p = prog(t, S.start - i.tw / 2, S.start + i.tw / 2); if (p < 1) add(i.T.in(p, P.W, P.H)); } if (o && o.tw) { const p = prog(t, S.end - o.tw / 2, S.end + o.tw / 2); if (p > 0) add(o.T.out(p, P.W, P.H)); } return c; }
+    function drawOnce(g, t, P) {
+      const { W, H, v, C } = P, on = active(P, t); backdrop(g, t, P); let tag = 0, noteA = 0;
+      on.forEach(S => {
+        const c = camera(S, t, P), solo = S.d.kind === 'logo' || S.d.kind === 'outro'; const vis = c.a * (c.x1 - c.x0) * clamp01(1 - (Math.abs(c.dx) / W + Math.abs(c.dy) / H)); if (!solo) tag = Math.min(1, tag + vis); if (S.lay.noted && S.L.a) noteA = Math.min(1, noteA + vis); if (c.a <= 0.002) return;
+        g.save(); if (c.x0 > 0 || c.x1 < 1) { g.beginPath(); g.rect(W * c.x0, 0, W * (c.x1 - c.x0), H); g.clip(); } g.globalAlpha = c.a; if (c.dx || c.dy || c.s !== 1) { g.translate(W / 2 + c.dx, H / 2 + c.dy); g.scale(c.s, c.s); g.translate(-W / 2, -H / 2); } drawScene(g, S, P, t - S.start); g.restore();
+        if (S.tin && S.tin.T.wipe && c.x0 > 0 && c.x0 < 1) { g.fillStyle = v.accent; g.fillRect(W * c.x0 - 5, 0, 10, H); }
+        if (S.tin && S.tin.T.flash) { const f = 1 - Math.abs(t - S.start) / (S.tin.tw * 0.6); if (f > 0) glow(g, W / 2, H * 0.47, Math.max(W, H) * 0.8, K.mix(v.accent, '#ffffff', 0.35), 0.45 * f * f); }
+      });
+      const m = on[0] ? on[0].lay.m : { x: 72, t: 72, b: 72 };
+      if (v.brand && tag > 0.01) wordmark(g, m.x, m.t + 40, 48, C, { a: tag });
+      if (v.note && noteA > 0.01) { setFont(g, 400, 22, K.FONT_UI, 0); g.save(); g.globalAlpha *= noteA; g.fillStyle = C.dim; g.textBaseline = 'alphabetic'; if (W > H * 1.1) g.fillText('Example data for illustration.', m.x, H - m.b); else { g.textAlign = 'right'; g.fillText('Example data', W - m.x, m.t + 38); } g.restore(); }
+      if (P.draft) { g.save(); setFont(g, 600, 24, K.FONT_UI, 0); const s = 'DRAFT: prices not checked', w = g.measureText(s).width + 44; rr(g, W / 2 - w / 2, 22, w, 50, 25); g.fillStyle = '#f59e0b'; g.fill(); g.fillStyle = '#1a1204'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, W / 2, 48); g.restore(); }
+    }
+    // Fast moves are averaged over a short shutter, like a camera, so they don't stutter at 30 fps
+    const scratch = new Map();
+    function samples(P, t, sh) { let d = 0; active(P, t).forEach(S => { const a = camera(S, t - sh / 2, P), b = camera(S, t + sh / 2, P); d = Math.max(d, Math.hypot(b.dx - a.dx, b.dy - a.dy) + Math.abs(b.s - a.s) * 1000); }); return d < 2 ? 1 : Math.min(18, Math.ceil(d / 6) + 2); }
+    function renderFrame(canvas, t, P, { max = 18 } = {}) {
+      const g = canvas.getContext('2d'), k = canvas.width / P.W, sh = 0.5 / 30, n = Math.min(max, samples(P, t, sh)), go = (c, tt) => { c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1; c.imageSmoothingEnabled = true; drawOnce(c, tt, P); c.setTransform(1, 0, 0, 1, 0, 0); };
+      if (n <= 1) return go(g, t); const key = canvas.width + 'x' + canvas.height; let c = scratch.get(key); if (!c) { c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; if (scratch.size > 4) scratch.clear(); scratch.set(key, c); }
+      const cg = c.getContext('2d'); for (let i = 0; i < n; i++) { go(cg, t + sh * (i / (n - 1) - 0.5)); g.globalAlpha = 1 / (i + 1); g.drawImage(c, 0, 0); } g.globalAlpha = 1;
+    }
+
+    /* ---------- fit to a length ---------- */
+    // Hides the least important scenes when time is short, then shares the time out by how much each scene has to show
+    function fitTo(v, T) {
+      const all = v.scenes.filter(s => s.on); if (!all.length) return 0; const step = v.snap ? 0.5 : 0.1, per = T <= 6 ? 1.6 : T <= 10 ? 2.2 : T <= 16 ? 2.7 : T <= 31 ? 3.1 : 3.7, n = Math.max(Math.min(2, all.length), Math.min(all.length, Math.floor(T / per + 0.01)));
+      const rank = all.map((s, i) => ({ s, r: i === 0 ? -2 : i === all.length - 1 ? -1 : s.r == null ? 50 + i : s.r })).sort((a, b) => a.r - b.r); rank.forEach((x, i) => { x.s.cut = i >= n; });
+      const on = all.filter(s => !s.cut), w = on.map(s => s.kind === 'statement' ? Math.max(1.6, K.lines(s.lines).length * 1.2) : KINDS[s.kind].nat), MIN = T <= 6 ? 1 : 1.5, MAX = T > 45 ? 9 : 7; let d = w.map(() => 0), left = T, free = on.map((_, i) => i);
+      while (free.length) { const sw = free.reduce((a, i) => a + w[i], 0), bad = free.filter(i => { const x = left * w[i] / sw; return x < MIN || x > MAX; }); if (!bad.length) { free.forEach(i => { d[i] = left * w[i] / sw; }); break; } const lowFirst = bad.filter(i => left * w[i] / sw < MIN), b = lowFirst.length ? lowFirst : bad; b.forEach(i => { d[i] = lowFirst.length ? MIN : MAX; left -= d[i]; }); free = free.filter(i => !b.includes(i)); }
+      d = d.map(x => Math.round(x / step) * step); let diff = Math.round((T - d.reduce((a, b) => a + b, 0)) / step), order = d.map((x, i) => i).sort((a, b) => w[b] - w[a]), guard = 0; while (diff && guard++ < 400) { const i = order[guard % order.length], x = d[i] + Math.sign(diff) * step; if (x >= MIN - 1e-6 && x <= MAX + 1e-6) { d[i] = x; diff -= Math.sign(diff); } }
+      on.forEach((s, i) => { s.dur = +d[i].toFixed(2); }); return on.reduce((a, s) => a + s.dur, 0);
+    }
+
+    /* ============================================================
+       7. SOUND
+       Original scores and sound effects, made with Web Audio while you wait. Nothing is sampled
+       or downloaded, so Tradeprint owns the result. The same buffer plays in the preview and
+       goes into the MP4. A track you have a license for can replace the score.
+       ============================================================ */
+    const AUDIO_SR = 48000;
+    const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+    const BEAT = 0.5;   // 120 BPM
+    const CHORDS = [
+      { root: 41, pad: [53, 57, 60, 64], arp: [65, 69, 72, 76, 72, 69, 64, 60] },   // Fmaj7
+      { root: 45, pad: [57, 60, 64, 67], arp: [69, 72, 76, 79, 76, 72, 67, 64] },   // Am7
+      { root: 48, pad: [55, 60, 64, 71], arp: [67, 72, 76, 79, 76, 71, 67, 64] },   // Cmaj7
+      { root: 43, pad: [55, 59, 62, 64], arp: [67, 71, 74, 76, 74, 71, 67, 62] }    // G6
+    ];
+    // Dm9 Bbmaj7 Fmaj7 C6, darker
+    const DARK = [
+      { root: 38, pad: [53, 57, 60, 64], arp: [62, 65, 69, 76, 69, 65, 60, 57] },
+      { root: 46, pad: [53, 58, 62, 65], arp: [65, 70, 74, 77, 74, 70, 62, 58] },
+      { root: 41, pad: [53, 57, 60, 64], arp: [65, 69, 72, 76, 72, 69, 64, 60] },
+      { root: 48, pad: [55, 60, 64, 69], arp: [67, 72, 76, 81, 76, 72, 67, 60] }
+    ];
+    // The three original scores: which parts play, and how loud
+    const SCORES = {
+      drive: { name: 'Drive', chords: CHORDS, drums: 1, clap: 1, hats: 1, bass: 1, arp: 1, pad: 1 },
+      pulse: { name: 'Pulse', chords: DARK, drums: 0.9, clap: 0, hats: 0.7, bass: 1.15, arp: 0.35, pad: 1.1 },
+      calm: { name: 'Calm', chords: CHORDS, drums: 0, clap: 0, hats: 0, bass: 0.55, arp: 0.7, pad: 1.7 }
+    };
+
+    let noiseCache = null;
+    function noiseData() {
+      if (noiseCache) return noiseCache;
+      const r = K.rng(20261016);
+      const n = AUDIO_SR * 2;
+      const L = new Float32Array(n), R = new Float32Array(n);
+      for (let i = 0; i < n; i++) { L[i] = r() * 2 - 1; R[i] = r() * 2 - 1; }
+      noiseCache = { L, R };
+      return noiseCache;
+    }
+
+    function makeNoiseBuffer(ac) {
+      const { L, R } = noiseData();
+      const b = ac.createBuffer(2, L.length, AUDIO_SR);
+      b.copyToChannel(L, 0);
+      b.copyToChannel(R, 1);
+      return b;
+    }
+
+    function makeImpulse(ac, seconds = 2.4, decay = 3.2) {
+      const r = K.rng(7);
+      const n = Math.round(AUDIO_SR * seconds);
+      const b = ac.createBuffer(2, n, AUDIO_SR);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = b.getChannelData(ch);
+        for (let i = 0; i < n; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / n, decay);
+      }
+      return b;
+    }
+
+    // Shapes an AudioParam: [[time, value, 'lin'|'exp'|'set'], ...]
+    function env(param, points) {
+      points.forEach(([t, v, mode]) => {
+        if (mode === 'set') param.setValueAtTime(v, t);
+        else if (mode === 'exp') param.exponentialRampToValueAtTime(Math.max(1e-4, v), t);
+        else param.linearRampToValueAtTime(v, t);
+      });
+    }
+
+    function audioKey(P, s, track) {
+      return JSON.stringify([P.dur, P.scenes.map(S => [S.d.kind, S.start]), P.cues.map(c => [c.k, Math.round(c.t * 1000)]),
+        s.music, s.musicVol, s.sfx, s.sfxVol, track ? track.id : '', s.trackStart || 0]);
+    }
+
+    let audioCacheKey = '', audioCacheBuf = null, audioCacheMeta = null;
+
+    async function renderAudio(P, s, track) {
+      const key = audioKey(P, s, track);
+      if (key === audioCacheKey && audioCacheBuf) return { buffer: audioCacheBuf, meta: audioCacheMeta };
+      const D = P.dur;
+      const length = Math.round(D * AUDIO_SR);
+      const ac = new OfflineAudioContext({ numberOfChannels: 2, length, sampleRate: AUDIO_SR });
+      const noise = makeNoiseBuffer(ac);
+
+      const master = ac.createGain();
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 10;
+      comp.ratio.value = 3.5;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.22;
+      master.connect(comp).connect(ac.destination);
+      env(master.gain, [[0, 0, 'set'], [0.04, 1], [Math.max(0.05, D - 0.75), 1, 'set'], [D, 0]]);
+
+      const reverb = ac.createConvolver();
+      reverb.buffer = makeImpulse(ac);
+      const revOut = ac.createGain();
+      revOut.gain.value = 0.32;
+      reverb.connect(revOut).connect(master);
+
+      const musicBus = ac.createGain();
+      musicBus.gain.value = s.music === 'off' ? 0 : (s.musicVol / 100) * 0.95;
+      musicBus.connect(master);
+      const sfxBus = ac.createGain();
+      sfxBus.gain.value = s.sfx ? (s.sfxVol / 100) * 0.9 : 0;
+      sfxBus.connect(master);
+
+      const noiseSrc = (t, dur, offset = 0) => {
+        const src = ac.createBufferSource();
+        src.buffer = noise;
+        src.loop = true;
+        src.start(t, (offset * 0.37) % 1.5, dur);
+        return src;
+      };
+
+      // Notes are created just before they are heard. Thousands of waiting notes would slow a long video down a lot.
+      const notes = [], at = (t, fn) => notes.push([t, fn]);
+      if (SCORES[s.music]) buildScore(ac, P, musicBus, reverb, noiseSrc, SCORES[s.music], at);
+      if (s.music === 'upload' && track && track.buffer) {
+        const src = ac.createBufferSource();
+        src.buffer = track.buffer;
+        const g = ac.createGain();
+        env(g.gain, [[0, 0, 'set'], [0.06, 1], [Math.max(0.1, D - 1.4), 1, 'set'], [D, 0]]);
+        src.connect(g).connect(musicBus);
+        src.start(0, Math.max(0, Math.min(track.buffer.duration - 0.1, s.trackStart || 0)));
+      }
+      if (s.sfx) P.cues.forEach((c, i) => at(c.t - 0.2, () => playSfx(ac, c.k, Math.max(0, c.t), sfxBus, reverb, noiseSrc, i)));
+
+      notes.sort((a, b) => a[0] - b[0]);
+      let nn = 0;
+      const until = t => { while (nn < notes.length && notes[nn][0] < t) notes[nn++][1](); };
+      if (ac.suspend) { until(1.4); for (let t = 1; t < D - 0.05; t++) ac.suspend(t).then(() => { until(t + 1.4); ac.resume(); }); } else until(1e9);
+      const buffer = await ac.startRendering();
+      // Peak-normalize to -1.5 dBFS so nothing clips after AAC encoding
+      let peak = 0, sum = 0;
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buffer.getChannelData(ch);
+        for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += d[i] * d[i]; }
+      }
+      const target = 0.84;
+      if (peak > 0.0001) {
+        const k = Math.min(target / peak, 4);
+        for (let ch = 0; ch < 2; ch++) { const d = buffer.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] *= k; }
+        peak *= k;
+        sum *= k * k;
+      }
+      const meta = { peak, rms: Math.sqrt(sum / (buffer.length * 2)), silent: peak < 0.0001 };
+      audioCacheKey = key;
+      audioCacheBuf = buffer;
+      audioCacheMeta = meta;
+      return { buffer, meta };
+    }
+
+    function buildScore(ac, P, bus, reverb, noiseSrc, ST, at) {
+      const CHORDS = ST.chords;
+      const D = P.dur;
+      const first = P.scenes[0];
+      const dropAt = first && P.scenes.length > 1 ? first.end : 0;      // drums enter on the first cut
+      const endS = P.scenes.length > 1 ? P.scenes[P.scenes.length - 1] : null;
+      const endAt = endS ? endS.start : D;
+      const barLen = BEAT * 4;
+      const barOf = t => Math.floor((t - dropAt) / barLen);
+      const chordAt = t => CHORDS[((barOf(t) % 4) + 4) % 4];
+
+      // sidechain-style duck for bass and pads
+      const duck = ac.createGain();
+      duck.connect(bus);
+      const padBus = ac.createGain();
+      padBus.gain.value = ST.pad;
+      padBus.connect(duck);
+      const padSend = ac.createGain();
+      padSend.gain.value = 0.45;
+      padBus.connect(padSend).connect(reverb);
+
+      const padFilter = ac.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.Q.value = 0.7;
+      env(padFilter.frequency, [[0, 420, 'set'], [Math.max(0.1, dropAt), 2400, 'exp'], [Math.max(dropAt + 0.1, endAt - 0.1), 2600, 'exp'], [endAt + 0.2, 4200, 'exp'], [D, 1800, 'exp']]);
+      padFilter.connect(padBus);
+
+      // Pads: one voice per chord tone, two detuned saws each
+      const firstBar = barOf(0);
+      for (let b = firstBar; dropAt + b * barLen < D; b++) {
+        const t0 = Math.max(0, dropAt + b * barLen), t1 = Math.min(D, dropAt + (b + 1) * barLen);
+        if (t1 <= t0) continue;
+        const ch = CHORDS[((b % 4) + 4) % 4];
+        at(t0, () => ch.pad.forEach(m => {
+          [-7, 7].forEach(cents => {
+            const o = ac.createOscillator();
+            o.type = 'sawtooth';
+            o.frequency.value = midiHz(m);
+            o.detune.value = cents;
+            const g = ac.createGain();
+            env(g.gain, [[t0, 0, 'set'], [t0 + 0.28, 0.022], [t1, 0.02], [Math.min(D, t1 + 0.45), 0]]);
+            o.connect(g).connect(padFilter);
+            o.start(t0);
+            o.stop(Math.min(D, t1 + 0.5));
+          });
+        }));
+      }
+
+      // Pluck arpeggio in 8ths, quiet in the intro
+      const pluckBus = ac.createGain();
+      pluckBus.gain.value = ST.arp;
+      pluckBus.connect(bus);
+      const delay = ac.createDelay(1);
+      delay.delayTime.value = BEAT * 0.75;
+      const fb = ac.createGain();
+      fb.gain.value = 0.28;
+      const dlp = ac.createBiquadFilter();
+      dlp.type = 'lowpass';
+      dlp.frequency.value = 2600;
+      pluckBus.connect(delay);
+      delay.connect(dlp).connect(fb).connect(delay);
+      const dOut = ac.createGain();
+      dOut.gain.value = 0.32;
+      dlp.connect(dOut).connect(bus);
+      const pSend = ac.createGain();
+      pSend.gain.value = 0.35;
+      pluckBus.connect(pSend).connect(reverb);
+      for (let k = 0; k * BEAT / 2 < D - 0.6; k++) {
+        const t = k * BEAT / 2;
+        if (t >= endAt - BEAT * 2 && t < endAt) continue;   // space for the riser
+        const ch = chordAt(t);
+        const step = Math.round((t - dropAt) / (BEAT / 2));
+        const m = ch.arp[((step % 8) + 8) % 8];
+        const vel = t < dropAt ? 0.05 : t >= endAt ? 0.06 : 0.075;
+        at(t, () => {
+          const o = ac.createOscillator();
+          o.type = 'square';
+          o.frequency.value = midiHz(m);
+          const f = ac.createBiquadFilter();
+          f.type = 'lowpass';
+          f.Q.value = 2;
+          env(f.frequency, [[t, 3800, 'set'], [t + 0.2, 520, 'exp']]);
+          const g = ac.createGain();
+          env(g.gain, [[t, 0, 'set'], [t + 0.004, vel], [t + 0.3, 0.0001, 'exp']]);
+          o.connect(f).connect(g).connect(pluckBus);
+          o.start(t);
+          o.stop(t + 0.32);
+        });
+      }
+
+      // Drums from the first cut. Kick on every beat, claps on 2 and 4, offbeat hats.
+      const kicks = [];
+      const drumEnd = endAt - BEAT;
+      for (let t = dropAt; t < D - 0.8; t += BEAT) {
+        const inBreak = t >= drumEnd && t < endAt;
+        if (inBreak) continue;
+        const afterEnd = t >= endAt;
+        if (afterEnd && t > endAt + BEAT * 5) break;
+        if (ST.drums) kicks.push(t);
+        if (ST.drums || t === endAt) at(t, () => kick(ac, bus, t, (t === endAt ? 1.15 : afterEnd ? 0.7 : 0.85) * (ST.drums || 0.55), noiseSrc));
+        const beatInBar = Math.round((t - dropAt) / BEAT) % 4;
+        if (ST.clap && !afterEnd && (beatInBar === 1 || beatInBar === 3) && t >= dropAt + BEAT * 4) at(t, () => clap(ac, bus, reverb, t, noiseSrc));
+        if (ST.hats && !afterEnd && t + BEAT / 2 < drumEnd) at(t, () => hat(ac, bus, t + BEAT / 2, 0.11 * ST.hats, 0.06, noiseSrc));
+        if (ST.hats && !afterEnd && t >= dropAt + BEAT * 8) at(t, () => { hat(ac, bus, t + BEAT * 0.25, 0.035, 0.03, noiseSrc); hat(ac, bus, t + BEAT * 0.75, 0.035, 0.03, noiseSrc); });
+      }
+      // duck automation
+      duck.gain.setValueAtTime(1, 0);
+      kicks.forEach(t => { duck.gain.setValueAtTime(1, t); duck.gain.linearRampToValueAtTime(0.42, t + 0.012); duck.gain.linearRampToValueAtTime(1, t + 0.24); });
+
+      // Bass: 8th notes on the chord root, low-passed, from the first cut
+      const bassF = ac.createBiquadFilter();
+      bassF.type = 'lowpass';
+      bassF.frequency.value = 340;
+      bassF.Q.value = 0.8;
+      const bassG = ac.createGain();
+      bassG.gain.value = ST.bass;
+      bassF.connect(bassG).connect(duck);
+      for (let t = dropAt; t < Math.min(D - 0.6, endAt + BEAT * 6); t += BEAT / 2) {
+        if (t >= drumEnd && t < endAt) continue;
+        const ch = chordAt(t);
+        const step = Math.round((t - dropAt) / (BEAT / 2)) % 4;
+        const m = ch.root + (step === 2 ? 12 : 0);
+        at(t, () => [['triangle', 0.16, 0], ['sine', 0.2, -12]].forEach(([type, vel, off]) => {
+          const o = ac.createOscillator();
+          o.type = type;
+          o.frequency.value = midiHz(m + off);
+          const g = ac.createGain();
+          env(g.gain, [[t, 0, 'set'], [t + 0.008, vel], [t + 0.2, vel * 0.5], [t + 0.24, 0.0001, 'exp']]);
+          o.connect(g).connect(bassF);
+          o.start(t);
+          o.stop(t + 0.26);
+        }));
+      }
+
+      // Riser into the end card, then the impact and a crash
+      if (endS && endAt > 1.2) {
+        const r0 = endAt - BEAT * 2;
+        const src = noiseSrc(r0, BEAT * 2 + 0.02, 3);
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 3;
+        env(bp.frequency, [[r0, 300, 'set'], [endAt, 6000, 'exp']]);
+        const g = ac.createGain();
+        env(g.gain, [[r0, 0, 'set'], [endAt - 0.02, ST.drums ? 0.32 : 0.12], [endAt, 0]]);
+        src.connect(bp).connect(g).connect(bus);
+        const crash = noiseSrc(endAt, 1.8, 5);
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 4500;
+        const cg = ac.createGain();
+        env(cg.gain, [[endAt, ST.drums ? 0.22 : 0.07, 'set'], [endAt + 1.7, 0.0001, 'exp']]);
+        crash.connect(hp).connect(cg);
+        cg.connect(bus);
+        const cs = ac.createGain();
+        cs.gain.value = 0.5;
+        cg.connect(cs).connect(reverb);
+      }
+    }
+
+    function kick(ac, out, t, vel, noiseSrc) {
+      const o = ac.createOscillator();
+      o.type = 'sine';
+      env(o.frequency, [[t, 150, 'set'], [t + 0.11, 46, 'exp']]);
+      const g = ac.createGain();
+      env(g.gain, [[t, 0, 'set'], [t + 0.003, vel], [t + 0.42, 0.0001, 'exp']]);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + 0.45);
+      const c = noiseSrc(t, 0.012, t * 13);
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 3000;
+      const cg = ac.createGain();
+      env(cg.gain, [[t, 0.09 * vel, 'set'], [t + 0.012, 0.0001, 'exp']]);
+      c.connect(hp).connect(cg).connect(out);
+    }
+
+    function hat(ac, out, t, vel, dec, noiseSrc) {
+      const src = noiseSrc(t, dec + 0.02, t * 7);
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 7600;
+      const g = ac.createGain();
+      env(g.gain, [[t, vel, 'set'], [t + dec, 0.0001, 'exp']]);
+      src.connect(hp).connect(g).connect(out);
+    }
+
+    function clap(ac, out, reverb, t, noiseSrc) {
+      const src = noiseSrc(t, 0.2, t * 5);
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1500;
+      bp.Q.value = 0.9;
+      const g = ac.createGain();
+      env(g.gain, [[t, 0.0001, 'set'], [t + 0.002, 0.18], [t + 0.012, 0.05], [t + 0.014, 0.16], [t + 0.024, 0.05], [t + 0.026, 0.15], [t + 0.17, 0.0001, 'exp']]);
+      src.connect(bp).connect(g).connect(out);
+      const send = ac.createGain();
+      send.gain.value = 0.5;
+      g.connect(send).connect(reverb);
+    }
+
+    function tone(ac, out, t, type, f0, f1, dur, vel, attack = 0.004) {
+      const o = ac.createOscillator();
+      o.type = type;
+      env(o.frequency, [[t, f0, 'set'], [t + dur * 0.6, f1, 'exp']]);
+      const g = ac.createGain();
+      env(g.gain, [[t, 0, 'set'], [t + attack, vel], [t + dur, 0.0001, 'exp']]);
+      o.connect(g).connect(out);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+      return g;
+    }
+
+    function sweep(ac, out, t, dur, f0, f1, f2, vel, noiseSrc, { pan = null, q = 1.2, type = 'bandpass' } = {}) {
+      const src = noiseSrc(t, dur + 0.02, t * 11);
+      const f = ac.createBiquadFilter();
+      f.type = type;
+      f.Q.value = q;
+      env(f.frequency, [[t, f0, 'set'], [t + dur * 0.55, f1, 'exp'], [t + dur, f2, 'exp']]);
+      const g = ac.createGain();
+      env(g.gain, [[t, 0.0001, 'set'], [t + dur * 0.55, vel, 'exp'], [t + dur, 0.0001, 'exp']]);
+      let node = src.connect(f).connect(g);
+      if (pan && ac.createStereoPanner) {
+        const p = ac.createStereoPanner();
+        env(p.pan, [[t, pan[0], 'set'], [t + dur, pan[1]]]);
+        node = node.connect(p);
+      }
+      node.connect(out);
+    }
+
+    function playSfx(ac, kind, t, out, reverb, noiseSrc, i) {
+      const send = ac.createGain();
+      send.gain.value = 0.4;
+      send.connect(reverb);
+      switch (kind) {
+        case 'whip': sweep(ac, out, t, 0.36, 500, 3400, 900, 0.5, noiseSrc, { pan: i % 2 ? [0.6, -0.6] : [-0.6, 0.6], q: 1.4 }); break;
+        case 'swell': sweep(ac, out, t - 0.1, 0.5, 220, 2600, 1400, 0.32, noiseSrc, { type: 'lowpass', q: 0.9 }); break;
+        case 'rise': sweep(ac, out, t, 0.42, 300, 2200, 1600, 0.3, noiseSrc, { q: 1.6 }); break;
+        case 'whoosh': sweep(ac, out, t, 0.44, 380, 1700, 600, 0.36, noiseSrc, { q: 1.1 }); break;
+        case 'impact': {
+          tone(ac, out, t + 0.2, 'sine', 70, 32, 1.4, 0.55, 0.006);
+          sweep(ac, out, t - 0.15, 0.4, 2000, 6000, 3000, 0.16, noiseSrc, { q: 0.8 });
+          break;
+        }
+        case 'pop': {
+          const g = tone(ac, out, t, 'sine', 620, 980, 0.13, 0.22);
+          g.connect(send);
+          break;
+        }
+        case 'tap': {
+          tone(ac, out, t, 'sine', 1900, 1500, 0.035, 0.16, 0.001);
+          tone(ac, out, t, 'triangle', 820, 600, 0.07, 0.12, 0.001);
+          break;
+        }
+        case 'tick': tone(ac, out, t, 'sine', 2400, 2200, 0.03, 0.08, 0.001); break;
+        case 'ping': {
+          tone(ac, out, t, 'sine', 1320, 1320, 0.55, 0.11).connect(send);
+          tone(ac, out, t + 0.09, 'sine', 1980, 1980, 0.5, 0.08).connect(send);
+          break;
+        }
+        case 'strike': sweep(ac, out, t, 0.16, 2500, 6500, 4000, 0.14, noiseSrc, { q: 0.9 }); break;
+        case 'price': {
+          [0, 0.06, 0.12, 0.2].forEach((d, k) => tone(ac, out, t + d, 'sine', midiHz([84, 88, 91, 96][k]), midiHz([84, 88, 91, 96][k]), 0.7, 0.07).connect(send));
+          tone(ac, out, t, 'sine', 110, 55, 0.5, 0.3, 0.004);
+          break;
+        }
+        case 'logo': {
+          sweep(ac, out, t, 0.9, 200, 1800, 900, 0.18, noiseSrc, { type: 'lowpass', q: 0.7 });
+          [65, 72, 76].forEach((m, k) => tone(ac, out, t + 0.05 * k, 'sine', midiHz(m), midiHz(m), 1.2, 0.05, 0.08).connect(send));
+          break;
+        }
+        default: break;
+      }
+    }
+
+    // A licensed track the user uploads (kept in memory only)
+    let userTrack = null;
+    async function loadUserTrack(file) {
+      const buf = await file.arrayBuffer();
+      const ac = new OfflineAudioContext({ numberOfChannels: 2, length: AUDIO_SR, sampleRate: AUDIO_SR });
+      const decoded = await ac.decodeAudioData(buf);
+      userTrack = { id: `${file.name}:${file.size}:${file.lastModified}`, name: file.name, buffer: decoded };
+      return userTrack;
+    }
+
+    /* ============================================================
+       8. PRESETS
+       r = how soon a scene is dropped when the video gets shorter (1 stays longest).
+       The first and last scenes always stay.
+       ============================================================ */
+    const theme = id => { const t = K.THEMES.find(x => x.id === id) || K.THEMES[0]; return { theme: t.id, bg: t.bg, bg2: t.bg2, accent: t.accent, style: t.style }; };
+    const BASE = { preset: '', format: 'story', ...theme('signal'), strength: 80, appTheme: 'auto', brand: true, note: true, speed: 1, snap: true, length: 15, data: {}, regular: K.OFFER.regular, promo: K.OFFER.promo, code: K.OFFER.code, off: K.OFFER.off, verified: '', music: 'drive', musicVol: 70, sfx: true, sfxVol: 60, trackStart: 0, licenseOk: false, licenseNote: '', fps: 30, quality: 'high', scenes: [] };
+    const s = (kind, o = {}) => ({ kind, ...o });
+    const scr = (screen, headline, o = {}) => ({ kind: 'screen', screen, headline, ...o });
+    const FIN = (o = {}) => ({ kind: 'outro', headline: K.SLOGAN, sub: '', cta: 'Start for free', url: 'tradeprint.ai', trans: 'flash', tdur: 0.6, ...o });
+    const SPOT = {   // One scene per feature: used by the feature presets and by Add scene
+      journal: scr('day', 'Every trade,\n[with its context.]', { label: 'Trading journal' }),
+      dashboard: scr('dashboard', 'Start your day\n[with a plan.]', { label: 'Dashboard', motion: 'pan' }),
+      market: scr('market', 'Know what moves\n[the market today.]', { label: 'News and market hours', screen2: 'econ' }),
+      rules: scr('rulestoday', 'Set your rules.\n[See if you follow them.]', { label: 'Trading rules' }),
+      checklist: scr('checklist', 'Is it your setup?\n[Check first.]', { label: 'Execution Checklist', state: 'switch' }),
+      playbook: scr('playbook', 'Write it down.\n[Trade it the same way.]', { label: 'Playbook' }),
+      simulator: scr('simulator', 'How bad can a\n[good system get?]', { label: 'Monte Carlo simulator' }),
+      calendar: scr('calweeks', 'Your month,\n[day by day.]', { label: 'P&L calendar' }),
+      multi: scr('logtrade', 'One trade.\n[Every account.]', { label: 'Multi-account logging', screen2: 'multiaccount' }),
+      accounts: scr('accounts', 'Live, prop, paper.\n[Kept apart.]', { label: 'Account types' }),
+      academy: scr('academyduo', 'Learn to trade.\n[For free.]', { label: 'Tradeprint Academy' }),
+      analytics: scr('tpahero', 'See where your\n[edge comes from.]', { label: 'Your Tradeprint', screen2: 'standout' }),
+      prop: scr('propcenter', 'Every prop account.\n[One command center.]', { label: 'Prop Firm Command Center' }),
+      mentorship: scr('mentors', 'Your trading.\n[Their guidance.]', { label: 'Mentorship', screen2: 'feedback' }),
+      prints: scr('prints', 'Share the trade.\n[Not just the P&L.]', { label: 'Prints' }),
+      calculator: scr('calculator', 'Know the risk\n[before the entry.]', { label: 'Futures calculator' })
+    };
+    const spot = (id, o = {}) => ({ ...SPOT[id], ...o });
+    const V = (id, name, cat, len, v, scenes) => ({ id, name, cat, len, v, scenes });
+    const CATS = [['brand', 'Brand'], ['feature', 'Features'], ['prop', 'Prop firms'], ['academy', 'Academy'], ['news', 'Announcements'], ['price', 'Free and Pro']];
+    const PRESETS = [
+      V('fingerprint', 'Discover your trading fingerprint', 'brand', 15, { ...theme('signal') }, [
+        s('logo', { headline: 'Your trading journal' }), s('statement', { lines: 'Every trader|has a pattern.\n[This is yours.]', r: 6 }), spot('analytics', { headline: 'See how you\n[really trade.]', r: 1 }),
+        scr('heatmap', 'Which hours\n[pay you.]', { label: 'Weekday and hour', r: 3 }), scr('best', 'Which setups\n[work.]', { label: 'Where you do best', screen2: 'worst', r: 4 }), scr('discipline', 'What breaking\n[a rule costs.]', { label: 'Discipline', r: 2 }), spot('journal', { r: 7 }), spot('calendar', { r: 8 }), spot('rules', { r: 9 }), spot('checklist', { r: 10 }), spot('simulator', { r: 11 }), FIN({ art: true })]),
+      V('whatis', 'What is Tradeprint?', 'brand', 30, { ...theme('graphite') }, [
+        s('title', { headline: 'What is\n[Tradeprint?]', sub: 'A trading journal that checks your rules and shows your edge.', art: true }), spot('journal', { headline: 'It\'s a\n[trading journal.]', r: 1 }), spot('dashboard', { headline: 'It plans\n[your session.]', r: 3 }), spot('rules', { headline: 'It checks\n[your rules.]', r: 4 }), spot('checklist', { headline: 'It confirms\n[your setup.]', r: 5 }), spot('analytics', { headline: 'It shows you\n[your edge.]', r: 2 }), spot('simulator', { headline: 'It tests\n[your system.]', r: 7 }), spot('prop', { headline: 'It tracks your\n[prop accounts.]', r: 6 }), spot('academy', { headline: 'It even\n[teaches you.]', r: 8 }), FIN()]),
+      V('tradingday', 'Your trading day with Tradeprint', 'brand', 30, { ...theme('steel'), music: 'pulse' }, [
+        s('title', { headline: 'Your trading day\n[with Tradeprint.]', sub: 'From the open to the review.' }), spot('market', { label: 'Before the open', headline: 'Check the news\n[and the hours.]', r: 2 }), spot('rules', { label: 'Before the open', headline: 'Read your\n[own rules.]', r: 4 }), spot('checklist', { label: 'Before the entry', headline: 'Confirm\n[the setup.]', r: 1 }), spot('multi', { label: 'After the trade', headline: 'Log it once,\n[for every account.]', r: 3 }), spot('journal', { label: 'After the close', headline: 'Review\n[the day.]', r: 5 }), spot('analytics', { label: 'End of the week', headline: 'See what\n[actually worked.]', r: 6 }), spot('simulator', { label: 'On the weekend', headline: 'Test one\n[change.]', r: 8 }), spot('calendar', { label: 'End of the month', r: 7 }), FIN()]),
+      V('edge', 'Discover your trading edge', 'brand', 15, { ...theme('steel') }, [
+        s('statement', { lines: 'You have an edge.\nDo you know|[where it is?]' }), scr('best', 'Your best\n[setups.]', { label: 'Where you do best', r: 1 }), scr('heatmap', 'Your best\n[hours.]', { label: 'Weekday and hour', r: 2 }), scr('confluences', 'What adds to\n[your odds.]', { label: 'Confluences', r: 4 }), scr('worst', 'And what\n[to stop doing.]', { label: 'Where you do worst', r: 3 }), scr('anatomy', 'Winners against\n[losers.]', { label: 'Trade anatomy', r: 6 }), scr('months', 'Month\n[after month.]', { label: 'Consistency', r: 7 }), spot('simulator', { r: 5 }), FIN({ headline: 'Discover your\n[trading edge.]' })]),
+      V('discipline', 'Build your trading discipline', 'brand', 15, { ...theme('graphite'), music: 'pulse' }, [
+        s('title', { headline: 'Build your\n[trading discipline.]', sub: 'Rules only work if you check them.' }), scr('rules', 'Set\n[your rules.]', { label: 'Trading rules', r: 2 }), spot('checklist', { headline: 'Wait for\n[your setup.]', r: 1 }), spot('rules', { headline: 'Know when\n[to stop.]', label: 'Today\'s Rules', r: 3 }), scr('adherence', 'See how often\n[you follow them.]', { label: 'Rule adherence', screen2: 'rules', r: 4 }), scr('discipline', 'And what it\n[costs when you don\'t.]', { label: 'Discipline', r: 5 }), scr('whatif', 'What if you had\n[stopped at two?]', { label: 'What-If', r: 6 }), spot('journal', { r: 7 }), FIN({ headline: 'Trade your plan.\n[Prove it.]' })]),
+      V('journal', 'Trading journal promo', 'brand', 15, { ...theme('violet') }, [
+        s('statement', { lines: 'Still journaling|in a spreadsheet?\nThere is a|[better way.]' }), spot('journal', { headline: 'Log every\n[trade.]', screen: 'logtrade', r: 2 }), scr('trades', 'Find any\n[trade.]', { label: 'Trades', r: 4 }), spot('calendar', { r: 3 }), spot('rules', { headline: 'It checks\n[your rules.]', r: 1 }), spot('analytics', { r: 5 }), scr('notes', 'Write the\n[weekly review.]', { label: 'Notes', r: 6 }), scr('phone', 'On any\n[screen.]', { label: 'Works on your phone', screen2: 'phonecal', r: 7 }), FIN({ headline: 'A better\n[trading journal.]' })]),
+      V('showcase', 'Full showcase', 'brand', 60, { ...theme('signal') }, [
+        s('logo', { headline: 'The trading journal that shows your edge' }), s('title', { headline: 'One place for\n[your whole process.]', sub: 'Plan, trade, log, review.', art: true, r: 12 }), spot('dashboard', { r: 1 }), spot('market', { r: 6 }), spot('rules', { r: 3 }), spot('checklist', { r: 2 }), spot('multi', { r: 9 }), spot('journal', { r: 5 }), spot('playbook', { r: 11 }), spot('simulator', { r: 8 }), spot('analytics', { r: 4 }), spot('prop', { r: 7 }), spot('mentorship', { r: 13 }), spot('academy', { r: 10 }), s('features', { headline: 'Free to\n[start.]', features: ['journal', 'rules', 'checklist', 'simulator', 'market', 'academy'], r: 14 }), FIN({ art: true })]),
+      V('clip', 'Five-second logo clip', 'brand', 5, { ...theme('print') }, [s('logo', { headline: 'Trading journal' }), spot('analytics', { label: '', r: 1 }), FIN({ cta: '', sub: '' })]),
+
+      V('dash', 'Dashboard', 'feature', 15, { ...theme('signal') }, [s('title', { headline: 'The new\n[Tradeprint dashboard.]', sub: 'Your market, rules and checklist on one screen.' }), spot('dashboard', { r: 1 }), spot('market', { screen2: '', r: 3 }), spot('rules', { r: 2 }), spot('checklist', { r: 4 }), scr('snapshot', 'Today, this week,\n[this month.]', { label: 'Performance Snapshot', r: 5 }), FIN({ headline: 'Start every session\n[with a plan.]' })]),
+      V('checklistv', 'Execution Checklist', 'feature', 10, { ...theme('graphite') }, [s('statement', { lines: 'Is it your setup?\nOr just|[a candle?]' }), spot('checklist', { headline: 'Check before\n[you click.]', r: 1 }), s('steps', { headline: 'Three kinds of\n[conditions.]', lines: 'Required | All of them must be true\nOptional | They add confidence\nDisqualifying | One of them ends it', r: 2 }), spot('playbook', { r: 3 }), FIN({ headline: 'Trade the plan,\n[not the candle.]' })]),
+      V('rulesv', 'Trading rules', 'feature', 10, { ...theme('paper'), music: 'calm' }, [s('title', { headline: 'Rules you\n[actually follow.]', sub: 'Checked against every trade you log.' }), scr('rules', 'Set them\n[once.]', { label: 'Trading rules', r: 1 }), spot('rules', { headline: 'Watch them\n[live.]', r: 2 }), scr('adherence', 'See how often\n[you follow them.]', { label: 'Rule adherence', screen2: 'rules', r: 3 }), FIN()]),
+      V('playbookv', 'Playbook and simulator', 'feature', 15, { ...theme('violet') }, [s('title', { headline: 'Write it.\nRun it.\n[Test it.]' }), spot('playbook', { r: 1 }), scr('strategies', 'See which one\n[pays.]', { label: 'Strategies', r: 4 }), spot('simulator', { r: 2 }), scr('whatif', 'What if you had\n[stopped at two?]', { label: 'What-If', r: 3 }), FIN()]),
+      V('marketv', 'News and market hours', 'feature', 10, { ...theme('steel'), music: 'pulse' }, [s('statement', { lines: 'CPI at 8:30.\nDid you|[know?]' }), spot('market', { r: 1 }), scr('hours', 'Holidays and\n[early closes.]', { label: 'Market hours', r: 2 }), spot('calendar', { headline: 'On your calendar\n[too.]', r: 3 }), FIN({ headline: 'No more\n[surprises.]' })]),
+      V('multiv', 'Multi-account logging', 'feature', 10, { ...theme('signal') }, [s('title', { headline: 'Copy trading?\n[Log it once.]' }), spot('multi', { r: 1 }), spot('accounts', { r: 2 }), FIN({ headline: 'One trade.\n[Every account.]' })]),
+      V('analyticsv', 'Your Tradeprint', 'feature', 15, { ...theme('signal') }, [s('title', { headline: 'This is your\n[Tradeprint.]', sub: 'Built from the trades you log.', art: true }), scr('identity', 'What you\n[do best.]', { label: 'Your Tradeprint', r: 1 }), spot('analytics', { r: 2 }), scr('heatmap', 'When you\n[trade well.]', { label: 'Weekday and hour', r: 3 }), scr('discipline', 'What discipline\n[is worth.]', { label: 'Discipline', r: 4 }), scr('anatomy', 'How winners\n[differ.]', { label: 'Trade anatomy', r: 5 }), scr('months', 'And if it\n[lasts.]', { label: 'Consistency', r: 6 }), FIN()]),
+      V('mentorv', 'Mentorship', 'feature', 10, { ...theme('violet'), music: 'calm' }, [s('title', { headline: 'A mentor who sees\n[the real trades.]' }), spot('mentorship', { headline: 'Choose what\n[they can see.]', r: 1 }), scr('reviewqueue', 'Ask for\n[a review.]', { label: 'Mentor View', r: 2 }), FIN({ sub: 'Mentors join free.' })]),
+
+      V('propv', 'Prop Firm Command Center', 'prop', 15, { ...theme('steel') }, [s('title', { headline: 'Prop Firm\n[Command Center.]', sub: 'Every evaluation and funded account in one place.' }), spot('prop', { label: '', r: 1 }), scr('propcard', 'Know how close\n[the floor is.]', { label: 'Drawdown', motion: 'zoom', r: 2 }), scr('propfunded', 'And how close\n[the payout is.]', { label: 'Funded', r: 4 }), scr('propfinance', 'What it all\n[really cost.]', { label: 'Financial Overview', r: 3 }), spot('rules', { headline: 'With rules for\n[each account.]', r: 5 }), spot('multi', { r: 6 }), FIN({ headline: 'Every prop account.\n[One command center.]' })]),
+      V('propcost', 'What did prop firms cost you?', 'prop', 10, { ...theme('profit'), music: 'pulse' }, [s('statement', { lines: 'Evaluations.\nResets.\nActivation fees.\nDid you ever|[add them up?]' }), scr('propfinance', 'Now you\n[can.]', { label: 'Prop Firm Command Center', r: 1 }), spot('prop', { r: 2 }), FIN({ headline: 'Know your\n[real numbers.]' })]),
+
+      V('academyv', 'Introducing Tradeprint Academy', 'academy', 15, { ...theme('violet') }, [s('title', { headline: 'Introducing\n[Tradeprint Academy.]', sub: 'Learn to trade, inside your trading journal.' }), s('stats', { headline: 'Completely\n[free.]', lines: '12 | courses\n161 | lessons\n$0 | with a free account', r: 1 }), spot('academy', { headline: 'Pick\n[a course.]', label: '', r: 2 }), scr('lesson', 'Short,\n[clear lessons.]', { label: 'Lessons', r: 4 }), scr('quiz', 'Check what\n[you learned.]', { label: 'Knowledge checks', state: 'switch', r: 3 }), s('courses', { headline: 'From basics to\n[order flow.]', r: 5 }), FIN({ headline: 'Learn to trade.\n[For free.]', cta: 'Start learning' })]),
+      V('freeedu', 'Free trading education', 'academy', 10, { ...theme('lavender'), music: 'calm' }, [s('statement', { lines: 'Learning to trade\ndoesn\'t have to|[cost anything.]' }), s('courses', { headline: '12 courses.\n[161 lessons.]', r: 1 }), scr('lesson', 'Lessons you\n[can finish.]', { label: 'Short lessons', r: 2 }), FIN({ headline: 'Free trading\n[education.]', cta: 'Start learning' })]),
+      V('quizv', 'Can you answer this?', 'academy', 10, { ...theme('signal') }, [scr('quiz', 'Can you answer\n[this one?]', { label: 'Quick check', state: 'switch' }), scr('lesson', 'Here\'s\n[why.]', { label: 'Tradeprint Academy', r: 1 }), FIN({ headline: '161 lessons.\n[All free.]', cta: 'Start learning' })]),
+
+      V('newfeat', 'New feature', 'news', 10, { ...theme('signal') }, [s('title', { label: 'New', headline: 'New in Tradeprint:\n[Execution Checklist.]' }), spot('checklist', { label: '', headline: 'Confirm it\n[before you take it.]', r: 1 }), s('steps', { headline: 'How it\n[works.]', lines: '1 | Write your conditions once\n2 | Keep it open next to your chart\n3 | Tick them off before you click', r: 2 }), FIN({ headline: 'Try it\n[today.]', cta: 'Open Tradeprint' })]),
+      V('bignews', 'The new Tradeprint', 'news', 30, { ...theme('signal') }, [s('logo', { headline: 'Now with a lot more' }), s('statement', { lines: 'New dashboard.\nNew analytics.\nNew playbook.\n[Same slogan.]', r: 4 }), spot('dashboard', { label: 'New dashboard', r: 1 }), spot('analytics', { label: 'New analytics', r: 2 }), spot('checklist', { label: 'New', r: 3 }), spot('prop', { label: 'New', r: 5 }), spot('market', { label: 'New', r: 7 }), spot('academy', { label: 'New', r: 6 }), spot('multi', { label: 'New', r: 8 }), FIN()]),
+      V('announce', 'Text announcement', 'news', 5, { ...theme('print') }, [s('title', { label: 'Announcement', headline: 'Write your\n[news here.]', sub: 'One line on what changed.' }), FIN({ headline: '', cta: 'Read more' })]),
+
+      V('freepro', 'Free and Pro', 'price', 15, { ...theme('graphite') }, [s('title', { headline: 'Free or [Pro?]', sub: 'Here is what you get.' }), s('features', { headline: 'Free,\n[no card needed.]', features: ['journal', 'rules', 'checklist', 'simulator', 'market', 'academy'], r: 2 }), s('features', { headline: 'Pro adds\n[the why.]', features: ['analytics', 'prop', 'mentorship', 'prints', 'calculator'], r: 3 }), s('plans', { headline: 'Side\n[by side.]', r: 1 }), FIN({ headline: 'Start free.\n[Go Pro when you\'re ready.]' })]),
+      V('offerv', 'Pro with a code', 'price', 10, { ...theme('signal') }, [s('title', { headline: 'The full picture of\n[how you trade.]' }), spot('analytics', { label: 'Tradeprint Pro', r: 2 }), spot('prop', { label: 'Tradeprint Pro', r: 3 }), s('offer', { headline: '35% off\n[with a code.]', r: 1 }), FIN({ headline: 'Go [Pro.]', cta: 'Get Tradeprint Pro' })]),
+      V('freeplan', 'Everything in the free plan', 'price', 15, { ...theme('paper'), music: 'calm' }, [s('statement', { lines: 'All of this|is [free.]\nReally.' }), spot('journal', { r: 1 }), spot('rules', { r: 2 }), spot('checklist', { r: 3 }), spot('simulator', { r: 4 }), spot('market', { screen2: '', r: 6 }), spot('academy', { r: 5 }), FIN({ headline: 'Start\n[for free.]', sub: 'No card needed.' })])
+    ];
+    const clone = o => JSON.parse(JSON.stringify(o));
+    let uid = Date.now() % 1e6; const newId = () => 's' + (++uid).toString(36);
+    const FLOW = ['rise', 'whip', 'zoom', 'push', 'whipUp', 'wipe'];
+    const makeScene = (o, i = 1) => ({ ...clone(SCENE), id: newId(), trans: FLOW[i % FLOW.length], dur: KINDS[o.kind].nat, ...clone(o) });
+    function fromPreset(p, keep = {}) { const v = { ...clone(BASE), ...clone(p.v), preset: p.id, length: p.len, ...keep }; v.scenes = p.scenes.map((o, i) => makeScene(o, i)); fitTo(v, v.length); return v; }
+
+
+    /* ============================================================
+       9. STATE, CONTROLS, PLAYER, TIMELINE (saved in this browser only)
+       ============================================================ */
+    const KEY = 'tp_video_studio_v3';
+    let v = null, sel = '', tab = 'scene', guide = 'off', P = null, T = 0, playing = false, solo = false, muted = false, loop = true, sound = null;
+
+    // Uploaded pictures live in IndexedDB: they are too large for localStorage
+    const idb = { open: () => new Promise((r, j) => { const q = indexedDB.open('tp_video_studio', 1); q.onupgradeneeded = () => q.result.createObjectStore('img'); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); }), async all() { const db = await this.open(); return new Promise(r => { const s = db.transaction('img').objectStore('img'), k = s.getAllKeys(), a = s.getAll(); a.onsuccess = () => r(k.result.map((x, i) => [x, a.result[i]])); }); }, async put(k, x) { const db = await this.open(); db.transaction('img', 'readwrite').objectStore('img').put(x, k); }, async del(k) { const db = await this.open(); db.transaction('img', 'readwrite').objectStore('img').delete(k); } };
+
+    const norm = x => { const o = { ...clone(BASE), ...x }; o.scenes = (x.scenes || []).filter(q => KINDS[q.kind]).map(q => ({ ...clone(SCENE), id: newId(), ...q })); if (!o.scenes.length) return fromPreset(PRESETS[0]); return o; };
+    { const st = UI.store.get(KEY, null); v = st && st.v ? norm(st.v) : fromPreset(PRESETS[0]); if (st) { guide = st.guide || 'off'; muted = !!st.muted; } sel = v.scenes[0].id; }
+    const put = x => { const im = x.images; if (im) Object.entries(im).forEach(([k, d]) => { images.set(k, d); idb.put(k, d).catch(() => {}); }); const y = { ...x }; delete y.images; v = norm(y); if (!v.scenes.some(q => q.id === sel)) sel = v.scenes[0].id; all(); };
+    const hist = UI.history(() => v, put), save = now => { UI.store.set(KEY, { v, guide, muted }); hist.mark(now === true); };
+    const withImages = () => { const im = {}; v.scenes.forEach(q => { if (q.img && images.get(q.img)) im[q.img] = images.get(q.img); }); return { ...clone(v), images: im }; };
+    const scene = () => v.scenes.find(q => q.id === sel) || v.scenes[0], idx = () => v.scenes.indexOf(scene()), live = () => P && P.scenes.find(S => S.id === sel);
+    const total = () => v.scenes.filter(isOn).reduce((a, q) => a + q.dur, 0), nameOf = q => q.name || (q.kind === 'screen' ? K.screen(q.screen).name : q.kind === 'title' || q.kind === 'outro' || q.kind === 'logo' ? KINDS[q.kind].name : (q.headline || KINDS[q.kind].name).replace(/[\[\]]/g, '').replace(/\n/g, ' '));
+    const secs = t => `${(Math.round(t * 10) / 10).toFixed(1).replace(/\.0$/, '')} s`, clock = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+
+    /* ---------- presets ---------- */
+    const ICONS = { brand: 'tradeprint', feature: 'dashboard', prop: 'prop', academy: 'academy', news: 'news', price: 'dollar' };
+    function gallery() { $('#gal').innerHTML = CATS.map(([c, n]) => `<h3>${n}</h3>${PRESETS.filter(p => p.cat === c).map(p => { const t = theme(p.v.theme); return `<button type="button" class="pre" data-pre="${p.id}" aria-pressed="${p.id === v.preset}"><i style="--b:${t.style === 'gradient' || t.style === 'glow' ? `linear-gradient(150deg,${t.bg},${t.bg2})` : t.bg};--ac:${t.accent}">${UI.ic(ICONS[c])}</i><span>${esc(p.name)}<small>${p.len} s, ${p.scenes.length} scenes</small></span></button>`; }).join('')}`).join(''); }
+    $('#gal').addEventListener('click', e => { const b = e.target.closest('[data-pre]'); if (!b) return; pause(); v = fromPreset(PRESETS.find(p => p.id === b.dataset.pre), { format: v.format, data: v.data, fps: v.fps, quality: v.quality, snap: v.snap, regular: v.regular, promo: v.promo, code: v.code, off: v.off, verified: v.verified }); sel = v.scenes[0].id; T = 0; solo = false; tab = 'scene'; $('#left').classList.remove('open'); all(); seek(settled(P && P.scenes[0])); });
+
+    /* ---------- top of the preview ---------- */
+    const ZONES = { reels: ['Reels', [[0, 0, 1080, 230, 'Reels header'], [0, 1440, 1080, 480, 'Caption, username, audio'], [940, 860, 140, 580, 'Buttons']]], tiktok: ['TikTok', [[0, 0, 1080, 200, 'TikTok header'], [0, 1500, 1080, 420, 'Caption and sound'], [930, 760, 150, 740, 'Buttons']]], shorts: ['Shorts', [[0, 0, 1080, 190, 'Shorts header'], [0, 1520, 1080, 400, 'Title and channel'], [950, 900, 130, 620, 'Buttons']]] };
+    function bar() { $('#bar').innerHTML = `<button type="button" class="btn sm only-sm" id="openLeft">Presets</button><div class="seg" role="group" aria-label="Video shape">${FORMATS.map(f => `<button type="button" data-fmt="${f.id}" aria-pressed="${f.id === v.format}" title="${esc(f.sub)}, ${f.w} × ${f.h}"><i style="width:${Math.round(13 * Math.sqrt(f.w / f.h))}px;height:${Math.round(13 * Math.sqrt(f.h / f.w))}px"></i>${f.name}</button>`).join('')}</div>${v.format === 'story' ? `<div class="f"><select id="guide" aria-label="Safe zones"><option value="off">Safe zones off</option>${Object.entries(ZONES).map(([k, z]) => `<option value="${k}"${guide === k ? ' selected' : ''}>${z[0]}</option>`).join('')}</select></div>` : ''}`; }
+    $('#bar').addEventListener('click', e => { const b = e.target.closest('[data-fmt]'); if (b) { v.format = b.dataset.fmt; bar(); stage(); rebuild(); save(); } if (e.target.closest('#openLeft')) $('#left').classList.toggle('open'); });
+    $('#bar').addEventListener('change', e => { if (e.target.id === 'guide') { guide = e.target.value; zones(); save(); } });
+    const cv = $('#cv');
+    function stage() { const f = FORMATS.find(x => x.id === v.format), vp = $('#vp'), k = Math.max(0.05, Math.min((vp.clientWidth - 36) / f.w, (vp.clientHeight - 32) / f.h)), w = Math.floor(f.w * k), h = Math.floor(f.h * k); $('#shell').style.width = w + 'px'; $('#shell').style.height = h + 'px'; const pw = Math.min(f.w, Math.round(w * Math.min(2, devicePixelRatio || 1))); if (cv.width !== pw || Math.abs(cv.height - pw * f.h / f.w) > 1) { cv.width = pw; cv.height = Math.round(pw * f.h / f.w); } zones(); draw(); }
+    function zones() { const z = v.format === 'story' && ZONES[guide], k = $('#shell').clientWidth / 1080; $('#zones').innerHTML = z ? z[1].map(a => `<div class="zone" style="left:${a[0] * k}px;top:${a[1] * k}px;width:${a[2] * k}px;height:${a[3] * k}px"><span>${a[4]}</span></div>`).join('') : ''; }
+    new ResizeObserver(() => { stage(); if (P) track(); }).observe($('#vp'));
+
+    /* ---------- settings ---------- */
+    const get = k => k.startsWith('v.') ? v[k.slice(2)] : k.startsWith('data.') ? (v.data[k.slice(5)] ?? K.DATA_DEFAULTS[k.slice(5)]) : k === 'intro' ? v.scenes.filter(isOn)[0]?.dur : k === 'outro' ? v.scenes.filter(isOn).slice(-1)[0]?.dur : scene()[k];
+    const F = l => UI.fields(l, get), G = UI.group, TR = Object.entries(TRANS).map(([k, t]) => [k, t.name]);
+    function controls() {
+      const q = scene(), on = v.scenes.filter(isOn), first = on[0] === q; let h = '';
+      $('#tabs').innerHTML = [['scene', 'Scene'], ['video', 'Whole video'], ['sound', 'Sound'], ['data', 'Sample data']].map(([i, n]) => `<button type="button" role="tab" aria-selected="${i === tab}" data-tab="${i}">${n}</button>`).join('');
+      if (tab === 'scene') {
+        const k = q.kind, viz = KINDS[k].viz, scr = K.screen(q.screen);
+        h = `<div class="sc-h">${esc(nameOf(q))}<small>Scene ${v.scenes.indexOf(q) + 1} of ${v.scenes.length}${isOn(q) ? '' : ', hidden'}</small></div>`;
+        if (k === 'screen') h += G('s-screen', 'App screen', F([{ key: 'screen', label: 'Screen', type: 'select', groups: UI.screenOptions() }, { key: 'screen2', label: 'Second screen', type: 'select', groups: [['', [['', 'None']]], ...UI.screenOptions()] }, scr.alt && { key: 'state', label: 'Show', type: 'seg', options: [['a', 'Before'], ['b', scr.altName], ['switch', 'Change midway']] }, { key: 'motion', label: 'Movement', type: 'select', options: MOTIONS }]), { on: true });
+        if (k === 'image') h += G('s-img', 'Your image', `<div class="chips"><label class="btn sm">${q.img ? 'Replace image' : 'Upload image'}<input type="file" id="imgIn" accept="image/*" hidden></label>${q.img ? '<button type="button" class="btn sm quiet" id="imgRm">Remove</button>' : ''}</div><div class="hint">Check it for private emails, names and balances first. It stays in this browser.</div>` + F([{ key: 'motion', label: 'Movement', type: 'select', options: MOTIONS.filter(m => m[0] !== 'build') }]), { on: true });
+        if (k === 'features') h += G('s-feat', 'Features', `<div class="feat">${K.FEATURES.map(f => `<label><input type="checkbox" data-feat="${f.id}"${q.features.includes(f.id) ? ' checked' : ''}>${esc(f.name)}<em>${f.plan === 'pro' ? 'Pro' : 'Free'}</em></label>`).join('')}</div>`, { on: true, meta: `${q.features.length} selected` });
+        if (k === 'offer' || k === 'plans') h += G('s-price', 'Prices', priceUi(k), { on: true });
+        h += G('s-text', 'Text', F([
+          k === 'statement' && { key: 'lines', label: 'Lines', type: 'textarea', rows: 4, hint: 'Each line gets its own moment. Use | for a break inside one. <b>[Brackets]</b> use the accent color.' },
+          k === 'stats' && { key: 'lines', label: 'Numbers', type: 'textarea', rows: 3, hint: 'One per line: number | what it means' }, k === 'steps' && { key: 'lines', label: 'Steps', type: 'textarea', rows: 4, hint: 'One per line: label | title | detail' },
+          k !== 'logo' && k !== 'outro' && k !== 'statement' && { key: 'label', label: 'Label', max: 34 },
+          k !== 'statement' && { key: 'headline', label: k === 'logo' ? 'Line under the name' : 'Headline', type: 'textarea', rows: 2, max: 70, hint: k === 'logo' ? '' : 'New line = line break. <b>[Brackets]</b> use the accent color.' },
+          k !== 'logo' && k !== 'statement' && { key: 'sub', label: 'Supporting line', type: 'textarea', rows: 2, max: 110 },
+          k === 'outro' && { key: 'cta', label: 'Button', half: true, max: 26 }, k === 'outro' && { key: 'url', label: 'Website', half: true, max: 30 }
+        ]), { on: true });
+        h += G('s-time', 'Timing', F([
+          { key: 'dur', label: 'Scene length', type: 'range', min: 0.5, max: 12, nmax: 30, step: v.snap ? 0.5 : 0.1, unit: 'seconds' },
+          { key: 'speed', label: 'Animation speed', type: 'range', min: 0.5, max: 2.5, step: 0.1, unit: '×', hint: 'How quickly things appear. The scene length stays the same.' },
+          !first && { key: 'trans', label: 'Transition into this scene', type: 'select', options: TR, half: true }, !first && q.trans !== 'cut' && { key: 'tdur', label: 'Transition length', type: 'range', min: 0.2, max: 1.5, step: 0.1, unit: 'seconds' }
+        ]) + (first ? '' : '<div class="chips"><button type="button" class="btn sm quiet" id="transAll">Use this transition everywhere</button></div>'), { on: true });
+        h += G('s-look', 'Size and position', F([
+          viz && { key: 'place', label: 'Text position', type: 'seg', options: v.format === 'wide' ? [['auto', 'Left'], ['swap', 'Right'], ['top', 'Top'], ['bottom', 'Bottom']] : [['auto', 'Top'], ['bottom', 'Bottom']] }, k === 'title' && { key: 'place', label: 'Text position', type: 'seg', options: [['auto', 'Middle'], ['top', 'Top'], ['bottom', 'Bottom']] }, k === 'statement' && { key: 'place', label: 'Alignment', type: 'seg', options: [['auto', 'Left'], ['center', 'Center']] },
+          k !== 'logo' && { key: 'size', label: 'Text size', type: 'range', min: 50, max: 150, unit: '%' }, viz && { key: 'viz', label: k === 'screen' || k === 'image' ? 'Screen size' : 'Graphic size', type: 'range', min: 50, max: 160, unit: '%' },
+          (k === 'title' || k === 'outro') && { key: 'art', label: 'Draw the fingerprint behind the text', type: 'toggle' }, { key: 'name', label: 'Scene name in the timeline', max: 30, placeholder: nameOf({ ...q, name: '' }) }
+        ]));
+      }
+      if (tab === 'video') {
+        h = G('v-theme', 'Colors and background', UI.themes(v.theme) + F([{ key: 'v.bg', label: 'Background', type: 'color', half: true }, { key: 'v.accent', label: 'Accent', type: 'color', half: true }, { key: 'v.style', label: 'Background style', type: 'select', options: K.STYLES, half: true }, (v.style === 'glow' || v.style === 'gradient') && { key: 'v.bg2', label: 'Second color', type: 'color', half: true }, v.style !== 'plain' && { key: 'v.strength', label: 'Background strength', type: 'range', min: 0, max: 200, unit: '%' }, { key: 'v.appTheme', label: 'App screens', type: 'seg', options: [['auto', 'Match'], ['dark', 'Dark'], ['light', 'Light']] }]), { on: true });
+        h += G('v-time', 'Timing', F([{ key: 'intro', label: 'Intro length', type: 'range', min: 0.5, max: 12, step: v.snap ? 0.5 : 0.1, unit: 'seconds' }, { key: 'outro', label: 'Outro length', type: 'range', min: 0.5, max: 12, step: v.snap ? 0.5 : 0.1, unit: 'seconds' }, { key: 'v.speed', label: 'Animation speed, all scenes', type: 'range', min: 0.5, max: 2.5, step: 0.1, unit: '×' }, { key: 'v.snap', label: 'Keep cuts on the beat', hint: 'Scene lengths move in half seconds, in time with the music.', type: 'toggle' }]), { on: true });
+        h += G('v-show', 'Show', F([{ key: 'v.brand', label: 'Tradeprint name in the corner', type: 'toggle' }, { key: 'v.note', label: 'Example data note', hint: 'A small line under app screens.', type: 'toggle' }]), { on: true });
+        if (priced(v)) h += G('v-price', 'Prices', priceUi('offer'), { on: true });
+      }
+      if (tab === 'sound') {
+        h = G('a-music', 'Music', F([{ key: 'v.music', label: 'Score', type: 'select', options: [...Object.entries(SCORES).map(([k, x]) => [k, `${x.name}, original score`]), ['upload', 'My own licensed track'], ['off', 'No music']] }]) + (v.music === 'upload' ? `<div class="chips"><label class="btn sm">${userTrack ? 'Replace track' : 'Upload track'}<input type="file" id="trackIn" accept="audio/*" hidden></label></div><div class="hint">${userTrack ? esc(userTrack.name) : 'The track is kept only while this page is open.'}</div>` + F([{ key: 'v.trackStart', label: 'Start the track at', type: 'range', min: 0, max: Math.max(60, Math.floor(userTrack ? userTrack.buffer.duration : 60)), step: 0.5, unit: 'seconds' }, { key: 'v.licenseOk', label: 'I have a license to use this track in ads', type: 'toggle' }, { key: 'v.licenseNote', label: 'License note', placeholder: 'Where the license is from', max: 80 }]) : '') + F([v.music !== 'off' && { key: 'v.musicVol', label: 'Music volume', type: 'range', min: 0, max: 100, unit: '%' }]), { on: true });
+        h += G('a-sfx', 'Sound effects', F([{ key: 'v.sfx', label: 'Sound effects', type: 'toggle' }, v.sfx && { key: 'v.sfxVol', label: 'Effects volume', type: 'range', min: 0, max: 100, unit: '%' }]), { on: true }) + '<div class="note" style="margin-top:14px">The scores and effects are made in your browser from scratch, so there is nothing to license.</div>';
+      }
+      if (tab === 'data') h = '<div class="note" style="margin:14px 0 4px">These numbers fill every app screen. Change one and the trades behind it are rebuilt, so the screens always agree with each other.</div>' + K.DATA_FIELDS.map((g, i) => G('data' + i, g.group, F(g.fields.map(f => ({ ...f, key: 'data.' + f.key }))), { on: !i })).join('') + '<div style="padding:16px 0"><button type="button" class="btn quiet" id="resetData">Restore sample data</button></div>';
+      const top = $('#ctl').scrollTop; $('#ctl').innerHTML = h; $('#ctl').scrollTop = top;
+    }
+    const priceUi = k => (pricesOk(v) ? '<div class="note ok">Prices checked. The DRAFT tag is off.</div>' : '<div class="note warn">Check these against checkout. Until you do, the video carries a DRAFT tag.</div>') + F([{ key: 'v.regular', label: 'Regular price', half: true }, k === 'offer' && { key: 'v.promo', label: 'Price with code', half: true }, k === 'offer' && { key: 'v.code', label: 'Code', half: true }, k === 'offer' && { key: 'v.off', label: 'Discount label', half: true }]) + (pricesOk(v) ? '' : '<div class="chips"><button type="button" class="btn sm" id="priceOk">These prices are correct</button></div>');
+
+    UI.bind($('#ctl'), (k, x, o) => {
+      const q = scene();
+      if (k.startsWith('v.')) { const f = k.slice(2); v[f] = x; if (['bg', 'bg2', 'accent', 'style'].includes(f)) { v.theme = ''; document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', 'false')); } if (f === 'snap' && x) { v.scenes.forEach(s => { s.dur = Math.max(0.5, Math.round(s.dur * 2) / 2); }); } }
+      else if (k.startsWith('data.')) { const f = k.slice(5); if (String(x) === String(K.DATA_DEFAULTS[f])) delete v.data[f]; else v.data = { ...v.data, [f]: x }; }
+      else if (k === 'intro' || k === 'outro') { const on = v.scenes.filter(isOn), s = k === 'intro' ? on[0] : on[on.length - 1]; if (s) s.dur = x; }
+      else { q[k] = x; if (k === 'screen') { const s = K.screen(x); if (!s.alt) q.state = 'a'; } }
+      rebuild(k === 'dur' || k === 'intro' || k === 'outro' ? 60 : 180); if (k === 'dur' || k === 'intro' || k === 'outro') { v.length = 0; tlbar(); track(); } if (k === 'name') track(); save(); if (o.redraw) controls();
+    });
+    $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; $('#ctl').scrollTop = 0; controls(); } });
+    $('#ctl').addEventListener('click', e => { const c = s => e.target.closest(s), q = scene(); let b;
+      if ((b = c('[data-theme]'))) Object.assign(v, theme(b.dataset.theme)); else if (c('#transAll')) { v.scenes.forEach(s => { s.trans = q.trans; s.tdur = q.tdur; }); UI.toast('Every scene now uses this transition.'); } else if (c('#imgRm')) { q.img = ''; } else if (c('#priceOk')) v.verified = priceSig(v); else if (c('#resetData')) v.data = {}; else return; controls(); rebuild(); save(); });
+    $('#ctl').addEventListener('change', async e => { const q = scene();
+      if (e.target.dataset.feat) { const s = new Set(q.features); s[e.target.checked ? 'add' : 'delete'](e.target.dataset.feat); q.features = K.FEATURES.map(f => f.id).filter(x => s.has(x)); controls(); rebuild(); save(); }
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      try { if (e.target.id === 'imgIn') { const d = await UI.readImage(file, 2200), id = newId(); images.set(id, d); q.img = id; idb.put(id, d).catch(() => {}); } if (e.target.id === 'trackIn') { await loadUserTrack(file); v.trackStart = 0; v.licenseOk = false; } controls(); rebuild(); save(); } catch (err) { UI.toast(e.target.id === 'trackIn' ? 'That audio file could not be read.' : err.message); } });
+
+    /* ---------- player ---------- */
+    let ac = null, src = null, gain = null, c0 = 0, t0 = 0, byAudio = false, raf = 0;
+    const range = () => { const S = solo && live(); return S ? [S.start, S.end] : [0, P ? P.dur : 0]; };
+    const draw = () => { if (P && P.ready) { renderFrame(cv, Math.min(T, P.dur - 1e-4), P, { max: playing ? 6 : 18 }); headAt(); } };
+    const stopSound = () => { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } };
+    function startClock() { stopSound(); t0 = T; byAudio = false; if (!muted && sound && ac && !sound.meta.silent && sound.dur === P.dur) { src = ac.createBufferSource(); src.buffer = sound.buffer; src.connect(gain); c0 = ac.currentTime + 0.03; src.start(c0, Math.min(T, sound.buffer.duration - 0.01)); byAudio = true; } else c0 = performance.now() / 1000; }
+    const now = () => byAudio ? t0 + Math.max(0, ac.currentTime - c0) : t0 + performance.now() / 1000 - c0;
+    function tick() { raf = 0; if (!playing || !P) return; const [a, b] = range(); let t = now(); if (t >= b) { if (loop || solo) { T = a; startClock(); t = a; } else { T = b; pause(); return; } } T = t; draw(); raf = requestAnimationFrame(tick); }
+    function play() { if (!P || !P.ready || playing) return; const [a, b] = range(); if (T < a - 0.01 || T >= b - 0.03) T = a; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) { try { ac = new A({ sampleRate: AUDIO_SR }); } catch (e) { ac = new A(); } gain = ac.createGain(); gain.connect(ac.destination); } } if (ac && ac.state === 'suspended') ac.resume(); playing = true; startClock(); tlbar(); raf = raf || requestAnimationFrame(tick); }
+    function pause() { if (!playing) return; T = Math.min(now(), P ? P.dur : 0); playing = false; stopSound(); if (raf) { cancelAnimationFrame(raf); raf = 0; } tlbar(); draw(); }
+    const toggle = () => playing ? pause() : play();
+    function seek(t) { if (!P) return; T = Math.round(K.clamp(t, 0, P.dur) * P.fps) / P.fps; if (playing) startClock(); draw(); }
+    // A moment when everything in the scene has arrived
+    const settled = S => S ? Math.max(S.start, Math.min(S.end - (S.tout ? S.tout.tw / 2 : 0) - 0.05, S.start + S.dur * 0.82)) : 0;
+    cv.onclick = toggle; document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+    document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $('.sheet')) return; const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (!(e.shiftKey ? hist.redo() : hist.undo())) UI.toast(e.shiftKey ? 'Nothing to redo.' : 'Nothing to undo.'); } else if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); act('dup'); }
+      else if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); } else if (!mod && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.getAttribute('role') !== 'tab') { e.preventDefault(); pause(); seek(T + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 1 / v.fps)); } else if ((e.key === 'Delete' || e.key === 'Backspace') && e.target.closest('.blk-s')) { e.preventDefault(); act('del'); } });
+
+    /* ---------- building what is on screen ---------- */
+    let seq = 0, timer = 0, building = false;
+    function rebuild(wait = 0) { clearTimeout(timer); building = true; timer = setTimeout(doBuild, wait); }
+    async function doBuild() {
+      const my = ++seq, Q = build(clone(v)), load = $('#load'), slow = setTimeout(() => { if (my === seq) { load.hidden = false; load.textContent = 'Drawing the app screens'; } }, P ? 260 : 0);
+      try { await K.fonts.ready; await Promise.all([400, 500, 600, 700].map(w => document.fonts.load(`${w} 40px 'TP Plex'`))).catch(() => {}); if (my !== seq) return; const R = build(clone(v)); await prepare(R, (a, b) => { if (my === seq) load.textContent = `Drawing the app screens, ${a} of ${b}`; }); if (my !== seq) return; Object.assign(Q, R); Q.scenes.forEach(S => { S.P = Q; }); }
+      catch (err) { clearTimeout(slow); if (my !== seq) return; console.error('[Video Studio]', err); load.hidden = false; load.innerHTML = `The app screens could not be drawn. ${esc(err.message || '')} <button type="button" class="btn sm" id="again">Try again</button>`; $('#again').onclick = () => rebuild(); building = false; return; }
+      clearTimeout(slow); load.hidden = true; const first = !P, was = P && live(), off = was ? K.clamp((T - was.start) / was.dur, 0, 0.98) : 0; if (playing) T = now(); P = Q; const S = live(); if (first) T = settled(P.scenes[0]); else if (!playing && was && S && T >= was.start && T <= was.end) T = S.start + off * S.dur; T = Math.min(T, P.dur); draw(); track(); tlbar(); thumbs(); building = false; if (playing) startClock();
+      const dur = P.dur; await new Promise(r => setTimeout(r, 300)); if (my !== seq) return; try { const a = await renderAudio(P, v, userTrack); if (my !== seq) return; sound = { ...a, dur }; if (playing) { T = now(); startClock(); } } catch (err) { console.warn('[Video Studio] sound', err); }
+    }
+
+    /* ---------- timeline ---------- */
+    const TI = { play: '<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>', solo: '<path d="M4 5v14M20 5v14"/><path d="M9 8v8l6-4z" fill="currentColor" stroke="none"/>', loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>', vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>', eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', off: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4M6.6 6.7A17 17 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5-1.4"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', l: '<path d="m15 18-6-6 6-6"/>', r: '<path d="m9 18 6-6-6-6"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+    const ti = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TI[n]}</svg>`, tb = (a, i, t, x = '') => `<button type="button" class="btn quiet icon sm" data-act="${a}" title="${t}" aria-label="${t}" ${x}>${ti(i)}</button>`;
+    const LENGTHS = [5, 10, 15, 30, 60];
+    function tlbar() { const q = scene(), D = total(), i = idx(); $('#tlbar').innerHTML = `<button type="button" class="btn icon sm" data-act="play" title="${playing ? 'Pause' : 'Play'} (Space)" aria-label="${playing ? 'Pause' : 'Play'}">${ti(playing ? 'pause' : 'play')}</button><span class="time"><b id="tnow">${clock(T)}</b> / ${clock(D)}</span>${tb('solo', 'solo', 'Play only the selected scene', `aria-pressed="${solo}"`)}${tb('loop', 'loop', 'Repeat', `aria-pressed="${loop}"`)}${tb('mute', muted ? 'mute' : 'vol', muted ? 'Turn sound on' : 'Mute', `aria-pressed="${muted}"`)}<span style="width:1px;height:20px;background:var(--line);margin:0 6px"></span>${tb('left', 'l', 'Move scene earlier', i ? '' : 'disabled')}${tb('right', 'r', 'Move scene later', i < v.scenes.length - 1 ? '' : 'disabled')}${tb('dup', 'copy', 'Duplicate scene')}${tb('hide', isOn(q) ? 'eye' : 'off', isOn(q) ? 'Hide scene' : 'Show scene')}${tb('del', 'bin', 'Delete scene', v.scenes.length > 1 ? '' : 'disabled')}<div class="len"><span>Fit to</span><div class="seg" role="group" aria-label="Fit the video to a length">${LENGTHS.map(n => `<button type="button" data-len="${n}" aria-pressed="${Math.abs(D - n) < 0.05}">${n} s</button>`).join('')}</div></div>`; }
+    let map = [];   // [scene id, left, width, start, dur] of visible blocks
+    function track(drag = null) {
+      const W = $('#tls').clientWidth - 28, off = v.scenes.filter(q => !isOn(q)).length, gap = 4, D = total() || 1, room = W - off * (30 + gap) - 58 - (v.scenes.length - off) * gap, pps = drag ? drag.pps : Math.max(room / D, 26); let x = 0, t = 0, h = ''; map = [];
+      v.scenes.forEach((q, i) => { const on = isOn(q), w = on ? Math.max(18, q.dur * pps) : 30; if (on) { map.push([q.id, x, w, t, q.dur]); t += q.dur; } const nm = esc(nameOf(q)); h += `<div class="blk-s${q.id === sel ? ' sel' : ''}${on ? '' : ' off'}" role="button" tabindex="0" data-id="${q.id}" style="left:${x}px;width:${w}px" title="${nm}${on ? `, ${secs(q.dur)}` : ', hidden'}" aria-label="${nm}, ${on ? secs(q.dur) : 'hidden'}">${on ? `<canvas data-th="${q.id}" height="70" width="1"></canvas>` : ''}<span class="nm">${nm}</span>${on ? `${w > 46 ? `<span class="du">${secs(q.dur)}</span>` : ''}<span class="grip"></span>` : ''}</div>`; x += w + gap; });
+      $('#track').innerHTML = h + `<button type="button" class="addb" id="add" style="left:${x + 2}px">${ti('plus')}Add</button>`; $('#tlin').style.width = x + 58 + 'px';
+      const step = [0.5, 1, 2, 5, 10].find(s => s * pps > 44) || 20; let r = ''; for (let s = 0; s <= t + 1e-6; s += step) r += `<span style="left:${xAt(s)}px">${s % 1 ? s.toFixed(1) : s}s</span>`; $('#ruler').innerHTML = r; $('#ruler').setAttribute('aria-valuemax', t.toFixed(1)); paint(); headAt(); return pps;
+    }
+    const xAt = t => { for (const m of map) if (t <= m[3] + m[4] + 1e-6) return m[1] + (t - m[3]) / m[4] * m[2]; const l = map[map.length - 1]; return l ? l[1] + l[2] : 0; }, tAt = x => { for (const m of map) { if (x < m[1]) return m[3]; if (x <= m[1] + m[2]) return m[3] + (x - m[1]) / m[2] * m[4]; } const l = map[map.length - 1]; return l ? l[3] + l[4] : 0; };
+    const headAt = () => { const x = xAt(T), w = $('#tls'); $('#head').style.left = x + 'px'; if (playing && w.scrollWidth > w.clientWidth + 4 && (x < w.scrollLeft || x > w.scrollLeft + w.clientWidth - 60)) w.scrollLeft = x - 40; const n = $('#tnow'); if (n) n.textContent = clock(T); $('#ruler').setAttribute('aria-valuenow', T.toFixed(1)); };
+    // Small pictures in the timeline, drawn by the same function as the video
+    const th = new Map(); let thT = 0;
+    function thumbs() { clearTimeout(thT); thT = setTimeout(() => { if (!P || playing) { if (playing) thumbs(); return; } const Q = P; let i = 0; const next = () => { const S = Q.scenes[i++]; if (!S || Q !== P || playing) return; const c = document.createElement('canvas'); c.height = 140; c.width = Math.round(140 * Q.W / Q.H); renderFrame(c, settled(S), Q, { max: 1 }); th.set(S.id, c); paint(); setTimeout(next, 0); }; next(); }, 350); }
+    function paint() { $('#track').querySelectorAll('canvas').forEach(c => { const im = th.get(c.dataset.th); if (!im) return; const w = Math.min(c.parentElement.clientWidth, 1200), one = 70 * im.width / im.height; c.width = w * 2; c.height = 140; c.style.width = w + 'px'; const g = c.getContext('2d'); for (let x = 0; x < w; x += one) g.drawImage(im, x * 2, 0, one * 2, 140); }); }
+    function pickScene(id, go = true) { if (sel !== id) { sel = id; tab = 'scene'; $('#ctl').scrollTop = 0; document.querySelectorAll('.blk-s').forEach(b => b.classList.toggle('sel', b.dataset.id === id)); controls(); tlbar(); } show(); if (go) { const S = live(); if (S) { if (playing) { T = S.start; startClock(); } else seek(settled(S)); } } }
+    const show = () => { const b = $('#track').querySelector('.sel'), w = $('#tls'); if (b && (b.offsetLeft < w.scrollLeft || b.offsetLeft + b.offsetWidth > w.scrollLeft + w.clientWidth - 30)) w.scrollLeft = b.offsetLeft - 60; };
+    function changed() { v.length = 0; if (!v.scenes.some(isOn)) { scene().on = true; scene().cut = false; } track(); show(); tlbar(); controls(); rebuild(); save(true); }
+    function act(a) {
+      const q = scene(), i = idx(), L = v.scenes;
+      if (a === 'play') return toggle(); if (a === 'loop') { loop = !loop; return tlbar(); } if (a === 'mute') { muted = !muted; if (playing) { T = now(); startClock(); } save(); return tlbar(); }
+      if (a === 'solo') { solo = !solo; if (solo) { const S = live(); if (S) { T = S.start; if (playing) startClock(); else play(); } } return tlbar(); }
+      if (a === 'left' && i) L.splice(i - 1, 0, L.splice(i, 1)[0]); else if (a === 'right' && i < L.length - 1) L.splice(i + 1, 0, L.splice(i, 1)[0]);
+      else if (a === 'dup') { const c = { ...clone(q), id: newId() }; L.splice(i + 1, 0, c); sel = c.id; } else if (a === 'hide') { const on = isOn(q); if (on && L.filter(isOn).length === 1) return UI.toast('A video needs at least one scene.'); q.on = !on; q.cut = false; }
+      else if (a === 'del' && L.length > 1) { L.splice(i, 1); sel = L[Math.min(i, L.length - 1)].id; UI.toast('Scene deleted. Undo brings it back.'); } else return; changed();
+    }
+    $('#tlbar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) return act(b.dataset.act); const l = e.target.closest('[data-len]'); if (l) { const n = +l.dataset.len, got = fitTo(v, n); v.length = n; if (!isOn(scene())) sel = v.scenes.find(isOn).id; track(); tlbar(); controls(); rebuild(); save(); const hid = v.scenes.filter(q => q.on && q.cut).length; UI.toast(Math.abs(got - n) > 0.05 ? `${secs(got)} is as long as these scenes go. Add scenes to reach ${n} s.` : hid ? `${n} seconds. ${hid} ${hid === 1 ? 'scene is' : 'scenes are'} hidden to fit.` : `${n} seconds.`); } });
+    // Drag a scene's edge to change its length, drag the scene to move it
+    $('#track').addEventListener('pointerdown', e => {
+      if (e.target.closest('#add')) return; const b = e.target.closest('.blk-s'); if (!b || e.button) return; const id = b.dataset.id, q = v.scenes.find(x => x.id === id), x0 = e.clientX;
+      if (e.target.closest('.grip')) { e.preventDefault(); pickScene(id, false); const m = map.find(x => x[0] === id), pps = m[2] / m[4], d0 = q.dur, step = v.snap ? 0.5 : 0.1; let first = true; const mv = ev => { const d = K.clamp(Math.round((d0 + (ev.clientX - x0) / pps) / step) * step, Math.max(0.5, step), 30); if (d === q.dur && !first) return; first = false; q.dur = +d.toFixed(2); v.length = 0; track({ pps }); tlbar(); }, up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); track(); controls(); rebuild(); save(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); return; }
+      let to = -1, line = null; const R = $('#track').getBoundingClientRect(), mv = ev => { if (!line) { if (Math.abs(ev.clientX - x0) < 7) return; line = document.createElement('div'); line.className = 'drop'; $('#track').appendChild(line); b.classList.add('drag'); } const bs = [...$('#track').querySelectorAll('.blk-s')], x = ev.clientX - R.left; to = bs.findIndex(k => x < k.offsetLeft + k.offsetWidth / 2); if (to < 0) to = bs.length; line.style.left = (to < bs.length ? bs[to].offsetLeft - 3.5 : bs[to - 1].offsetLeft + bs[to - 1].offsetWidth + 0.5) + 'px'; },
+        up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!line) return pickScene(id); const i = v.scenes.indexOf(q); line.remove(); if (to > i) to--; if (to !== i && to >= 0) v.scenes.splice(to, 0, v.scenes.splice(i, 1)[0]); sel = id; changed(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
+    $('#track').addEventListener('keydown', e => { const b = e.target.closest('.blk-s'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); pickScene(b.dataset.id); } });
+    $('#ruler').addEventListener('pointerdown', e => { const was = playing; pause(); const R = $('#tlin').getBoundingClientRect(), mv = ev => seek(tAt(ev.clientX - R.left)), up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (was) play(); }; mv(e); addEventListener('pointermove', mv); addEventListener('pointerup', up); });
+    $('#track').addEventListener('click', e => { if (e.target.closest('#add')) addSheet(); });
+    function addSheet() {
+      const g = {}; Object.entries(KINDS).forEach(([k, x]) => { (g[x.group] = g[x.group] || []).push([k, x]); });
+      const s = UI.sheet('Add a scene', `<div class="kinds">${Object.entries(g).map(([n, l]) => `<h3>${n}</h3>${l.map(([k, x]) => `<button type="button" data-kind="${k}">${UI.ic(x.icon)}<span>${x.name}<small>${x.desc}</small></span></button>`).join('')}`).join('')}<h3>Feature spotlights, ready to use</h3>${K.FEATURES.map(f => `<button type="button" data-spot="${f.id}">${UI.ic(f.icon)}<span>${esc(f.name)}<small>${f.plan === 'pro' ? 'Pro' : 'Free'}</small></span></button>`).join('')}</div>`, { wide: true });
+      s.body.addEventListener('click', e => { const k = e.target.closest('[data-kind]'), f = e.target.closest('[data-spot]'); if (!k && !f) return; const START = { logo: { headline: 'Your trading journal' }, title: { headline: 'Your headline\n[goes here.]' }, statement: { lines: 'First line.\nSecond line.\n[Third line.]' }, screen: { screen: 'hero', headline: 'See your\n[whole picture.]' }, features: { headline: 'What you\n[get.]' }, courses: { headline: '12 courses.\n[All free.]' }, plans: { headline: 'Free and\n[Pro.]' }, offer: { headline: 'Pro,\n[for less.]' }, stats: { headline: 'In\n[numbers.]', lines: '12 | courses\n161 | lessons' }, steps: { headline: 'How it\n[works.]', lines: '1 | Plan the session\n2 | Confirm the setup\n3 | Log the trade' }, image: { motion: 'rise' }, outro: { headline: K.SLOGAN } };
+        const i = idx(), end = i === v.scenes.length - 1 && scene().kind === 'outro', q = makeScene(f ? spot(f.dataset.spot) : { kind: k.dataset.kind, ...START[k.dataset.kind] }, i + 1); if (v.snap) q.dur = Math.round(q.dur * 2) / 2; v.scenes.splice(end ? i : i + 1, 0, q); sel = q.id; tab = 'scene'; s.close(); changed(); wantSel = q.id; });
+    }
+    let wantSel = '';
+    setInterval(() => { if (wantSel && P && !building) { if (wantSel === sel && live()) seek(settled(live())); wantSel = ''; } }, 120);
+
+    $('#undo').innerHTML = UI.ic('reset'); $('#undo').onclick = () => { if (!hist.undo()) UI.toast('Nothing to undo.'); };
+    $('#saved').onclick = UI.library('tp_video_saved_v3', 'video', withImages, x => { T = 0; put(x); }, () => `${secs(total())}, ${v.scenes.filter(isOn).length} scenes, ${FORMATS.find(f => f.id === v.format).name.toLowerCase()}`);
+    function all() { gallery(); bar(); controls(); tlbar(); track(); stage(); rebuild(); save(); }
+
+    /* ============================================================
+       10. MP4 EXPORT AND CHECKS
+       Frames come from renderFrame(), the same function as the preview, and are encoded by the
+       browser (WebCodecs, H.264). The finished file is opened again and compared with the preview
+       at every scene and transition before you get it.
+       ============================================================ */
+    let support = null, exporting = false;
+    const chan = new MessageChannel(), waiters = []; chan.port1.onmessage = () => { const r = waiters.shift(); if (r) r(); };
+    const breathe = () => new Promise(r => { waiters.push(r); chan.port2.postMessage(0); });
+    async function probe() {
+      if (!window.isSecureContext) support = { ok: false, why: 'MP4 export needs a secure (https) page.' }; else if (!window.VideoEncoder) support = { ok: false, why: 'This browser can\'t make MP4 files. Use Chrome or Edge on a computer.' };
+      else { let ok = false; for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.640032']) try { if ((await VideoEncoder.isConfigSupported({ codec, width: 1080, height: 1920, bitrate: 14e6, framerate: 30 })).supported) { ok = true; break; } } catch (e) {} support = { ok, why: ok ? '' : 'This browser can\'t encode H.264 video. Use Chrome or Edge on a computer.' }; }
+      return support;
+    }
+    async function exportMp4(P, v, { tick = () => {}, signal = {}, compat = false } = {}) {
+      const { W, H, fps } = P, MB = await K.loadDep('mediabunny'); window.Mediabunny = window.Mediabunny || MB;
+      const px = W * H * (fps / 30) / (1080 * 1920), bitrate = Math.round((compat ? 8e6 : v.quality === 'high' ? 16e6 : 9e6) * Math.max(0.55, px)), stop = () => { if (signal.stop) { const e = new Error('cancelled'); e.cancelled = true; throw e; } };
+      if (!(await MB.canEncodeVideo('avc', { width: W, height: H, bitrate, frameRate: fps }))) throw new Error(`This browser can't encode ${W} × ${H} at ${fps} fps.`);
+      let aac = 'browser'; const aq = { numberOfChannels: 2, sampleRate: AUDIO_SR, bitrate: 192e3 }; if (!(await MB.canEncodeAudio('aac', aq))) { (await K.loadDep('aac')).registerAacEncoder(); aac = 'built-in encoder'; if (!(await MB.canEncodeAudio('aac', aq))) throw new Error('No AAC audio encoder is available in this browser.'); }
+      const audio = await renderAudio(P, v, userTrack); stop();
+      const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { alpha: false });
+      const out = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() }), video = new MB.CanvasSource(c, { codec: 'avc', quality: new MB.Quality({ bitrate }), keyFrameInterval: 1, hardwareAcceleration: compat ? 'prefer-software' : 'no-preference', latencyMode: 'quality' }); out.addVideoTrack(video, { frameRate: fps });
+      const as = new MB.AudioBufferSource({ codec: 'aac', quality: new MB.Quality({ bitrate: 192e3 }) }); out.addAudioTrack(as); const name = presetName(), music = SCORES[v.music] ? 'Original score by Tradeprint' : v.music === 'upload' && userTrack ? `${userTrack.name}${v.licenseNote ? `. License: ${v.licenseNote}` : ''}` : 'None';
+      try { out.setMetadataTags({ title: `Tradeprint: ${name}`, comment: `Made with Tradeprint Video Studio. Music: ${music}. App screens show example data.${P.draft ? ' DRAFT: prices not checked.' : ''}`, date: new Date() }); } catch (e) {}
+      await out.start();
+      try {
+        tick({ at: 'Adding sound', p: 0 }); await as.add(audio.buffer); as.close(); const t0 = performance.now();
+        for (let i = 0; i < P.frames; i++) { stop(); renderFrame(c, i / fps, P); await video.add(i / fps, 1 / fps); if (i % 2 || i === P.frames - 1) { const el = (performance.now() - t0) / 1000; tick({ at: `Frame ${i + 1} of ${P.frames}`, p: (i + 1) / P.frames, eta: i > 12 ? el / (i + 1) * (P.frames - i - 1) : null }); await breathe(); } }
+        video.close(); tick({ at: 'Writing the file', p: 1 }); await out.finalize();
+      } catch (e) { try { await out.cancel(); } catch (x) {} throw e; }
+      return { blob: new Blob([out.target.buffer], { type: 'video/mp4' }), bitrate, aac, music };
+    }
+    const wait = (el, ok, ms) => new Promise((r, j) => { const t = setTimeout(() => { off(); j(new Error('timed out')); }, ms), a = () => { off(); r(); }, b = () => { off(); j(new Error((el.error && el.error.message) || 'media error')); }, off = () => { clearTimeout(t); el.removeEventListener(ok, a); el.removeEventListener('error', b); }; el.addEventListener(ok, a); el.addEventListener('error', b); });
+    async function verify(blob, P) {
+      const { W, H, fps } = P, list = [], add = (s, t) => list.push({ s, t }), MB = await K.loadDep('mediabunny');
+      try {
+        const f = new MB.Input({ source: new MB.BlobSource(blob), formats: MB.ALL_FORMATS }), a = await f.getPrimaryVideoTrack(), b = await f.getPrimaryAudioTrack(), d = await f.computeDuration(), st = await a.computePacketStats();
+        add(a.codec === 'avc' && a.displayWidth === W && a.displayHeight === H ? 'ok' : 'fail', `<b>${a.displayWidth} × ${a.displayHeight}</b> H.264, ${st.averagePacketRate.toFixed(1)} fps, ${(st.averageBitrate / 1e6).toFixed(1)} Mbps`); add(st.packetCount === P.frames ? 'ok' : 'fail', `<b>${st.packetCount}</b> of ${P.frames} frames`); add(Math.abs(d - P.dur) < 0.12 ? 'ok' : 'fail', `Length <b>${d.toFixed(2)} s</b>, timeline ${P.dur.toFixed(2)} s`); add(b && b.codec === 'aac' ? 'ok' : 'fail', b ? `AAC sound, ${b.sampleRate / 1000} kHz` : 'No sound track');
+      } catch (e) { add('fail', `The file could not be read back: ${esc(e.message)}`); }
+      const url = URL.createObjectURL(blob), el = document.createElement('video'); el.muted = true; el.playsInline = true; el.preload = 'auto'; el.style.cssText = 'position:fixed;left:-9999px;top:0;width:120px'; document.body.appendChild(el);
+      try {
+        el.src = url; await wait(el, 'loadeddata', 12000);
+        // The middle of every scene and of every transition, up to 24 points
+        let at = P.scenes.flatMap(S => [S.start + S.dur * 0.55, S.tout && S.tout.tw ? S.end : null]).filter(x => x != null); if (at.length > 24) at = at.filter((_, i) => i % Math.ceil(at.length / 24) === 0); const w = 96, h = Math.round(96 * H / W), mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, A = mk(), B = document.createElement('canvas'), C = mk(); B.width = w * 4; B.height = h * 4; let worst = 0, sum = 0, where = 0, flat = false;
+        for (const t of at) { const i = Math.min(P.frames - 1, Math.round(t * fps)); el.currentTime = (i + 0.5) / fps; await wait(el, 'seeked', 8000); if (el.requestVideoFrameCallback) await new Promise(r => { el.requestVideoFrameCallback(() => r()); setTimeout(r, 220); }); const g = A.getContext('2d', { willReadFrequently: true }), q = C.getContext('2d', { willReadFrequently: true }); g.drawImage(el, 0, 0, w, h); renderFrame(B, i / fps, P); q.imageSmoothingQuality = 'high'; q.drawImage(B, 0, 0, w, h); const x = g.getImageData(0, 0, w, h).data, y = q.getImageData(0, 0, w, h).data; let n = 0, l = 0, l2 = 0; for (let k = 0; k < x.length; k += 4) { n += Math.abs(x[k] - y[k]) + Math.abs(x[k + 1] - y[k + 1]) + Math.abs(x[k + 2] - y[k + 2]); const z = x[k + 1]; l += z; l2 += z * z; } const c = x.length / 4, m = n / c / 3; if (l2 / c - (l / c) ** 2 < 0.4) flat = true; sum += m; if (m > worst) { worst = m; where = i / fps; } }
+        add(flat ? 'warn' : 'ok', flat ? 'One checked frame is a single flat color' : 'Every checked frame has a picture'); add(worst < 7 ? 'ok' : worst < 13 ? 'warn' : 'fail', `Matches the preview at <b>${at.length} points</b>, ${(100 - sum / at.length / 2.55).toFixed(1)}% on average${worst >= 7 ? `, least at ${where.toFixed(1)} s` : ''}`);
+      } catch (e) { add('fail', `This browser could not play the file: ${esc(e.message)}`); } finally { el.removeAttribute('src'); el.load(); el.remove(); URL.revokeObjectURL(url); }
+      return { list, ok: list.every(x => x.s !== 'fail'), warn: list.some(x => x.s === 'warn') };
+    }
+    const presetName = () => (PRESETS.find(p => p.id === v.preset) || { name: 'Video' }).name;
+    const fileName = P => `tradeprint-${presetName().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${P.f.id}-${Math.round(P.dur)}s${P.draft ? '-DRAFT' : ''}.mp4`;
+    async function exportSheet() {
+      if (exporting) return; pause(); if (!support) await probe(); let url = '', signal = {};
+      const s = UI.sheet('Export MP4', '', { onClose: () => { if (exporting) { signal.stop = true; return false; } if (url) URL.revokeObjectURL(url); } });
+      const f = FORMATS.find(x => x.id === v.format);
+      const first = () => {
+        const warn = [!support.ok && support.why, !K.fonts.ok && 'The Tradeprint fonts didn\'t load, so this would use a system font. Check your connection and reload.', v.music === 'upload' && !userTrack && 'Upload your music track again, or pick a score in Sound.', v.music === 'upload' && userTrack && !v.licenseOk && 'Confirm in Sound that you have a license for the track.'].filter(Boolean), block = !support.ok || (v.music === 'upload' && (!userTrack || !v.licenseOk));
+        s.title('Export MP4'); s.body.innerHTML = `${warn.map(w => `<div class="note warn">${esc(w)}</div>`).join('')}${priced(v) && !pricesOk(v) ? '<div class="note warn">Prices aren\'t checked, so the video will carry a DRAFT tag. Check them in the price scene.</div>' : ''}<div class="sheet-copy"><b>${esc(presetName())}</b><br>${secs(total())}, ${v.scenes.filter(isOn).length} scenes, ${f.w} × ${f.h}</div><div class="f"><span class="lab">Quality</span><div class="seg" data-seg="quality"><button type="button" data-v="high" aria-pressed="${v.quality === 'high'}">High</button><button type="button" data-v="standard" aria-pressed="${v.quality !== 'high'}">Smaller file</button></div></div><div class="f"><span class="lab">Frame rate</span><div class="seg" data-seg="fps"><button type="button" data-v="30" aria-pressed="${v.fps === 30}">30 fps</button><button type="button" data-v="60" aria-pressed="${v.fps === 60}">60 fps</button></div><div class="hint">60 fps is smoother and takes about twice as long to make.</div></div><div class="sheet-act"><button type="button" class="btn primary" data-x="go"${block ? ' disabled' : ''}>Make the video</button></div>`;
+      };
+      const run = async compat => {
+        for (let i = 0; i < 400 && (building || !P); i++) await new Promise(r => setTimeout(r, 60));
+        exporting = true; signal = {}; let lock = null; try { lock = navigator.wakeLock && await navigator.wakeLock.request('screen'); } catch (e) {} const Q = P, at = performance.now();
+        s.title('Making your video'); s.body.innerHTML = '<div class="sheet-copy">Keep this tab open and in front.</div><div class="prog"><i></i></div><div class="xrow"><span id="xa">Getting ready</span><span id="xb"></span></div><div class="sheet-act"><button type="button" class="btn" data-x="stop">Cancel</button></div>';
+        const bar = s.body.querySelector('.prog i'), xa = s.body.querySelector('#xa'), xb = s.body.querySelector('#xb');
+        try {
+          const r = await exportMp4(Q, v, { compat, signal, tick: p => { bar.style.width = p.p * 100 + '%'; xa.textContent = p.at; xb.textContent = p.eta != null ? `About ${Math.max(1, Math.round(p.eta))} s left` : ''; } }); xa.textContent = 'Checking the file against the preview'; xb.textContent = ''; const rep = await verify(r.blob, Q); exporting = false; url = URL.createObjectURL(r.blob); const name = fileName(Q), file = new File([r.blob], name, { type: 'video/mp4' }), share = IS_TOUCH && navigator.canShare && navigator.canShare({ files: [file] });
+          s.title(rep.ok ? 'Your video is ready' : 'Check this video before you post it'); s.body.innerHTML = `${Q.draft ? '<div class="note warn">This is a DRAFT: the prices weren\'t checked.</div>' : ''}<div class="sheet-pre"><video src="${url}" controls playsinline loop></video></div><div class="sheet-copy"><b>${esc(name)}</b><br>${(r.blob.size / 1048576).toFixed(1)} MB, made in ${Math.round((performance.now() - at) / 1000)} s</div><ul class="chk">${rep.list.map(x => `<li class="${x.s}">${x.t}</li>`).join('')}</ul><div class="sheet-act"><button type="button" class="btn primary" id="dl">${share ? 'Save or share' : 'Download'}</button><button type="button" class="btn" data-x="first">Export again</button></div>`; s.body.querySelector('#dl').onclick = () => share ? navigator.share({ files: [file] }).catch(() => {}) : UI.download(r.blob, name);
+        } catch (e) { exporting = false; if (e.cancelled) { s.title('Export cancelled'); s.body.innerHTML = '<div class="sheet-copy">Nothing was saved.</div><div class="sheet-act"><button type="button" class="btn primary" data-x="first">Back to export</button></div>'; } else { console.error('[Video Studio] export', e); s.title('The export didn\'t work'); s.body.innerHTML = `<div class="sheet-copy err">${esc(e.message || e)}</div><div class="sheet-copy">Try the slower, more compatible encoder. Closing other tabs also helps.</div><div class="sheet-act"><button type="button" class="btn primary" data-x="compat">Use the compatible encoder</button><button type="button" class="btn" data-x="go">Try again</button></div>`; } }
+        finally { exporting = false; if (lock) lock.release().catch(() => {}); }
+      };
+      first(); s.body.addEventListener('click', e => { const g = e.target.closest('[data-seg] button'), x = e.target.closest('[data-x]'); if (g) { const k = g.parentElement.dataset.seg; v[k] = k === 'fps' ? +g.dataset.v : g.dataset.v; if (k === 'fps') rebuild(); save(); first(); } if (!x) return; const a = x.dataset.x; if (a === 'go') run(false); if (a === 'compat') run(true); if (a === 'stop') { signal.stop = true; x.disabled = true; x.textContent = 'Cancelling'; } if (a === 'first') { if (url) { URL.revokeObjectURL(url); url = ''; } first(); } });
+    }
+    $('#export').onclick = exportSheet;
+
+    idb.all().then(l => l.forEach(([k, d]) => images.set(k, d))).catch(() => {}).then(() => { all(); probe(); });
+
+    // For checks in the browser console
+    window.__video = { get v() { return v; }, get P() { return P; }, get T() { return T; }, get building() { return building; }, set(x) { put({ ...clone(v), ...x }); }, preset(id, keep = {}) { v = fromPreset(PRESETS.find(p => p.id === id), { format: v.format, ...keep }); sel = v.scenes[0].id; T = 0; all(); }, presets: PRESETS, kinds: KINDS, trans: TRANS, formats: FORMATS, fromPreset, build, prepare, renderFrame, renderAudio, fitTo, makeScene, spot, exportMp4, verify, seek, play, pause, act, kit: K, ready: () => new Promise(r => { const c = () => P && !building ? r(true) : setTimeout(c, 60); c(); }) };
+  }
+  </script>
+</body>
+</html>
